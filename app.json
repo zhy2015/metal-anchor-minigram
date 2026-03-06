@@ -1,0 +1,13 @@
+{
+  "pages": [
+    "pages/daily-anchor/index"
+  ],
+  "window": {
+    "backgroundTextStyle": "light",
+    "navigationBarBackgroundColor": "#050505",
+    "navigationBarTitleText": "天机阁",
+    "navigationBarTextStyle": "white"
+  },
+  "style": "v2",
+  "sitemapLocation": "sitemap.json"
+}

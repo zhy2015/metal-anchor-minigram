@@ -1,0 +1,53 @@
+<view class="container">
+  <view class="header">
+    <image class="logo" src="/assets/logo.png" mode="aspectFit"></image>
+    <view class="title">每日心智锚点</view>
+    <view class="subtitle">认知节律 · 能量校准</view>
+  </view>
+
+  <view class="card input-card">
+    <view class="card-title">初始化参数</view>
+    <view class="form-group">
+      <view class="label">出生时间 (系统仅用于计算能量模型)</view>
+      <picker mode="multiSelector" range="{{dateTimeArray}}" value="{{dateTime}}" bindchange="changeDateTime" bindcolumnchange="changeDateTimeColumn">
+        <view class="picker-view">
+          {{dateTimeArray[0][dateTime[0]]}}-{{dateTimeArray[1][dateTime[1]]}}-{{dateTimeArray[2][dateTime[2]]}} {{dateTimeArray[3][dateTime[3]]}}:{{dateTimeArray[4][dateTime[4]]}}
+        </view>
+      </picker>
+    </view>
+    <button class="primary-btn {{loading ? 'loading' : ''}}" bindtap="analyzeDaily" disabled="{{loading}}">
+      {{loading ? '能量扫描中...' : '重新校准能量'}}
+    </button>
+  </view>
+
+  <view class="card result-card {{showResult ? 'show' : ''}}">
+    <view class="card-title">诊断报告</view>
+    
+    <view class="energy-box">
+      <view class="energy-text">能量值: {{result.energy_index}}%</view>
+      <view class="energy-bar">
+        <view class="energy-value" style="width: {{result.energy_index}}%"></view>
+      </view>
+    </view>
+
+    <view class="keyword-box">{{result.core_keyword}}</view>
+
+    <view class="insight-section">
+      <view class="insight-label">💡 核心洞察</view>
+      <view class="insight-content">{{result.narrative}}</view>
+    </view>
+
+    <view class="advice-grid">
+      <view class="advice-box do">
+        <view class="advice-header">✅ 宜</view>
+        <view class="advice-text">{{result.do_advice}}</view>
+      </view>
+      <view class="advice-box dont">
+        <view class="advice-header">❌ 忌</view>
+        <view class="advice-text">{{result.dont_advice}}</view>
+      </view>
+    </view>
+
+    <view class="lucky-anchor">⚓ 心智锚点: {{result.lucky_anchor}}</view>
+  </view>
+</view>
