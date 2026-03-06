@@ -1,0 +1,9 @@
+<view class="container">
+  <view class="header">
+    <text class="title">潜意识投射</text>
+    <text class="subtitle">直面内心的镜像</text>
+  </view>
+  <view class="content">
+    <text class="placeholder-text">模块建设中...</text>
+  </view>
+</view>

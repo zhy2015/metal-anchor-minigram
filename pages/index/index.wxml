@@ -1,0 +1,146 @@
+<view class="container">
+  <!-- 1. 顶部问候与 Hero 仪表盘 (Daily Anchor) -->
+  <view class="header-section">
+    <view class="header-top">
+      <view>
+        <text class="date-text">{{ currentDate }}</text>
+        <text class="title-text">今日认知节律</text>
+      </view>
+      <!-- 简单的用户头像入口 -->
+      <view class="user-avatar" hover-class="opacity-70">
+        <text class="avatar-icon">👤</text>
+      </view>
+    </view>
+
+    <!-- Hero Card: 每日心智锚点看板 -->
+    <view class="hero-card" hover-class="opacity-95" bindtap="navToDaily">
+      <!-- 背景装饰光效 -->
+      <view class="hero-bg-glow"></view>
+      <view class="hero-bottom-line"></view>
+
+      <view class="hero-content-top">
+        <view class="energy-section">
+          <text class="energy-label">ENERGY INDEX</text>
+          <!-- SVG 环形进度条容器 -->
+          <view class="ring-container">
+            <!-- 这里的 SVG 需替换为 canvas 或 image，因为小程序对 SVG 支持有限，这里使用 CSS 实现简化版 -->
+            <view class="ring-bg"></view>
+            <view class="ring-progress" style="background: conic-gradient(#2ecc71 {{displayEnergy}}%, transparent 0);"></view>
+            <view class="ring-inner">
+              <text class="energy-value">{{ displayEnergy }}</text>
+              <text class="energy-unit">%</text>
+            </view>
+          </view>
+        </view>
+        
+        <view class="info-section">
+          <!-- 核心关键词 -->
+          <view class="keyword-pill">
+            <text class="keyword-text">{{ dailyData.core_keyword }}</text>
+          </view>
+          <!-- 宜忌胶囊 -->
+           <view class="advice-list">
+            <view class="advice-item">
+              <view class="advice-tag do">
+                <text class="tag-text">宜</text>
+              </view>
+              <text class="advice-content">{{ dailyData.do_advice }}</text>
+            </view>
+            <view class="advice-item">
+              <view class="advice-tag dont">
+                <text class="tag-text">忌</text>
+              </view>
+              <text class="advice-content">{{ dailyData.dont_advice }}</text>
+            </view>
+          </view>
+        </view>
+      </view>
+
+      <!-- 幸运锚点 (Lucky Anchor) -->
+      <view class="lucky-anchor-section">
+         <view class="lucky-label-box">
+           <text class="anchor-icon">⚓</text>
+           <text class="anchor-label">今日能量锚点</text>
+         </view>
+         <view class="lucky-value-pill">
+           <text class="lucky-value">{{ dailyData.lucky_anchor || '获取中...' }}</text>
+         </view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 2. 核心功能矩阵 (Core Modules) -->
+  <view class="modules-section">
+    <view class="section-header">
+      <view class="section-indicator"></view>
+      <text class="section-title">深度探索</text>
+    </view>
+
+    <!-- 瀑布流网格布局 -->
+    <view class="grid-container">
+      
+      <!-- [1] 生命说明书 (Bazi) - 占据整行 (col-span-2) -->
+      <view class="grid-item full-width bazi-card" hover-class="opacity-70" bindtap="navToBazi">
+        <view class="card-bg-image-wrapper">
+           <image src="/assets/modules/bazi.jpeg" mode="aspectFill" class="card-bg-image" />
+        </view>
+        <view class="card-content">
+          <text class="card-title">生命说明书</text>
+          <text class="card-subtitle">解码你的出厂设置与天赋蓝图</text>
+        </view>
+        <view class="card-arrow">
+          <text class="arrow-text">→</text>
+        </view>
+      </view>
+
+      <!-- [2] 潜意识投射 (Tarot) -->
+      <view class="grid-item aspect-square" hover-class="opacity-70" bindtap="navToTarot">
+        <view class="card-bg-image-wrapper">
+           <image src="/assets/modules/tarot.png" mode="aspectFill" class="card-bg-image" />
+        </view>
+        
+        <view class="module-info relative-z10" style="margin-top: auto;">
+          <text class="module-title">潜意识投射</text>
+          <text class="module-desc">直面内心的镜像</text>
+        </view>
+      </view>
+
+      <!-- [3] 梦境解码器 (Dream) -->
+      <view class="grid-item aspect-square" hover-class="opacity-70" bindtap="navToDream">
+        <view class="card-bg-image-wrapper">
+           <image src="/assets/modules/dream.png" mode="aspectFill" class="card-bg-image" />
+        </view>
+
+        <view class="module-info relative-z10" style="margin-top: auto;">
+          <text class="module-title">梦境解码器</text>
+          <text class="module-desc">解析潜意识信号</text>
+        </view>
+      </view>
+
+      <!-- [4] 决策推演 (Plum Blossom) -->
+      <view class="grid-item aspect-square" hover-class="opacity-70" bindtap="navToDecision">
+        <view class="card-bg-image-wrapper">
+           <image src="/assets/modules/decision.png" mode="aspectFill" class="card-bg-image" />
+        </view>
+
+        <view class="module-info relative-z10" style="margin-top: auto;">
+          <text class="module-title">决策推演</text>
+          <text class="module-desc">时空态势感知</text>
+        </view>
+      </view>
+
+      <!-- [5] 亲密关系 (Marriage) -->
+      <view class="grid-item aspect-square" hover-class="opacity-70" bindtap="navToRelationship">
+        <view class="card-bg-image-wrapper">
+           <image src="/assets/modules/relationship.png" mode="aspectFill" class="card-bg-image" />
+        </view>
+
+        <view class="module-info relative-z10" style="margin-top: auto;">
+          <text class="module-title">亲密关系</text>
+          <text class="module-desc">双人磁场动力学</text>
+        </view>
+      </view>
+
+    </view>
+  </view>
+</view>

@@ -1,12 +1,19 @@
 {
   "pages": [
-    "pages/daily-anchor/index"
+    "pages/index/index",
+    "pages/daily-anchor/index",
+    "pages/bazi/index",
+    "pages/tarot/index",
+    "pages/dream/index",
+    "pages/decision/index",
+    "pages/relationship/index"
   ],
   "window": {
     "backgroundTextStyle": "light",
     "navigationBarBackgroundColor": "#050505",
     "navigationBarTitleText": "天机阁",
-    "navigationBarTextStyle": "white"
+    "navigationBarTextStyle": "white",
+    "navigationStyle": "custom"
   },
   "style": "v2",
   "sitemapLocation": "sitemap.json"

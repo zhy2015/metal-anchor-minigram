@@ -1,0 +1,9 @@
+<view class="container">
+  <view class="header">
+    <text class="title">亲密关系</text>
+    <text class="subtitle">双人磁场动力学</text>
+  </view>
+  <view class="content">
+    <text class="placeholder-text">模块建设中...</text>
+  </view>
+</view>

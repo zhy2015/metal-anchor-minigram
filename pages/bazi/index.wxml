@@ -1,0 +1,9 @@
+<view class="container">
+  <view class="header">
+    <text class="title">生命说明书</text>
+    <text class="subtitle">解码你的出厂设置与天赋蓝图</text>
+  </view>
+  <view class="content">
+    <text class="placeholder-text">模块建设中...</text>
+  </view>
+</view>

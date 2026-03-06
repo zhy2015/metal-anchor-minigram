@@ -1,0 +1,9 @@
+<view class="container">
+  <view class="header">
+    <text class="title">梦境解码器</text>
+    <text class="subtitle">解析潜意识信号</text>
+  </view>
+  <view class="content">
+    <text class="placeholder-text">模块建设中...</text>
+  </view>
+</view>
