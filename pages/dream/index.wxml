@@ -1,9 +1,69 @@
 <view class="container">
   <view class="header">
     <text class="title">梦境解码器</text>
-    <text class="subtitle">解析潜意识信号</text>
+    <text class="subtitle">破译潜意识写给你的密信</text>
   </view>
-  <view class="content">
-    <text class="placeholder-text">模块建设中...</text>
+
+  <view class="card" wx:if="{{!showResult}}">
+    <view class="card-title">描述你的梦境</view>
+    <textarea class="textarea-field" 
+              placeholder="尽可能详细地描述你的梦境，包括：\n\n• 梦里的场景和环境\n• 出现的人物或动物\n• 你的情绪和感受\n• 梦里发生的事情\n\n例如：我梦见自己在水中不断下沉，周围有很多人在岸上看着我，但没人来救我。我感到非常恐惧和无助..." 
+              model:value="{{dreamDesc}}" 
+              maxlength="1000" />
+    <view class="char-count">{{dreamDesc.length}}/1000</view>
+    
+    <button class="submit-btn" bindtap="analyzeDream" loading="{{loading}}">🔮 解析梦境</button>
+  </view>
+
+  <!-- 加载中动画 -->
+  <view class="loading-box" wx:if="{{loading}}">
+    <view class="spinner"></view>
+    <text class="loading-text">正在连接潜意识数据库...</text>
+  </view>
+
+  <!-- 结果展示 -->
+  <view class="result-card {{showResult ? 'show' : ''}}" wx:if="{{showResult}}">
+    <view class="result-header">
+      <text class="result-title">{{result.title}}</text>
+      <view class="close-btn" bindtap="reset">重新解析</view>
+    </view>
+
+    <!-- 叙事分析 -->
+    <view class="insight-block">
+      <view class="insight-title">📖 梦境叙事</view>
+      <text class="insight-content" user-select>{{result.narrative}}</text>
+    </view>
+
+    <!-- 关键意象 -->
+    <view class="section-title">🔍 关键意象解析</view>
+    <view class="symbol-list">
+      <view class="symbol-item" wx:for="{{result.key_symbols}}" wx:key="index">
+        <view class="symbol-name">{{item.symbol}}</view>
+        <view class="symbol-row"><text class="label">📜 传统解读：</text>{{item.traditional}}</view>
+        <view class="symbol-row"><text class="label">🧠 心理学视角：</text>{{item.psychological}}</view>
+        <view class="symbol-row"><text class="label">💡 想告诉你：</text>{{item.message}}</view>
+      </view>
+    </view>
+
+    <!-- 被忽略的现实 -->
+    <view class="highlight-box" wx:if="{{result.ignored_reality}}">
+      <view class="insight-title">⚠️ 被忽略的现实</view>
+      <text class="insight-content" user-select>{{result.ignored_reality}}</text>
+    </view>
+
+    <!-- 潜意识信息 -->
+    <view class="insight-block sub-msg" wx:if="{{result.subconscious_message}}">
+      <view class="insight-title">💭 潜意识想对你说</view>
+      <text class="insight-content italic" user-select>"{{result.subconscious_message}}"</text>
+    </view>
+
+    <!-- 建议行动 -->
+    <view class="section-title">💡 建议行动</view>
+    <view class="advice-list">
+      <view class="advice-item" wx:for="{{result.actionable_advice}}" wx:key="index">
+        <text class="advice-num">{{index + 1}}.</text>
+        <text class="advice-text">{{item}}</text>
+      </view>
+    </view>
   </view>
 </view>

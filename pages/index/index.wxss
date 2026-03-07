@@ -22,9 +22,11 @@ page {
     sans-serif;
 }
 
+/* 首页容器 */
 .container {
-  padding-bottom: 100rpx; /* pb-24 approx */
-  padding-top: 100rpx; /* Custom Nav space */
+  min-height: 100vh;
+  padding-bottom: calc(180rpx + env(safe-area-inset-bottom));
+  box-sizing: border-box;
 }
 
 /* 1. 顶部 Header */
@@ -39,11 +41,31 @@ page {
   margin-bottom: 30rpx;
 }
 
+.date-row {
+  display: flex;
+  align-items: center;
+  gap: 16rpx;
+  margin-bottom: 8rpx;
+}
+
 .date-text {
   display: block;
   font-size: 24rpx;
   color: var(--text-secondary);
-  margin-bottom: 8rpx;
+}
+
+.calendar-btn {
+  width: 48rpx;
+  height: 48rpx;
+  border-radius: 12rpx;
+  background: rgba(255, 255, 255, 0.1);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.calendar-icon {
+  font-size: 24rpx;
 }
 
 .title-text {
@@ -111,6 +133,8 @@ page {
 /* 能量环部分 */
 .energy-section {
   position: relative;
+  display: flex;
+  flex-direction: column;
 }
 
 .energy-label {
@@ -120,6 +144,22 @@ page {
   font-family: monospace;
   margin-bottom: 10rpx;
   letter-spacing: 2rpx;
+}
+
+/* 修正方案：将 detail-hint 设为绝对定位相对于 hero-card */
+.hero-card {
+  position: relative;
+  /* ... existing styles ... */
+}
+
+/* 详细解析入口：绝对定位到右上角 */
+.detail-hint {
+  position: absolute;
+  top: 40rpx;
+  right: 40rpx;
+  font-size: 22rpx;
+  color: rgba(255, 255, 255, 0.4);
+  z-index: 10;
 }
 
 .ring-container {
@@ -138,7 +178,10 @@ page {
   position: absolute;
   top: 0; left: 0; width: 100%; height: 100%;
   border-radius: 50%;
-  border: 12rpx solid rgba(255,255,255,0.1);
+  /* 改用 mask 实现，与 ring-progress 保持一致 */
+  background: rgba(255,255,255,0.1);
+  -webkit-mask: radial-gradient(transparent 58%, black 60%);
+  mask: radial-gradient(transparent 58%, black 60%);
 }
 
 .ring-progress {
@@ -146,9 +189,9 @@ page {
   position: absolute;
   top: 0; left: 0; width: 100%; height: 100%;
   border-radius: 50%;
-  /* mask 用于挖空中间 */
-  -webkit-mask: radial-gradient(transparent 62%, black 63%);
-  mask: radial-gradient(transparent 62%, black 63%);
+  /* mask 用于挖空中间，参数需与 ring-bg 完全一致 */
+  -webkit-mask: radial-gradient(transparent 58%, black 60%);
+  mask: radial-gradient(transparent 58%, black 60%);
 }
 
 .ring-inner {
@@ -240,13 +283,15 @@ page {
   border-top: 1rpx solid var(--card-border);
   display: flex;
   align-items: center;
-  justify-content: space-between;
+  /* justify-content: space-between; 不要用 space-between，这会导致右侧被挤压 */
+  gap: 20rpx; 
 }
 
 .lucky-label-box {
   display: flex;
   align-items: center;
   gap: 8rpx;
+  flex-shrink: 0; /* 防止左侧标题被压缩 */
 }
 
 .anchor-icon { font-size: 32rpx; }
@@ -257,12 +302,24 @@ page {
   border-radius: 100rpx;
   background: rgba(59, 130, 246, 0.1);
   border: 1rpx solid rgba(59, 130, 246, 0.2);
+  
+  /* 关键：让胶囊容器占据剩余空间并限制最小宽度 */
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  justify-content: flex-end; /* 文字靠右对齐 */
 }
 
 .lucky-value {
   font-size: 22rpx;
   color: #93c5fd; /* blue-300 */
   font-weight: 500;
+  
+  /* 关键：单行截断 */
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 100%; /* 限制宽度不超过父容器 */
 }
 
 
@@ -415,4 +472,297 @@ page {
 /* 覆盖 */
 .tarot-card, .dream-card, .decision-card, .marriage-card {
   height: 280rpx;
+}
+
+/* 详情弹窗 (Bottom Sheet) */
+.popup-mask {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: rgba(0, 0, 0, 0.7);
+  z-index: 100;
+  opacity: 0;
+  visibility: hidden;
+  transition: all 0.3s;
+}
+
+.popup-mask.show {
+  opacity: 1;
+  visibility: visible;
+}
+
+.popup-panel {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  width: 100%;
+  max-height: 80vh;
+  background: #0a0f1c; /* Fallback */
+  background: rgba(10, 15, 28, 0.95);
+  backdrop-filter: blur(20px);
+  border-radius: 40rpx 40rpx 0 0;
+  border-top: 1rpx solid rgba(255, 255, 255, 0.1);
+  z-index: 101;
+  transform: translateY(100%);
+  transition: transform 0.3s cubic-bezier(0.19, 1, 0.22, 1);
+  display: flex;
+  flex-direction: column;
+  padding-bottom: env(safe-area-inset-bottom);
+}
+
+.popup-panel.show {
+  transform: translateY(0);
+}
+
+.popup-header {
+  padding: 40rpx;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border-bottom: 1rpx solid rgba(255, 255, 255, 0.05);
+}
+
+.popup-title {
+  font-size: 36rpx;
+  font-weight: bold;
+}
+
+.popup-close {
+  font-size: 48rpx;
+  color: var(--text-secondary);
+  line-height: 1;
+  padding: 10rpx;
+}
+
+.popup-content {
+  flex: 1;
+  padding: 40rpx;
+  box-sizing: border-box;
+  overflow-y: auto;
+}
+
+.popup-energy-box {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  margin-bottom: 40rpx;
+}
+
+.popup-energy-val {
+  font-size: 80rpx;
+  font-weight: bold;
+  font-family: monospace;
+  color: #2ecc71;
+  text-shadow: 0 0 20rpx rgba(46, 204, 113, 0.3);
+}
+
+.popup-energy-label {
+  font-size: 24rpx;
+  color: var(--text-secondary);
+  margin-top: 8rpx;
+}
+
+.popup-keyword-box {
+  text-align: center;
+  margin-bottom: 40rpx;
+}
+
+.popup-keyword {
+  display: inline-block;
+  padding: 12rpx 32rpx;
+  background: rgba(255, 255, 255, 0.1);
+  border-radius: 100rpx;
+  font-size: 32rpx;
+  font-weight: 500;
+  letter-spacing: 2rpx;
+}
+
+.popup-section {
+  margin-bottom: 40rpx;
+}
+
+.section-label {
+  font-size: 24rpx;
+  color: var(--text-tertiary);
+  margin-bottom: 16rpx;
+  font-weight: bold;
+}
+
+.popup-text {
+  font-size: 28rpx;
+  line-height: 1.6;
+  color: var(--text-primary);
+  text-align: justify;
+}
+
+.popup-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 20rpx;
+  margin-bottom: 40rpx;
+}
+
+.popup-card {
+  background: rgba(255, 255, 255, 0.05);
+  border-radius: 20rpx;
+  padding: 24rpx;
+  border: 1rpx solid rgba(255, 255, 255, 0.05);
+}
+
+.card-label {
+  font-size: 24rpx;
+  font-weight: bold;
+  margin-bottom: 12rpx;
+}
+
+.do-label { color: #34d399; }
+.dont-label { color: #fb7185; }
+
+.card-text {
+  font-size: 26rpx;
+  line-height: 1.4;
+  color: rgba(255, 255, 255, 0.8);
+}
+
+.popup-lucky-box {
+  background: rgba(59, 130, 246, 0.1);
+  border: 1rpx solid rgba(59, 130, 246, 0.2);
+  padding: 24rpx;
+  border-radius: 20rpx;
+  text-align: center;
+}
+
+.popup-lucky-text {
+  font-size: 32rpx;
+  color: #93c5fd;
+  font-weight: bold;
+}
+
+.popup-footer {
+  padding: 30rpx 40rpx calc(30rpx + env(safe-area-inset-bottom));
+  background: rgba(10, 15, 28, 0.8);
+  border-top: 1rpx solid rgba(255, 255, 255, 0.05);
+}
+
+.share-btn {
+  background: #2ecc71;
+  color: #000;
+  font-weight: bold;
+  border-radius: 100rpx;
+  font-size: 30rpx;
+}
+
+/* Modal Styles */
+.modal-container {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 2000;
+  visibility: hidden;
+  opacity: 0;
+  transition: all 0.3s;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.modal-container.show {
+  visibility: visible;
+  opacity: 1;
+}
+
+.modal-mask {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: rgba(0, 0, 0, 0.6);
+  backdrop-filter: blur(4px);
+}
+
+.modal-content {
+  width: 80%;
+  background: rgba(30, 30, 35, 0.9);
+  border: 1rpx solid rgba(255, 255, 255, 0.1);
+  border-radius: 32rpx;
+  padding: 40rpx;
+  position: relative;
+  z-index: 2001;
+  transform: scale(0.9);
+  transition: all 0.3s cubic-bezier(0.19, 1, 0.22, 1);
+  box-shadow: 0 20rpx 50rpx rgba(0, 0, 0, 0.5);
+}
+
+.modal-container.show .modal-content {
+  transform: scale(1);
+}
+
+.modal-header {
+  text-align: center;
+  margin-bottom: 40rpx;
+}
+
+.modal-title {
+  display: block;
+  font-size: 36rpx;
+  font-weight: bold;
+  color: #fff;
+  margin-bottom: 12rpx;
+}
+
+.modal-subtitle {
+  font-size: 24rpx;
+  color: rgba(255, 255, 255, 0.5);
+}
+
+.picker-display-large {
+  background: rgba(0, 0, 0, 0.3);
+  border: 1rpx solid rgba(100, 149, 237, 0.3);
+  border-radius: 16rpx;
+  padding: 30rpx;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 40rpx;
+}
+
+.picker-text {
+  font-size: 30rpx;
+  color: #6495ed;
+  font-weight: bold;
+}
+
+.picker-arrow {
+  color: #6495ed;
+  font-size: 24rpx;
+}
+
+.modal-footer {
+  display: flex;
+  gap: 20rpx;
+}
+
+.modal-btn {
+  flex: 1;
+  border-radius: 100rpx;
+  font-size: 28rpx;
+  font-weight: bold;
+  padding: 20rpx 0;
+  text-align: center;
+}
+
+.cancel-btn {
+  background: rgba(255, 255, 255, 0.1);
+  color: #ccc;
+}
+
+.confirm-btn {
+  background: linear-gradient(135deg, #6495ed 0%, #9370db 100%);
+  color: #fff;
+  box-shadow: 0 8rpx 20rpx rgba(100, 149, 237, 0.3);
 }

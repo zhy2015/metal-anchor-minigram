@@ -1,0 +1,22 @@
+<view class="share-modal {{visible ? 'visible' : ''}}" catchtouchmove="preventTouchMove">
+  <view class="modal-mask" bindtap="closeModal"></view>
+  <view class="modal-content">
+    <view class="preview-container">
+      <image src="{{imageUrl}}" mode="widthFix" class="preview-image" wx:if="{{imageUrl}}" show-menu-by-longpress></image>
+      <view class="loading-state" wx:else>
+        <view class="loading-spinner"></view>
+        <text>正在绘制命运蓝图...</text>
+      </view>
+    </view>
+    
+    <view class="action-area">
+      <button class="save-btn" bindtap="saveImage" disabled="{{!imageUrl}}">
+        💾 保存到相册
+      </button>
+      <view class="close-btn" bindtap="closeModal">关闭</view>
+    </view>
+  </view>
+
+  <!-- 离屏 Canvas，用于绘图 -->
+  <canvas type="2d" id="shareCanvas" class="share-canvas" style="width: {{canvasWidth}}px; height: {{canvasHeight}}px; position: fixed; left: -9999px;"></canvas>
+</view>

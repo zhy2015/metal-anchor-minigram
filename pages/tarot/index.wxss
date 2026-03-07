@@ -1,37 +1,231 @@
+/* pages/tarot/index.wxss */
 page {
-  background: #0a0f1c;
-  color: white;
+  background: #050505;
+  color: rgba(255, 255, 255, 0.9);
+  padding-bottom: calc(60rpx + env(safe-area-inset-bottom));
 }
+
 .container {
   padding: 40rpx;
-  min-height: 100vh;
-  display: flex;
-  flex-direction: column;
+  padding-top: 180rpx;
 }
+
 .header {
-  margin-bottom: 60rpx;
-  padding-top: 40rpx;
+  text-align: center;
+  margin-bottom: 40rpx;
 }
+
 .title {
   display: block;
   font-size: 48rpx;
   font-weight: bold;
-  margin-bottom: 16rpx;
+  color: #6495ed;
+  margin-bottom: 10rpx;
+  letter-spacing: 2rpx;
 }
+
 .subtitle {
-  font-size: 28rpx;
-  color: rgba(255, 255, 255, 0.6);
+  font-size: 24rpx;
+  color: rgba(255, 255, 255, 0.5);
 }
-.content {
+
+.intro-box {
+  background: linear-gradient(145deg, rgba(100,149,237,0.1) 0%, rgba(147,112,219,0.05) 100%);
+  border: 1rpx solid rgba(100,149,237, 0.2);
+  border-radius: 24rpx;
+  padding: 30rpx;
+  margin-bottom: 40rpx;
+  text-align: center;
+}
+
+.intro-text {
+  font-size: 26rpx;
+  color: #aaa;
+  line-height: 1.6;
+}
+
+.card {
+  background: rgba(255, 255, 255, 0.05);
+  border-radius: 24rpx;
+  padding: 40rpx;
+  margin-bottom: 30rpx;
+  border: 1rpx solid rgba(255, 255, 255, 0.1);
+}
+
+.card-title {
+  color: #6495ed;
+  font-size: 32rpx;
+  font-weight: bold;
+  margin-bottom: 20rpx;
+}
+
+.textarea-field {
+  width: 100%;
+  height: 160rpx;
+  background: rgba(0, 0, 0, 0.3);
+  border: 1rpx solid rgba(100, 149, 237, 0.2);
+  border-radius: 12rpx;
+  padding: 24rpx;
+  color: #fff;
+  font-size: 28rpx;
+  box-sizing: border-box;
+}
+
+/* 塔罗牌布局 */
+.cards-display {
+  display: flex;
+  justify-content: space-between;
+  margin: 40rpx 0;
+  gap: 20rpx;
+}
+
+.tarot-card {
   flex: 1;
+  aspect-ratio: 2/3;
+  background: linear-gradient(145deg, rgba(100,149,237,0.15) 0%, rgba(147,112,219,0.1) 100%);
+  border: 2rpx solid rgba(100,149,237, 0.3);
+  border-radius: 16rpx;
+  position: relative;
+  transition: all 0.3s;
+  overflow: hidden;
+}
+
+.tarot-card.revealed {
+  background: linear-gradient(145deg, rgba(147,112,219,0.2) 0%, rgba(100,149,237,0.15) 100%);
+  border-color: #9370db;
+}
+
+.tarot-card.reversed {
+  border-color: #e74c3c;
+}
+
+/* 卡片内容居中 */
+.card-inner {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 10rpx;
+  box-sizing: border-box;
+}
+
+.card-number {
+  position: absolute;
+  top: 10rpx;
+  right: 10rpx;
+  width: 36rpx;
+  height: 36rpx;
+  background: rgba(100,149,237, 0.3);
+  border-radius: 50%;
   display: flex;
   align-items: center;
   justify-content: center;
-  background: rgba(255, 255, 255, 0.05);
-  border-radius: 24rpx;
-  border: 1rpx solid rgba(255, 255, 255, 0.1);
+  font-size: 20rpx;
+  color: #fff;
 }
-.placeholder-text {
-  color: rgba(255, 255, 255, 0.4);
-  font-size: 32rpx;
+
+.card-icon {
+  font-size: 60rpx;
+  margin-bottom: 16rpx;
+}
+
+.card-name {
+  color: #6495ed;
+  font-size: 24rpx;
+  font-weight: bold;
+  margin-bottom: 8rpx;
+  text-align: center;
+}
+
+.card-position {
+  color: #888;
+  font-size: 20rpx;
+}
+
+.reversed-text {
+  color: #e74c3c;
+}
+
+/* 按钮组 */
+.action-btn {
+  width: 100%;
+  border-radius: 12rpx;
+  font-weight: bold;
+  letter-spacing: 2rpx;
+  margin-bottom: 20rpx;
+  color: #fff;
+}
+
+.draw-btn {
+  background: linear-gradient(135deg, #6495ed 0%, #9370db 100%);
+}
+
+.reset-btn {
+  background: linear-gradient(135deg, #e74c3c 0%, #c0392b 100%);
+}
+
+.analyze-btn {
+  background: linear-gradient(135deg, #9370db 0%, #6495ed 100%);
+}
+
+.analyze-btn[disabled] {
+  opacity: 0.5;
+  background: #333;
+}
+
+.fade-in {
+  animation: fadeIn 0.5s ease;
+}
+
+.action-area {
+  min-height: 100rpx; /* 占位防止跳动 */
+}
+
+/* 结果区域 */
+.result-card {
+  margin-top: 40rpx;
+  padding: 40rpx;
+  background: rgba(0, 0, 0, 0.3);
+  border: 1rpx solid rgba(100, 149, 237, 0.3);
+  border-radius: 24rpx;
+  animation: fadeIn 0.5s ease;
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(20rpx); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.result-title {
+  font-size: 36rpx;
+  color: #6495ed;
+  text-align: center;
+  margin-bottom: 40rpx;
+  font-weight: bold;
+  border-bottom: 1rpx solid rgba(100,149,237, 0.3);
+  padding-bottom: 20rpx;
+}
+
+.insight-block {
+  background: rgba(100,149,237, 0.05);
+  border-left: 6rpx solid #6495ed;
+  padding: 20rpx 30rpx;
+  margin-bottom: 30rpx;
+  border-radius: 0 12rpx 12rpx 0;
+}
+
+.insight-title {
+  color: #6495ed;
+  font-weight: bold;
+  font-size: 28rpx;
+  margin-bottom: 10rpx;
+}
+
+.insight-content {
+  color: #ccc;
+  font-size: 26rpx;
+  line-height: 1.8;
+  white-space: pre-wrap;
 }

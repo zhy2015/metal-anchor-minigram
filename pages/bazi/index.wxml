@@ -3,7 +3,236 @@
     <text class="title">生命说明书</text>
     <text class="subtitle">解码你的出厂设置与天赋蓝图</text>
   </view>
-  <view class="content">
-    <text class="placeholder-text">模块建设中...</text>
+
+  <view class="tab-nav">
+    <view class="tab-btn {{activeTab === 'birth-info' ? 'active' : ''}}" bindtap="switchTab" data-tab="birth-info">出生信息</view>
+    <view class="tab-btn {{activeTab === 'palm-reading' ? 'active' : ''}}" bindtap="switchTab" data-tab="palm-reading">掌纹分析</view>
+    <view class="tab-btn {{activeTab === 'face-reading' ? 'active' : ''}}" bindtap="switchTab" data-tab="face-reading">面相分析</view>
   </view>
+
+  <!-- Tab 1: 出生信息 -->
+  <view class="tab-content" wx:if="{{activeTab === 'birth-info'}}">
+    <view class="card">
+      <view class="card-title">📅 出生时间</view>
+      <picker mode="multiSelector" range="{{dateRange}}" bindchange="onDateChange" bindcolumnchange="onDateColumnChange" value="{{dateIndex}}">
+        <view class="picker-display">
+          <text>{{birthDateStr || '请选择出生年/月/日/时'}}</text>
+        </view>
+      </picker>
+      
+      <view class="gender-selector">
+         <radio-group bindchange="onGenderChange">
+           <label class="radio-label">
+             <radio value="female" checked="{{gender === 'female'}}" color="#6495ed"/> 女
+           </label>
+           <label class="radio-label">
+             <radio value="male" checked="{{gender === 'male'}}" color="#6495ed"/> 男
+           </label>
+         </radio-group>
+      </view>
+      
+      <view class="card-title" style="margin-top: 30rpx;">📍 出生地</view>
+      <picker mode="region" bindchange="onRegionChange" value="{{region}}">
+        <view class="picker-display">
+          <text>{{birthPlace || '请选择出生省/市/区'}}</text>
+        </view>
+      </picker>
+    </view>
+
+    <view class="card">
+      <view class="card-title">📝 补充信息（选填）</view>
+      <textarea class="textarea-field" maxlength="1000" placeholder="描述你的人生经历、当前困惑、想了解的方向..." model:value="{{lifeStory}}" />
+      <view class="char-count">{{lifeStory.length || 0}}/1000</view>
+    </view>
+
+    <button class="submit-btn {{loading ? 'is-loading' : ''}}" bindtap="analyzeBirthInfo">
+        <block wx:if="{{loading}}">
+            <view class="spinner"></view>
+            <view class="btn-text-group">
+                <text class="btn-main-text">深度解码中</text>
+                <text class="btn-sub-text">(约2分钟)</text>
+            </view>
+        </block>
+        <block wx:else>
+            <text class="btn-main-text">解码</text>
+        </block>
+    </button>
+    
+    <view class="loading-tip" wx:if="{{loading}}">
+       <text>🌊 正在潜入潜意识深海，构建您的生命蓝图，请静候...</text>
+    </view>
+
+    <!-- 结果展示区域 (Cyber Style) -->
+    <view class="result-container {{showResult ? 'show' : ''}}" wx:if="{{showResult}}">
+      
+      <!-- 1. Hero Header -->
+      <view class="hero-header">
+        <view class="hero-title-wrapper">
+          <text class="hero-title">{{analysisResult.title}}</text>
+        </view>
+        <view class="tags-group">
+          <view class="tag-pill" wx:for="{{analysisResult.core_tags}}" wx:key="index">{{item}}</view>
+        </view>
+      </view>
+
+      <!-- 2. Energy Radar -->
+      <view class="chart-section">
+        <canvas type="2d" id="radarCanvas" class="radar-canvas" style="width: 300px; height: 250px;"></canvas>
+      </view>
+
+      <!-- 3. Insight Cards -->
+      <view class="cards-group">
+        
+        <!-- New: Destiny Narrative -->
+        <view class="narrative-section" wx:if="{{analysisResult.destiny_narrative}}">
+           <view class="narrative-box special">
+             <text class="narrative-label">📜 命运侧写</text>
+             <text class="narrative-text italic">{{analysisResult.destiny_narrative.life_snapshot}}</text>
+           </view>
+           <view class="narrative-box dark">
+             <text class="narrative-label">🎭 灵魂自白</text>
+             <text class="narrative-text">{{analysisResult.destiny_narrative.soul_monologue}}</text>
+           </view>
+           <view class="narrative-box highlight">
+             <text class="narrative-label">🔮 未竟之章</text>
+             <text class="narrative-text cyan">{{analysisResult.destiny_narrative.unwritten_chapter}}</text>
+           </view>
+        </view>
+
+        <!-- Card 1: 出厂设置 -->
+        <view class="glass-card">
+          <view class="card-header">
+            <text class="card-icon">🧬</text>
+            <text class="card-label">出厂设置</text>
+          </view>
+          <view class="card-content-block">
+            <text class="sub-label">核心画像</text>
+            <text class="card-content">{{analysisResult.narrative_blueprint.summary}}</text>
+          </view>
+          <view class="card-content-block">
+             <text class="sub-label">认知模式</text>
+             <text class="card-content">{{analysisResult.narrative_blueprint.cognitive_model}}</text>
+          </view>
+        </view>
+
+        <!-- Card 2: 事业杠杆 -->
+        <view class="glass-card">
+          <view class="card-header">
+            <text class="card-icon">♟️</text>
+            <text class="card-label">事业杠杆</text>
+          </view>
+          <view class="progress-bar">
+             <view class="progress-fill" style="width: {{analysisResult.career_path.score * 10}}%"></view>
+          </view>
+          <view class="card-content-block">
+             <text class="sub-label">最佳发力点</text>
+             <text class="card-content">{{analysisResult.career_path.leverage_point}}</text>
+          </view>
+          <view class="card-content-block">
+             <text class="sub-label">致命盲区</text>
+             <text class="card-content">{{analysisResult.career_path.blind_spot}}</text>
+          </view>
+        </view>
+
+        <!-- Card 3: 情感模式 -->
+        <view class="glass-card">
+          <view class="card-header">
+            <text class="card-icon">🧲</text>
+            <text class="card-label">情感模式</text>
+          </view>
+          <view class="progress-bar">
+             <view class="progress-fill" style="width: {{analysisResult.relationship_dynamics.score * 10}}%"></view>
+          </view>
+          <view class="card-content-block">
+             <text class="sub-label">依恋风格</text>
+             <text class="card-content">{{analysisResult.relationship_dynamics.attachment_style}}</text>
+          </view>
+          <view class="card-content-block">
+             <text class="sub-label">底层需求</text>
+             <text class="card-content">{{analysisResult.relationship_dynamics.core_need}}</text>
+          </view>
+        </view>
+      </view>
+
+      <!-- 4. Actionable Advice -->
+      <view class="advice-section">
+        <view class="section-title">
+          <text class="title-icon">⚡</text>
+          <text>知行合一 · 30天行动</text>
+        </view>
+        
+        <view class="advice-group">
+           <text class="advice-header">立即执行</text>
+           <view class="advice-list">
+             <view class="advice-item" wx:for="{{analysisResult.action_plan.immediate}}" wx:key="index">
+               <view class="check-icon">✓</view>
+               <text class="advice-text">{{item}}</text>
+             </view>
+           </view>
+        </view>
+
+        <view class="advice-group" style="margin-top: 20rpx;">
+           <text class="advice-header">30天目标</text>
+           <view class="advice-list">
+             <view class="advice-item" wx:for="{{analysisResult.action_plan.short_term}}" wx:key="index">
+               <view class="check-icon">📅</view>
+               <text class="advice-text">{{item}}</text>
+             </view>
+           </view>
+        </view>
+      </view>
+
+      <!-- 5. Footer CTA -->
+      <view class="footer-cta">
+        <button class="primary-btn" bindtap="saveResult">💾 保存生命蓝图</button>
+      </view>
+
+    </view>
+  </view>
+
+  <!-- Tab 2: 掌纹分析 -->
+  <view class="tab-content" wx:if="{{activeTab === 'palm-reading'}}">
+    <view class="card">
+      <view class="card-title">✋ 掌纹分析</view>
+      <view class="upload-area" bindtap="chooseImage" data-type="palm">
+        <block wx:if="{{palmImage}}">
+          <image src="{{palmImage}}" mode="aspectFit" class="preview-img"></image>
+        </block>
+        <block wx:else>
+          <text class="upload-text">点击上传手掌照片</text>
+        </block>
+      </view>
+      <button class="submit-btn" bindtap="analyzePalm" loading="{{loading}}">🔮 解析掌纹</button>
+    </view>
+    <view class="result-card {{showPalmResult ? 'show' : ''}}" wx:if="{{showPalmResult}}">
+      <view class="card-title">✋ 掌纹解读</view>
+      <text class="analysis-text" user-select>{{palmAnalysis}}</text>
+    </view>
+  </view>
+
+  <!-- Tab 3: 面相分析 -->
+  <view class="tab-content" wx:if="{{activeTab === 'face-reading'}}">
+    <view class="card">
+      <view class="card-title">😊 面相分析</view>
+      <view class="upload-area" bindtap="chooseImage" data-type="face">
+        <block wx:if="{{faceImage}}">
+          <image src="{{faceImage}}" mode="aspectFit" class="preview-img"></image>
+        </block>
+        <block wx:else>
+          <text class="upload-text">点击上传面部照片</text>
+        </block>
+      </view>
+      <button class="submit-btn" bindtap="analyzeFace" loading="{{loading}}">🔮 解析面相</button>
+    </view>
+    <view class="result-card {{showFaceResult ? 'show' : ''}}" wx:if="{{showFaceResult}}">
+      <view class="card-title">😊 面相解读</view>
+      <text class="analysis-text" user-select>{{faceAnalysis}}</text>
+    </view>
+  </view>
+
+  <share-image-generator 
+    visible="{{showShareModal}}" 
+    baziResult="{{analysisResult}}"
+    bind:close="onShareClose"
+  />
 </view>

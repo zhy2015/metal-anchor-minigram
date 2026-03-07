@@ -1,0 +1,5 @@
+{
+  "usingComponents": {
+    "share-image-generator": "/components/share-image-generator/index"
+  }
+}

@@ -10,43 +10,234 @@ Page({
       core_keyword: '加载中...',
       do_advice: '...',
       dont_advice: '...',
-      lucky_anchor: '...'
+      lucky_anchor: '...',
+      narrative: '' // 新增 narrative 字段
     },
-    loading: false
+    loading: false,
+    showDetail: false, // 控制 Bottom Sheet 显示
+    showBirthModal: false, // 控制生日设置弹窗
+    
+    // 日期选择器相关 (与 Bazi 模块保持一致)
+    dateRange: [[], [], [], []], 
+    dateIndex: [0, 0, 0, 0],
+    birthDateStr: '',
+    
+    modules: [
+      {
+        id: 'bazi',
+        name: '生命说明书',
+        desc: '解码你的出厂设置与天赋蓝图',
+        bgImage: '../../assets/modules/bazi.jpeg',
+        path: '/pages/bazi/index',
+        isLarge: true
+      },
+      {
+        id: 'tarot',
+        name: '潜意识投射',
+        desc: '直面内心的镜像',
+        bgImage: '../../assets/modules/tarot.png',
+        path: '/pages/tarot/index',
+        isLarge: false
+      },
+      {
+        id: 'dream',
+        name: '梦境解码器',
+        desc: '解析潜意识信号',
+        bgImage: '../../assets/modules/dream.png',
+        path: '/pages/dream/index',
+        isLarge: false
+      },
+      {
+        id: 'decision',
+        name: '决策推演',
+        desc: '时空态势感知',
+        bgImage: '../../assets/modules/decision.png',
+        path: '/pages/decision/index',
+        isLarge: false
+      },
+      {
+        id: 'relationship',
+        name: '亲密关系',
+        desc: '双人磁场动力学',
+        bgImage: '../../assets/modules/relationship.png',
+        path: '/pages/relationship/index',
+        isLarge: false
+      }
+    ]
   },
 
   onLoad() {
-    this.updateDate();
+    this.initDateRange();
+    this.updateDate(new Date());
     this.fetchDailyAnchor();
   },
 
-  updateDate() {
-    const now = new Date();
-    const month = now.getMonth() + 1;
-    const day = now.getDate();
+  // 初始化日期选择器数据
+  initDateRange() {
+    const years = [];
+    const months = [];
+    const days = [];
+    const hours = [];
+    
+    const currentYear = new Date().getFullYear();
+    for (let i = currentYear; i >= 1900; i--) years.push(i + '年');
+    for (let i = 1; i <= 12; i++) months.push(i + '月');
+    for (let i = 1; i <= 31; i++) days.push(i + '日');
+    for (let i = 0; i < 24; i++) hours.push(i + ':00');
+    
+    this.setData({
+      dateRange: [years, months, days, hours],
+      dateIndex: [30, 0, 0, 12] // 默认选中 1990左右
+    });
+  },
+
+  // 弹窗逻辑
+  openBirthModal() {
+    this.setData({ showBirthModal: true });
+  },
+
+  closeBirthModal() {
+    this.setData({ showBirthModal: false });
+  },
+
+  onBirthDateChange(e) {
+    const val = e.detail.value;
+    this.setData({ dateIndex: val });
+    this.updateBirthDateStr();
+  },
+
+  onBirthDateColumnChange(e) {
+    // 简化处理
+  },
+
+  updateBirthDateStr() {
+    const [y, m, d, h] = this.data.dateIndex;
+    const year = this.data.dateRange[0][y];
+    const month = this.data.dateRange[1][m];
+    const day = this.data.dateRange[2][d];
+    const hour = this.data.dateRange[3][h];
+    const dateStr = `${year}${month}${day} ${hour}`;
+    
+    this.setData({
+      birthDateStr: dateStr
+    });
+  },
+
+  confirmBirthInfo() {
+    if (!this.data.birthDateStr) {
+      // 如果用户没动过，给个默认值或者提示
+      this.updateBirthDateStr();
+    }
+    
+    const dateStr = this.data.birthDateStr;
+    
+    // 1. 保存到本地缓存
+    wx.setStorageSync('user_birth_info', dateStr);
+    
+    // 2. 关闭弹窗
+    this.closeBirthModal();
+    
+    // 3. 刷新数据
+    wx.showToast({ title: '能量校准中...', icon: 'loading' });
+    this.fetchDailyAnchor();
+  },
+
+  // 更新日期显示
+  updateDate(date) {
+    const month = date.getMonth() + 1;
+    const day = date.getDate();
     this.setData({
       currentDate: `${month}月${day}日`
     });
   },
 
-  async fetchDailyAnchor() {
+  // 日期选择器回调
+  onDateChange(e) {
+    const selectedDateStr = e.detail.value; // YYYY-MM-DD
+    const selectedDate = new Date(selectedDateStr);
+    
+    this.updateDate(selectedDate);
+    // 这里可以传入 selectedDateStr 重新请求数据
+    this.fetchDailyAnchor(selectedDateStr);
+  },
+
+  // 打开详情弹窗
+  openDailyDetail() {
+    this.setData({ showDetail: true });
+  },
+
+  // 关闭详情弹窗
+  closeDailyDetail() {
+    this.setData({ showDetail: false });
+  },
+
+  // 模块跳转
+  navigateToModule(e) {
+    const { path, name } = e.currentTarget.dataset;
+    if (!path) return;
+    
+    wx.navigateTo({
+      url: path,
+      fail: (err) => {
+        console.error('Navigation failed:', err);
+        wx.showToast({
+          title: `${name} 模块开发中`,
+          icon: 'none'
+        });
+      }
+    });
+  },
+
+  async fetchDailyAnchor(targetDateStr = null) {
     this.setData({ loading: true });
     
-    // 尝试从本地缓存获取出生信息
-    // 如果没有，则使用默认值或提示用户设置（这里简化处理，使用默认值演示）
     let birthInfo = wx.getStorageSync('user_birth_info');
+    
+    // 防御性编程：确保 birthInfo 是字符串，防止脏数据导致 422 错误
+    if (typeof birthInfo !== 'string') {
+      console.warn('Invalid birthInfo type:', typeof birthInfo);
+      birthInfo = '';
+      wx.removeStorageSync('user_birth_info');
+    }
+    
+    // 如果没有出生信息，显示引导状态，不请求 API
     if (!birthInfo) {
-      // 默认：1990年1月1日 12:00
-      birthInfo = "1990年1月1日 12:00"; 
-    } else if (Array.isArray(birthInfo)) {
-      // 如果是 index.js 中保存的数组格式 [yearIdx, monthIdx, ...] 需要转换
-      // 这里暂且假设已经有格式化好的字符串，或者在真实逻辑中处理
-      // 为演示方便，这里直接 mock 数据请求
+      console.log('No birth info found, skipping API request');
+      this.setData({
+        dailyData: {
+          energy_index: 0,
+          core_keyword: '待激活',
+          do_advice: '请先设置出生信息',
+          dont_advice: '请先设置出生信息',
+          lucky_anchor: '点击去设置',
+          narrative: '你需要先在【生命说明书】模块中完善出生信息，才能解锁专属的每日能量指引。'
+        },
+        displayEnergy: 0,
+        loading: false
+      });
+      return;
     }
 
-    // 获取今日日期 YYYY-MM-DD
-    const now = new Date();
-    const clientDate = `${now.getFullYear()}-${(now.getMonth() + 1).toString().padStart(2, '0')}-${now.getDate().toString().padStart(2, '0')}`;
+    // 构造请求日期
+    let clientDate = targetDateStr;
+    if (!clientDate) {
+      const now = new Date();
+      clientDate = `${now.getFullYear()}-${(now.getMonth() + 1).toString().padStart(2, '0')}-${now.getDate().toString().padStart(2, '0')}`;
+    }
+
+    // 1. 检查本地缓存
+    const cacheKey = `daily_anchor_${clientDate}`;
+    const cachedData = wx.getStorageSync(cacheKey);
+    
+    if (cachedData) {
+      console.log('Using cached daily anchor data');
+      this.setData({
+        dailyData: cachedData,
+        loading: false
+      });
+      this.animateValue(0, cachedData.energy_index, 1000); // 缓存数据动画快一点
+      return;
+    }
 
     try {
       // 调用后端 API
@@ -55,7 +246,7 @@ Page({
           url: `${app.globalData.baseUrl}/api/daily-anchor`,
           method: 'POST',
           data: {
-            birth_info: "1990年1月1日 12:00", // 暂死数据
+            birth_info: birthInfo,
             client_date: clientDate
           },
           success: resolve,
@@ -65,14 +256,27 @@ Page({
 
       if (res.statusCode === 200 && res.data.success) {
         const result = res.data.result;
+        // 确保 narrative 存在
+        if (!result.narrative) {
+           result.narrative = "今日星象显示，你的潜意识正在试图与表意识对话。建议保持开放心态，记录下任何突如其来的灵感。避免在情绪波动时做重大决定。";
+        }
+        
+        // 2. 写入缓存 (有效期至次日0点)
+        wx.setStorageSync(cacheKey, result);
+        
         this.setData({
           dailyData: result
         });
         
         // 启动数字滚动动画
         this.animateValue(0, result.energy_index, 1500);
+      } else if (res.statusCode === 429) {
+        wx.showToast({
+          title: '请求太频繁，请稍后再试',
+          icon: 'none'
+        });
+        this.useMockData();
       } else {
-        // Fallback mock data if API fails or local env issue
         this.useMockData();
       }
 
@@ -90,9 +294,10 @@ Page({
       dailyData: {
         energy_index: targetEnergy,
         core_keyword: '深度聚焦',
-        do_advice: '上午10点前完成高认知任务',
-        dont_advice: '避免午餐时段无效社交',
-        lucky_anchor: '一杯冰美式'
+        do_advice: '上午10点前完成高认知任务，利用心流窗口期。',
+        dont_advice: '避免午餐时段无效社交，保护注意力。',
+        lucky_anchor: '一杯冰美式',
+        narrative: '今日你的精神能量处于高位，适合攻克那些长期拖延的硬骨头任务。此时此刻，宇宙的频率与你的脑波共振，直觉力将达到峰值。请务必抓住那些闪现的念头。'
       }
     });
     this.animateValue(0, targetEnergy, 1500);
@@ -179,5 +384,88 @@ Page({
   
   navToRelationship() {
     wx.navigateTo({ url: '/pages/relationship/index' });
+  },
+
+  // 生成海报
+  async generatePoster() {
+    wx.showLoading({ title: '绘制能量中...' });
+    
+    try {
+      // 修正：使用相对路径引用工具类
+      const { PosterRenderer } = require('../../utils/poster-renderer');
+      const { generatePosterData } = require('../../utils/poster-config');
+
+      // 1. 获取 Canvas 节点
+      const canvas = await new Promise((resolve) => {
+        const query = wx.createSelectorQuery();
+        query.select('#posterCanvas')
+          .fields({ node: true, size: true })
+          .exec((res) => resolve(res[0].node));
+      });
+
+      if (!canvas) throw new Error('Canvas not found');
+
+      // 2. 初始化渲染器
+      const dpr = wx.getSystemInfoSync().pixelRatio;
+      // 海报设计尺寸 750x1334 (9:16)
+      // 实际渲染尺寸设为 375x667 (逻辑像素)，内部会自动乘 dpr
+      const renderer = new PosterRenderer(canvas, 375, 667, dpr);
+
+      // 3. 生成配置
+      // 小程序码路径 (本地路径)
+      const qrcodePath = '/assets/qrcode.jpg'; 
+      const palette = generatePosterData(this.data.dailyData, qrcodePath);
+
+      // 4. 绘制
+      await renderer.draw(palette);
+
+      // 5. 生成临时文件 (canvasToTempFilePath)
+      // 需要在 draw 完成后等待一小段时间或确保绘制完成，Canvas 2D 应该是同步的(绘制指令)但 drawImage 是异步的(await 已处理)
+      
+      // 注意：canvas 2d 导出需要传 canvas 实例
+      const tempFilePath = await new Promise((resolve, reject) => {
+        wx.canvasToTempFilePath({
+          canvas, // Canvas 2D 必须传这个
+          destWidth: 750, // 输出高分辨率
+          destHeight: 1334,
+          success: (res) => resolve(res.tempFilePath),
+          fail: (err) => reject(err)
+        });
+      });
+
+      // 6. 保存到相册
+      await this.saveToAlbum(tempFilePath);
+
+      wx.hideLoading();
+      wx.showToast({ title: '已保存到相册', icon: 'success' });
+
+    } catch (error) {
+      console.error('Poster generation failed:', error);
+      wx.hideLoading();
+      if (!error.errMsg || !error.errMsg.includes('auth deny')) {
+         wx.showToast({ title: '生成失败', icon: 'none' });
+      }
+    }
+  },
+
+  async saveToAlbum(filePath) {
+    try {
+      await wx.saveImageToPhotosAlbum({ filePath });
+    } catch (error) {
+      // 处理权限拒绝
+      if (error.errMsg.includes('auth deny') || error.errMsg.includes('auth denied')) {
+        wx.showModal({
+          title: '提示',
+          content: '需要保存相册权限才能导出海报',
+          confirmText: '去授权',
+          success: (res) => {
+            if (res.confirm) {
+              wx.openSetting();
+            }
+          }
+        });
+      }
+      throw error;
+    }
   }
 });

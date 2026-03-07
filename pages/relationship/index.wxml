@@ -1,9 +1,64 @@
 <view class="container">
   <view class="header">
     <text class="title">亲密关系</text>
-    <text class="subtitle">双人磁场动力学</text>
+    <text class="subtitle">双人磁场动力学 · 合盘分析</text>
   </view>
-  <view class="content">
-    <text class="placeholder-text">模块建设中...</text>
+
+  <view class="intro-box">
+    <text class="intro-text">探索你与 TA 的能量纠缠。\n无论是恋人、合作伙伴还是竞争对手，合盘将揭示你们的关系本质。</text>
+  </view>
+
+  <view class="form-container">
+    <!-- 你的信息 -->
+    <view class="person-card mine">
+      <view class="card-header">
+        <text class="avatar">👤</text>
+        <text class="label">你的信息</text>
+      </view>
+      <input class="input-field" placeholder="你的名字" model:value="{{myName}}" />
+      <picker mode="date" bindchange="onMyDateChange">
+        <view class="picker-field">{{myDate || '出生日期'}}</view>
+      </picker>
+    </view>
+
+    <view class="link-icon">⚡</view>
+
+    <!-- 对方信息 -->
+    <view class="person-card other">
+      <view class="card-header">
+        <text class="avatar">👥</text>
+        <text class="label">对方信息</text>
+      </view>
+      <input class="input-field" placeholder="对方名字" model:value="{{otherName}}" />
+      <picker mode="date" bindchange="onOtherDateChange">
+        <view class="picker-field">{{otherDate || '出生日期'}}</view>
+      </picker>
+    </view>
+  </view>
+
+  <button class="submit-btn" bindtap="analyzeRelationship" loading="{{loading}}">💞 解析关系磁场</button>
+
+  <!-- 结果展示 -->
+  <view class="result-card {{showResult ? 'show' : ''}}" wx:if="{{showResult}}">
+    <view class="score-circle">
+      <view class="score-val">{{result.score}}</view>
+      <view class="score-label">契合度</view>
+    </view>
+    
+    <view class="relation-type">{{result.relationType}}</view>
+    
+    <view class="tags-row">
+      <view class="tag" wx:for="{{result.tags}}" wx:key="index">{{item}}</view>
+    </view>
+
+    <view class="insight-block">
+      <view class="insight-title">💡 关系动力学</view>
+      <text class="insight-content" user-select>{{result.dynamics}}</text>
+    </view>
+    
+    <view class="insight-block challenge">
+      <view class="insight-title">⚠️ 潜在挑战</view>
+      <text class="insight-content" user-select>{{result.challenges}}</text>
+    </view>
   </view>
 </view>

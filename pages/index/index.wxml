@@ -3,7 +3,15 @@
   <view class="header-section">
     <view class="header-top">
       <view>
-        <text class="date-text">{{ currentDate }}</text>
+        <view class="date-row">
+          <text class="date-text">{{ currentDate }}</text>
+          <!-- 日期选择器入口 -->
+          <picker mode="date" bindchange="onDateChange">
+            <view class="calendar-btn" hover-class="opacity-70">
+              <text class="calendar-icon">📅</text>
+            </view>
+          </picker>
+        </view>
         <text class="title-text">今日认知节律</text>
       </view>
       <!-- 简单的用户头像入口 -->
@@ -13,17 +21,20 @@
     </view>
 
     <!-- Hero Card: 每日心智锚点看板 -->
-    <view class="hero-card" hover-class="opacity-95" bindtap="navToDaily">
+    <view class="hero-card" hover-class="opacity-95" bindtap="{{dailyData.core_keyword === '待激活' ? 'openBirthModal' : 'openDailyDetail'}}" data-path="/pages/bazi/index" data-name="生命说明书">
       <!-- 背景装饰光效 -->
       <view class="hero-bg-glow"></view>
       <view class="hero-bottom-line"></view>
 
+      <!-- 这里的 detail-hint 采用绝对定位放在右上角 -->
+      <text class="detail-hint">详细解析 〉</text>
+
       <view class="hero-content-top">
         <view class="energy-section">
           <text class="energy-label">ENERGY INDEX</text>
+          
           <!-- SVG 环形进度条容器 -->
           <view class="ring-container">
-            <!-- 这里的 SVG 需替换为 canvas 或 image，因为小程序对 SVG 支持有限，这里使用 CSS 实现简化版 -->
             <view class="ring-bg"></view>
             <view class="ring-progress" style="background: conic-gradient(#2ecc71 {{displayEnergy}}%, transparent 0);"></view>
             <view class="ring-inner">
@@ -63,84 +74,102 @@
            <text class="anchor-label">今日能量锚点</text>
          </view>
          <view class="lucky-value-pill">
-           <text class="lucky-value">{{ dailyData.lucky_anchor || '获取中...' }}</text>
+            <text class="lucky-value single-line-ellipsis">{{ dailyData.lucky_anchor || '获取中...' }}</text>
          </view>
       </view>
     </view>
   </view>
 
-  <!-- 2. 核心功能矩阵 (Core Modules) -->
+  <!-- 2. 深度探索模块 (Dynamic Modules) -->
   <view class="modules-section">
     <view class="section-header">
       <view class="section-indicator"></view>
       <text class="section-title">深度探索</text>
     </view>
-
-    <!-- 瀑布流网格布局 -->
+    
     <view class="grid-container">
-      
-      <!-- [1] 生命说明书 (Bazi) - 占据整行 (col-span-2) -->
-      <view class="grid-item full-width bazi-card" hover-class="opacity-70" bindtap="navToBazi">
-        <view class="card-bg-image-wrapper">
-           <image src="/assets/modules/bazi.jpeg" mode="aspectFill" class="card-bg-image" />
-        </view>
-        <view class="card-content">
-          <text class="card-title">生命说明书</text>
-          <text class="card-subtitle">解码你的出厂设置与天赋蓝图</text>
-        </view>
-        <view class="card-arrow">
-          <text class="arrow-text">→</text>
-        </view>
-      </view>
+      <block wx:for="{{modules}}" wx:key="id">
+        <view class="grid-item {{item.isLarge ? 'full-width bazi-card' : 'aspect-square'}}" 
+              hover-class="opacity-70"
+              bindtap="navigateToModule" 
+              data-path="{{item.path}}" 
+              data-name="{{item.name}}">
+          
+          <view class="card-bg-image-wrapper">
+             <image src="{{item.bgImage}}" mode="aspectFill" class="card-bg-image" />
+          </view>
+          
+          <!-- 大卡片内容结构 -->
+          <block wx:if="{{item.isLarge}}">
+            <view class="card-content">
+              <text class="card-title">{{item.name}}</text>
+              <text class="card-subtitle">{{item.desc}}</text>
+            </view>
+            <view class="card-arrow">
+              <text class="arrow-text">→</text>
+            </view>
+          </block>
 
-      <!-- [2] 潜意识投射 (Tarot) -->
-      <view class="grid-item aspect-square" hover-class="opacity-70" bindtap="navToTarot">
-        <view class="card-bg-image-wrapper">
-           <image src="/assets/modules/tarot.png" mode="aspectFill" class="card-bg-image" />
+          <!-- 小卡片内容结构 -->
+          <block wx:else>
+            <view class="module-info relative-z10" style="margin-top: auto;">
+              <text class="module-title">{{item.name}}</text>
+              <text class="module-desc">{{item.desc}}</text>
+            </view>
+          </block>
+
+        </view>
+      </block>
+    </view>
+  </view>
+
+  <!-- Bottom Sheet: Daily Detail (Existing) -->
+  <view class="bottom-sheet-container {{showDetail ? 'show' : ''}}">
+    <view class="bottom-sheet-mask" bindtap="closeDailyDetail"></view>
+    <view class="bottom-sheet-content">
+      <view class="sheet-header">
+        <text class="sheet-title">今日能量深度解析</text>
+        <view class="close-btn" bindtap="closeDailyDetail">×</view>
+      </view>
+      
+      <scroll-view scroll-y class="sheet-scroll-view">
+        <view class="narrative-box">
+          <text class="narrative-text" user-select>{{ dailyData.narrative }}</text>
         </view>
         
-        <view class="module-info relative-z10" style="margin-top: auto;">
-          <text class="module-title">潜意识投射</text>
-          <text class="module-desc">直面内心的镜像</text>
+        <view class="sheet-actions">
+           <button class="share-btn" open-type="share">分享今日能量</button>
+           <button class="poster-btn" bindtap="generatePoster">生成能量海报</button>
         </view>
+      </scroll-view>
+    </view>
+  </view>
+
+  <!-- Modal: Birth Info Setting -->
+  <view class="modal-container {{showBirthModal ? 'show' : ''}}">
+    <view class="modal-mask" bindtap="closeBirthModal"></view>
+    <view class="modal-content glass-effect">
+      <view class="modal-header">
+        <text class="modal-title">开启你的能量场</text>
+        <text class="modal-subtitle">我们需要你的出生时间来校准宇宙频率</text>
+      </view>
+      
+      <view class="modal-body">
+        <picker mode="multiSelector" range="{{dateRange}}" bindchange="onBirthDateChange" bindcolumnchange="onBirthDateColumnChange" value="{{dateIndex}}">
+          <view class="picker-display-large">
+            <text class="picker-text">{{birthDateStr || '点击选择出生年/月/日/时'}}</text>
+            <text class="picker-arrow">▼</text>
+          </view>
+        </picker>
       </view>
 
-      <!-- [3] 梦境解码器 (Dream) -->
-      <view class="grid-item aspect-square" hover-class="opacity-70" bindtap="navToDream">
-        <view class="card-bg-image-wrapper">
-           <image src="/assets/modules/dream.png" mode="aspectFill" class="card-bg-image" />
-        </view>
-
-        <view class="module-info relative-z10" style="margin-top: auto;">
-          <text class="module-title">梦境解码器</text>
-          <text class="module-desc">解析潜意识信号</text>
-        </view>
+      <view class="modal-footer">
+        <button class="modal-btn cancel-btn" bindtap="closeBirthModal">暂不设置</button>
+        <button class="modal-btn confirm-btn" bindtap="confirmBirthInfo">开启旅程</button>
       </view>
-
-      <!-- [4] 决策推演 (Plum Blossom) -->
-      <view class="grid-item aspect-square" hover-class="opacity-70" bindtap="navToDecision">
-        <view class="card-bg-image-wrapper">
-           <image src="/assets/modules/decision.png" mode="aspectFill" class="card-bg-image" />
-        </view>
-
-        <view class="module-info relative-z10" style="margin-top: auto;">
-          <text class="module-title">决策推演</text>
-          <text class="module-desc">时空态势感知</text>
-        </view>
-      </view>
-
-      <!-- [5] 亲密关系 (Marriage) -->
-      <view class="grid-item aspect-square" hover-class="opacity-70" bindtap="navToRelationship">
-        <view class="card-bg-image-wrapper">
-           <image src="/assets/modules/relationship.png" mode="aspectFill" class="card-bg-image" />
-        </view>
-
-        <view class="module-info relative-z10" style="margin-top: auto;">
-          <text class="module-title">亲密关系</text>
-          <text class="module-desc">双人磁场动力学</text>
-        </view>
-      </view>
-
     </view>
   </view>
 </view>
+
+<!-- Canvas for Poster -->
+<canvas type="2d" id="posterCanvas" style="width: 375px; height: 667px; position: fixed; left: -9999px;"></canvas>
