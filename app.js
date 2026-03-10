@@ -11,6 +11,6 @@ App({
   },
   globalData: {
     userInfo: null,
-    baseUrl: 'http://localhost:30002' // 开发环境，生产环境需替换为 HTTPS
+    baseUrl: 'http://localhost:30001' // 开发环境，生产环境需替换为 HTTPS
   }
 })
