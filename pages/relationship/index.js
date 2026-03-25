@@ -25,21 +25,53 @@ Page({
 
     this.setData({ loading: true, showResult: false });
 
-    // 模拟 API 请求
-    setTimeout(() => {
-      this.setData({
-        loading: false,
-        showResult: true,
-        result: {
-          score: 85,
-          relationType: '灵魂伴侣 / 互补型',
-          tags: ['深层共鸣', '相互成就', '沟通顺畅'],
-          dynamics: '你们的关系建立在深层的理解之上。虽然性格上可能有差异，但这种差异恰好构成了完美的互补。一方的冷静可以安抚另一方的冲动，而一方的热情可以点燃另一方的灵感。',
-          challenges: '虽然大方向契合，但在生活细节上可能会有摩擦。建议在处理金钱和家庭琐事时，保持更多的耐心和透明度，避免因小失大。'
+    const app = getApp();
+    wx.request({
+      url: `${app.globalData.baseUrl}/api/marriage`,
+      method: 'POST',
+      data: {
+        person_a_info: {
+          name: this.data.myName,
+          birth_info: this.data.myDate
+        },
+        person_b_info: {
+          name: this.data.otherName,
+          birth_info: this.data.otherDate
+        },
+        current_status: "dating", // 默认
+        conflict_description: "想了解我们的关系动态"
+      },
+      success: (res) => {
+        if (res.data && res.data.success) {
+          const resultData = res.data.result;
+          
+          // 计算平均分 (1-10分转化为1-100分)
+          const emotionalScore = resultData.compatibility_matrix.emotional.score;
+          const communicationScore = resultData.compatibility_matrix.communication.score;
+          const avgScore = Math.round(((emotionalScore + communicationScore) / 2) * 10);
+          
+          this.setData({
+            loading: false,
+            showResult: true,
+            result: {
+              score: avgScore,
+              relationType: resultData.title || resultData.verdict.assessment,
+              tags: ['能量交汇', '深度羁绊'],
+              dynamics: resultData.narrative,
+              challenges: `【核心冲突】\n${resultData.core_conflict.description}\n\n【相处建议】\n给${this.data.myName}：${resultData.operating_manual.for_a[0]}\n给${this.data.otherName}：${resultData.operating_manual.for_b[0]}`
+            }
+          });
+          wx.pageScrollTo({ selector: '.result-card', duration: 300 });
+        } else {
+          wx.showToast({ title: res.data?.message || '分析失败', icon: 'none' });
+          this.setData({ loading: false });
         }
-      });
-      
-      wx.pageScrollTo({ selector: '.result-card', duration: 300 });
-    }, 2000);
+      },
+      fail: (err) => {
+        console.error(err);
+        wx.showToast({ title: '网络请求失败', icon: 'none' });
+        this.setData({ loading: false });
+      }
+    });
   }
 });

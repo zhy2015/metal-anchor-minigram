@@ -1,0 +1,102 @@
+// pages/hand/index.js
+const app = getApp();
+
+Page({
+  data: {
+    loading: false,
+    result: null,
+    handImage: null,
+    loadingTextIndex: 0,
+    loadingTexts: [
+      "正在观察掌丘起伏与气色...",
+      "正在分析天纹、人纹、地纹...",
+      "正在结合《麻衣相法》推演...",
+      "正在洞察掌中乾坤与流年...",
+      "宗师正在斟酌断语..."
+    ]
+  },
+
+  onLoad() {
+    // 页面加载时
+  },
+
+  chooseImage() {
+    wx.chooseMedia({
+      count: 1,
+      mediaType: ['image'],
+      sourceType: ['album', 'camera'],
+      sizeType: ['compressed'],
+      success: (res) => {
+        const tempFilePath = res.tempFiles[0].tempFilePath;
+        const size = res.tempFiles[0].size;
+        
+        if (size > 10 * 1024 * 1024) {
+          return wx.showToast({ title: '图片大小不能超过 10MB', icon: 'none' });
+        }
+
+        this.setData({ 
+          handImage: tempFilePath,
+          loading: true,
+          result: null
+        });
+
+        this.startLoadingAnimation();
+        this.uploadAndAnalyze(tempFilePath);
+      }
+    });
+  },
+
+  startLoadingAnimation() {
+    this.loadingTimer = setInterval(() => {
+      this.setData({
+        loadingTextIndex: (this.data.loadingTextIndex + 1) % this.data.loadingTexts.length
+      });
+    }, 3000);
+  },
+
+  stopLoadingAnimation() {
+    if (this.loadingTimer) {
+      clearInterval(this.loadingTimer);
+    }
+  },
+
+  uploadAndAnalyze(filePath) {
+    wx.uploadFile({
+      url: `${app.globalData.baseUrl}/api/analyze-hand`,
+      filePath: filePath,
+      name: 'image',
+      success: (res) => {
+        try {
+          const data = JSON.parse(res.data);
+          if (data.success) {
+            this.setData({
+              loading: false,
+              result: data.analysis
+            });
+          } else {
+            wx.showToast({ title: data.message || '分析失败', icon: 'none' });
+            this.setData({ loading: false });
+          }
+        } catch (e) {
+          wx.showToast({ title: '解析数据失败', icon: 'none' });
+          this.setData({ loading: false });
+        }
+      },
+      fail: (err) => {
+        console.error(err);
+        wx.showToast({ title: '网络请求失败', icon: 'none' });
+        this.setData({ loading: false });
+      },
+      complete: () => {
+        this.stopLoadingAnimation();
+      }
+    });
+  },
+
+  reset() {
+    this.setData({
+      result: null,
+      handImage: null
+    });
+  }
+});

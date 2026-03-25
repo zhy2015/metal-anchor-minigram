@@ -1,0 +1,108 @@
+<view class="container">
+  <view class="header">
+    <text class="title">灵觉手相</text>
+    <text class="subtitle">掌中乾坤 · 纹路泄天机</text>
+  </view>
+
+  <view wx:if="{{loading}}" class="loading-overlay fade-in">
+    <view class="loading-icon">🔮</view>
+    <view class="loading-text">{{loadingTexts[loadingTextIndex]}}</view>
+    <view class="loading-subtext">宗师正在凝神观看（预计需要 1-2 分钟），请静候天机...</view>
+  </view>
+
+  <block wx:elif="{{result}}">
+    <view class="result-card fade-in-up">
+      <!-- Title -->
+      <view class="result-header">
+        <view class="result-title">{{result.title}}</view>
+        <view class="aesthetic-title" wx:if="{{result.palm_aesthetic_title}}">"{{result.palm_aesthetic_title}}"</view>
+      </view>
+
+      <!-- Image Preview -->
+      <view class="image-preview">
+        <image src="{{handImage}}" mode="aspectFill" class="preview-img-hand"></image>
+      </view>
+
+      <!-- Overall Assessment -->
+      <view class="overall-box">
+        <view class="overall-title">💡 宗师寄语</view>
+        <view class="overall-content">{{result.overall_assessment}}</view>
+        <view class="core-advice" wx:if="{{result.core_advice}}">"{{result.core_advice}}"</view>
+      </view>
+
+      <!-- Structured Analysis -->
+      <view class="structured-analysis" wx:if="{{result.structured_analysis}}">
+        <!-- Heaven Line -->
+        <view class="line-block">
+          <view class="line-title" style="color: #fbbf24;">{{result.structured_analysis.heaven_line.feature_title || "☁️ 天纹 · 感情"}}</view>
+          <view class="line-desc">{{result.structured_analysis.heaven_line.feature_desc || result.structured_analysis.heaven_line.feature}}</view>
+          <view class="line-mapping">{{result.structured_analysis.heaven_line.emotional_mapping || result.structured_analysis.heaven_line.psychological_mapping}}</view>
+        </view>
+
+        <!-- Human Line -->
+        <view class="line-block">
+          <view class="line-title" style="color: #fbbf24;">{{result.structured_analysis.human_line.feature_title || "🧠 人纹 · 智慧"}}</view>
+          <view class="line-desc">{{result.structured_analysis.human_line.feature_desc || result.structured_analysis.human_line.feature}}</view>
+          <view class="line-mapping">{{result.structured_analysis.human_line.emotional_mapping || result.structured_analysis.human_line.psychological_mapping}}</view>
+        </view>
+
+        <!-- Earth Line -->
+        <view class="line-block">
+          <view class="line-title" style="color: #fbbf24;">{{result.structured_analysis.earth_line.feature_title || "🌍 地纹 · 生命"}}</view>
+          <view class="line-desc">{{result.structured_analysis.earth_line.feature_desc || result.structured_analysis.earth_line.feature}}</view>
+          <view class="line-mapping">{{result.structured_analysis.earth_line.emotional_mapping || result.structured_analysis.earth_line.psychological_mapping}}</view>
+        </view>
+
+        <!-- Mounts -->
+        <view class="line-block">
+          <view class="line-title" style="color: #fbbf24;">{{result.structured_analysis.mounts_and_palms.feature_title || "⛰️ 掌丘 · 根基"}}</view>
+          <view class="line-desc">{{result.structured_analysis.mounts_and_palms.feature_desc || result.structured_analysis.mounts_and_palms.feature}}</view>
+          <view class="line-mapping">{{result.structured_analysis.mounts_and_palms.emotional_mapping || result.structured_analysis.mounts_and_palms.psychological_mapping}}</view>
+        </view>
+
+        <!-- Wealth & Career -->
+        <view class="wealth-block" wx:if="{{result.wealth_and_career}}">
+          <view class="line-title" style="color: #fbbf24;">{{result.wealth_and_career.feature_title || "💰 玉柱 · 事业"}}</view>
+          <view class="line-desc">{{result.wealth_and_career.feature_desc}}</view>
+          <view class="wealth-strategy">{{result.wealth_and_career.strategic_analysis}}</view>
+        </view>
+
+        <!-- Current Energy State -->
+        <view class="energy-block" wx:if="{{result.current_energy_state}}">
+          <view class="energy-bg-icon">🌊</view>
+          <view class="energy-title" style="color: #22d3ee;">{{result.current_energy_state.stage_name}}</view>
+          <view class="energy-level">{{result.current_energy_state.energy_level}}</view>
+          <view class="energy-reading">{{result.current_energy_state.status_reading}}</view>
+          <view class="energy-breakthrough">
+            <view class="breakthrough-title">⚡ 破局枢纽</view>
+            <view class="breakthrough-content">{{result.current_energy_state.breakthrough_point}}</view>
+          </view>
+        </view>
+
+        <!-- Micro Action -->
+        <view class="action-block" wx:if="{{result.micro_action || result.core_advice}}">
+          <block wx:if="{{result.micro_action}}">
+            <view class="action-title">✨ 宗师锦囊</view>
+            <view class="action-content">{{result.micro_action}}</view>
+          </block>
+          <block wx:if="{{result.core_advice}}">
+            <view class="action-divider"></view>
+            <view class="action-quote">"{{result.core_advice}}"</view>
+          </block>
+        </view>
+      </view>
+
+      <button class="reset-btn" bindtap="reset">重新测算</button>
+    </view>
+  </block>
+
+  <block wx:else>
+    <view class="upload-card">
+      <view class="upload-icon">📸</view>
+      <view class="upload-title">灵觉手相</view>
+      <view class="upload-desc">“掌中乾坤泄天机”。请上传手相照片。</view>
+      
+      <button class="upload-btn" bindtap="chooseImage">点击上传照片</button>
+    </view>
+  </block>
+</view>

@@ -3,6 +3,8 @@
     "pages/index/index",
     "pages/daily-anchor/index",
     "pages/bazi/index",
+    "pages/hand/index",
+    "pages/face/index",
     "pages/tarot/index",
     "pages/dream/index",
     "pages/decision/index",

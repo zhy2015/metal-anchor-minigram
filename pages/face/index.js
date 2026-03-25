@@ -1,0 +1,118 @@
+// pages/face/index.js
+const app = getApp();
+
+Page({
+  data: {
+    loading: false,
+    result: null,
+    faceImage: null,
+    completedAction: false,
+    activeTab: 'five_elements',
+    loadingTextIndex: 0,
+    loadingTexts: [
+      "正在观察三停五眼与骨相...",
+      "正在分析眼神流转与气色...",
+      "正在结合《冰鉴》与《柳庄相法》...",
+      "正在洞察面具背后的真我...",
+      "宗师正在斟酌断语..."
+    ]
+  },
+
+  onLoad() {
+    // 页面加载时
+  },
+
+  chooseImage() {
+    wx.chooseMedia({
+      count: 1,
+      mediaType: ['image'],
+      sourceType: ['album', 'camera'],
+      sizeType: ['compressed'],
+      success: (res) => {
+        const tempFilePath = res.tempFiles[0].tempFilePath;
+        const size = res.tempFiles[0].size;
+        
+        if (size > 10 * 1024 * 1024) {
+          return wx.showToast({ title: '图片大小不能超过 10MB', icon: 'none' });
+        }
+
+        this.setData({ 
+          faceImage: tempFilePath,
+          loading: true,
+          result: null,
+          completedAction: false,
+          activeTab: 'five_elements'
+        });
+
+        this.startLoadingAnimation();
+        this.uploadAndAnalyze(tempFilePath);
+      }
+    });
+  },
+
+  startLoadingAnimation() {
+    this.loadingTimer = setInterval(() => {
+      this.setData({
+        loadingTextIndex: (this.data.loadingTextIndex + 1) % this.data.loadingTexts.length
+      });
+    }, 3000);
+  },
+
+  stopLoadingAnimation() {
+    if (this.loadingTimer) {
+      clearInterval(this.loadingTimer);
+    }
+  },
+
+  uploadAndAnalyze(filePath) {
+    wx.uploadFile({
+      url: `${app.globalData.baseUrl}/api/analyze-face`,
+      filePath: filePath,
+      name: 'image',
+      success: (res) => {
+        try {
+          const data = JSON.parse(res.data);
+          if (data.success) {
+            this.setData({
+              loading: false,
+              result: data.analysis
+            });
+          } else {
+            wx.showToast({ title: data.message || '分析失败', icon: 'none' });
+            this.setData({ loading: false });
+          }
+        } catch (e) {
+          wx.showToast({ title: '解析数据失败', icon: 'none' });
+          this.setData({ loading: false });
+        }
+      },
+      fail: (err) => {
+        console.error(err);
+        wx.showToast({ title: '网络请求失败', icon: 'none' });
+        this.setData({ loading: false });
+      },
+      complete: () => {
+        this.stopLoadingAnimation();
+      }
+    });
+  },
+
+  switchTab(e) {
+    this.setData({
+      activeTab: e.currentTarget.dataset.tab
+    });
+  },
+
+  toggleAction() {
+    this.setData({
+      completedAction: !this.data.completedAction
+    });
+  },
+
+  reset() {
+    this.setData({
+      result: null,
+      faceImage: null
+    });
+  }
+});

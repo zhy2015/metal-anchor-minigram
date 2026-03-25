@@ -89,41 +89,77 @@ Page({
     }
   },
 
-  // 开始解读 (Mock)
+  // 开始解读
   analyzeProjection() {
     if (!this.data.allRevealed) return;
     
     this.setData({ loading: true });
     
-    // 模拟 API 请求
-    setTimeout(() => {
-      const cards = this.data.drawnCards;
-      const result = [
-        {
-          title: `1. 过去/根源：${cards[0].name} (${cards[0].position})`,
-          content: `这张牌象征着你潜意识深处的出发点。${cards[0].position === '逆位' ? '逆位暗示着某种被压抑的能量或未解决的过去课题。' : '正位代表着清晰的起点和显化的力量。'} 它揭示了你当前困惑的根源可能源于...`
-        },
-        {
-          title: `2. 现在/课题：${cards[1].name} (${cards[1].position})`,
-          content: `这是你当前正在经历的核心挑战。${cards[1].name} 提醒你需要关注当下的...`
-        },
-        {
-          title: `3. 未来/方向：${cards[2].name} (${cards[2].position})`,
-          content: `如果保持当前的状态，这是最可能的演变方向。建议你...`
-        },
-        {
-          title: '💡 综合指引',
-          content: '这是一次关于自我认知的深刻对话。请记住，塔罗不是预言，而是镜子。你的意识改变，未来也会随之改变。'
+    const app = getApp();
+    const cards = this.data.drawnCards.map(c => `${c.name}${c.position}`);
+    
+    wx.request({
+      url: `${app.globalData.baseUrl}/api/tarot`,
+      method: 'POST',
+      data: {
+        question: this.data.question || "请为我做一次潜意识投射解读",
+        cards: cards,
+        spread_type: "past_present_future"
+      },
+      success: (res) => {
+        if (res.data && res.data.success) {
+          const resultData = res.data.result;
+          
+          const formattedResult = [
+            {
+              title: '🔮 ' + resultData.title,
+              content: resultData.narrative
+            }
+          ];
+          
+          // 添加单张牌解析
+          resultData.card_insights.forEach((insight, idx) => {
+            formattedResult.push({
+              title: `🎴 第 ${idx + 1} 张：${insight.card}`,
+              content: `【心理投射】${insight.projection}\n【阴影面】${insight.shadow}\n【原型】${insight.archetype || '无'}`
+            });
+          });
+          
+          // 添加冲突与建议
+          formattedResult.push({
+            title: '⚠️ 核心冲突',
+            content: resultData.core_conflict
+          });
+          
+          formattedResult.push({
+            title: '💡 行动建议',
+            content: resultData.actionable_advice.join('\n')
+          });
+          
+          if (resultData.psychological_note) {
+            formattedResult.push({
+              title: '🧠 心理学洞察',
+              content: resultData.psychological_note
+            });
+          }
+
+          this.setData({
+            loading: false,
+            showResult: true,
+            analysisResult: formattedResult
+          });
+
+          wx.pageScrollTo({ selector: '.result-card', duration: 300 });
+        } else {
+          wx.showToast({ title: res.data?.message || '解读失败', icon: 'none' });
+          this.setData({ loading: false });
         }
-      ];
-
-      this.setData({
-        loading: false,
-        showResult: true,
-        analysisResult: result
-      });
-
-      wx.pageScrollTo({ selector: '.result-card', duration: 300 });
-    }, 2000);
+      },
+      fail: (err) => {
+        console.error(err);
+        wx.showToast({ title: '网络请求失败', icon: 'none' });
+        this.setData({ loading: false });
+      }
+    });
   }
 });

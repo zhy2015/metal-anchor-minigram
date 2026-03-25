@@ -5,13 +5,11 @@
   </view>
 
   <view class="tab-nav">
-    <view class="tab-btn {{activeTab === 'birth-info' ? 'active' : ''}}" bindtap="switchTab" data-tab="birth-info">出生信息</view>
-    <view class="tab-btn {{activeTab === 'palm-reading' ? 'active' : ''}}" bindtap="switchTab" data-tab="palm-reading">掌纹分析</view>
-    <view class="tab-btn {{activeTab === 'face-reading' ? 'active' : ''}}" bindtap="switchTab" data-tab="face-reading">面相分析</view>
+    <view class="tab-btn active">出生信息</view>
   </view>
 
   <!-- Tab 1: 出生信息 -->
-  <view class="tab-content" wx:if="{{activeTab === 'birth-info'}}">
+  <view class="tab-content">
     <view class="card">
       <view class="card-title">📅 出生时间</view>
       <picker mode="multiSelector" range="{{dateRange}}" bindchange="onDateChange" bindcolumnchange="onDateColumnChange" value="{{dateIndex}}">
@@ -187,46 +185,6 @@
         <button class="primary-btn" bindtap="saveResult">💾 保存生命蓝图</button>
       </view>
 
-    </view>
-  </view>
-
-  <!-- Tab 2: 掌纹分析 -->
-  <view class="tab-content" wx:if="{{activeTab === 'palm-reading'}}">
-    <view class="card">
-      <view class="card-title">✋ 掌纹分析</view>
-      <view class="upload-area" bindtap="chooseImage" data-type="palm">
-        <block wx:if="{{palmImage}}">
-          <image src="{{palmImage}}" mode="aspectFit" class="preview-img"></image>
-        </block>
-        <block wx:else>
-          <text class="upload-text">点击上传手掌照片</text>
-        </block>
-      </view>
-      <button class="submit-btn" bindtap="analyzePalm" loading="{{loading}}">🔮 解析掌纹</button>
-    </view>
-    <view class="result-card {{showPalmResult ? 'show' : ''}}" wx:if="{{showPalmResult}}">
-      <view class="card-title">✋ 掌纹解读</view>
-      <text class="analysis-text" user-select>{{palmAnalysis}}</text>
-    </view>
-  </view>
-
-  <!-- Tab 3: 面相分析 -->
-  <view class="tab-content" wx:if="{{activeTab === 'face-reading'}}">
-    <view class="card">
-      <view class="card-title">😊 面相分析</view>
-      <view class="upload-area" bindtap="chooseImage" data-type="face">
-        <block wx:if="{{faceImage}}">
-          <image src="{{faceImage}}" mode="aspectFit" class="preview-img"></image>
-        </block>
-        <block wx:else>
-          <text class="upload-text">点击上传面部照片</text>
-        </block>
-      </view>
-      <button class="submit-btn" bindtap="analyzeFace" loading="{{loading}}">🔮 解析面相</button>
-    </view>
-    <view class="result-card {{showFaceResult ? 'show' : ''}}" wx:if="{{showFaceResult}}">
-      <view class="card-title">😊 面相解读</view>
-      <text class="analysis-text" user-select>{{faceAnalysis}}</text>
     </view>
   </view>
 

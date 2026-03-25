@@ -1,0 +1,123 @@
+<view class="container">
+  <view class="header">
+    <text class="title">人格面具</text>
+    <text class="subtitle">撕裂伪装 · 直视阴影</text>
+  </view>
+
+  <view wx:if="{{loading}}" class="loading-overlay fade-in">
+    <view class="loading-icon">🔮</view>
+    <view class="loading-text">{{loadingTexts[loadingTextIndex]}}</view>
+    <view class="loading-subtext">宗师正在凝神观看（预计需要 1-2 分钟），请静候天机...</view>
+  </view>
+
+  <block wx:elif="{{result}}">
+    <view class="result-card fade-in-up">
+      <!-- Title & Social Mask -->
+      <view class="result-header">
+        <view class="result-title">{{result.title}}</view>
+        <view class="social-mask" wx:if="{{result.social_mask}}">🎭 面具侧写：{{result.social_mask}}</view>
+      </view>
+
+      <!-- Image Preview -->
+      <view class="image-preview">
+        <image src="{{faceImage}}" mode="aspectFill" class="preview-img"></image>
+      </view>
+
+      <!-- Core Contradiction -->
+      <view class="core-conflict" wx:if="{{result.core_contradiction}}">
+        <view class="conflict-title">⚡ Core Conflict / 核心冲突</view>
+        <view class="conflict-content">{{result.core_contradiction}}</view>
+      </view>
+
+      <!-- Structured Analysis Tabs -->
+      <view class="analysis-section">
+        <view class="tabs">
+          <view class="tab {{activeTab === 'five_elements' ? 'active' : ''}}" bindtap="switchTab" data-tab="five_elements">🌟 骨相底色</view>
+          <view class="tab {{activeTab === 'eyes_and_spirit' ? 'active' : ''}}" bindtap="switchTab" data-tab="eyes_and_spirit">👁️ 神相透视</view>
+          <view class="tab {{activeTab === 'time_imprint' ? 'active' : ''}}" bindtap="switchTab" data-tab="time_imprint">⏳ 岁月印记</view>
+        </view>
+
+        <view class="tab-content">
+          <block wx:if="{{activeTab === 'five_elements' && result.structured_analysis.five_elements_framework}}">
+            <view class="fade-in">
+              <view class="content-block">
+                <view class="block-title">Bone & Flesh / 骨肉相理</view>
+                <view class="block-text">{{result.structured_analysis.five_elements_framework.bone_and_flesh}}</view>
+              </view>
+              <view class="content-block border-top">
+                <view class="block-title">Deep Drive / 底层驱动</view>
+                <view class="block-text">{{result.structured_analysis.five_elements_framework.psychological_drive}}</view>
+              </view>
+            </view>
+          </block>
+
+          <block wx:if="{{activeTab === 'eyes_and_spirit' && result.structured_analysis.eyes_and_spirit}}">
+            <view class="fade-in">
+              <view class="content-block">
+                <view class="block-title" style="color: #22d3ee;">Gaze Capture / 眼神捕捉</view>
+                <view class="block-text">{{result.structured_analysis.eyes_and_spirit.gaze_capture}}</view>
+              </view>
+              <view class="content-block border-top">
+                <view class="block-title" style="color: #22d3ee;">Defense Mechanism / 防御机制</view>
+                <view class="block-text">{{result.structured_analysis.eyes_and_spirit.defense_mechanism}}</view>
+              </view>
+            </view>
+          </block>
+
+          <block wx:if="{{activeTab === 'time_imprint' && result.structured_analysis.time_imprint}}">
+            <view class="fade-in">
+              <view class="content-block">
+                <view class="block-title" style="color: #c084fc;">Muscle Memory / 肌肉记忆</view>
+                <view class="block-text">{{result.structured_analysis.time_imprint.muscle_memory}}</view>
+              </view>
+              <view class="content-block border-top">
+                <view class="block-title" style="color: #c084fc;">Emotional Fossil / 情绪化石</view>
+                <view class="block-text">{{result.structured_analysis.time_imprint.emotional_fossil}}</view>
+              </view>
+            </view>
+          </block>
+        </view>
+      </view>
+
+      <!-- Scenario Reconstruction -->
+      <view class="scenario-box" wx:if="{{result.focus_palace_breakthrough}}">
+        <view class="scenario-icon">🎬</view>
+        <view class="scenario-title">🔍 破局特写 · {{result.focus_palace_breakthrough.palace_name}}</view>
+        <view class="scenario-obs">特征：{{result.focus_palace_breakthrough.observation}}</view>
+        <view class="scenario-quote">"{{result.focus_palace_breakthrough.scenario_reconstruction}}"</view>
+      </view>
+
+      <!-- Master Prescription -->
+      <view class="prescription-box" wx:if="{{result.master_prescription}}">
+        <view class="prescription-title">💊 宗师药方</view>
+        
+        <view class="diagnosis-block">
+          <view class="diagnosis-label">DIAGNOSIS / 诊断</view>
+          <view class="diagnosis-text">{{result.master_prescription.diagnosis}}</view>
+        </view>
+        
+        <view class="action-card {{completedAction ? 'completed' : ''}}" bindtap="toggleAction">
+          <view class="checkbox {{completedAction ? 'checked' : ''}}">
+            <text wx:if="{{completedAction}}">✓</text>
+          </view>
+          <view class="action-info">
+            <view class="action-label">Micro Action / 今日微行动</view>
+            <view class="action-text">{{result.master_prescription.micro_action}}</view>
+          </view>
+        </view>
+      </view>
+
+      <button class="reset-btn" bindtap="reset">重新测算</button>
+    </view>
+  </block>
+
+  <block wx:else>
+    <view class="upload-card">
+      <view class="upload-icon">📸</view>
+      <view class="upload-title">人格面具</view>
+      <view class="upload-desc">“相由心生，命由己造”。请上传面部照片。</view>
+      
+      <button class="upload-btn" bindtap="chooseImage">点击上传照片</button>
+    </view>
+  </block>
+</view>

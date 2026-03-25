@@ -3,7 +3,9 @@ const app = getApp();
 
 Page({
   data: {
-    activeTab: 'birth-info',
+    name: '',
+    birthDate: '',
+    birthTime: '',
     loading: false,
     
     // 日期选择器相关
@@ -14,22 +16,11 @@ Page({
     region: [],
     birthPlace: '',
     gender: 'female',
-    lifeStory: '',
-    
-    // 图片上传
-    palmImage: '',
-    faceImage: '',
     
     // 结果展示
     showResult: false,
     baziResult: [],
     analysisResult: '',
-    
-    showPalmResult: false,
-    palmAnalysis: '',
-    
-    showFaceResult: false,
-    faceAnalysis: '',
     
     showShareModal: false
   },
@@ -55,12 +46,6 @@ Page({
       dateRange: [years, months, days, hours],
       dateIndex: [30, 0, 0, 12] // 默认选中 1990左右
     });
-  },
-
-  // Tab 切换
-  switchTab(e) {
-    const tab = e.currentTarget.dataset.tab;
-    this.setData({ activeTab: tab });
   },
 
   // 日期选择变化
@@ -99,24 +84,6 @@ Page({
     
     // 保存到本地缓存
     wx.setStorageSync('user_birth_info', dateStr);
-  },
-
-  // 选择图片
-  chooseImage(e) {
-    const type = e.currentTarget.dataset.type;
-    wx.chooseMedia({
-      count: 1,
-      mediaType: ['image'],
-      sourceType: ['album', 'camera'],
-      success: (res) => {
-        const tempFilePath = res.tempFiles[0].tempFilePath;
-        if (type === 'palm') {
-          this.setData({ palmImage: tempFilePath });
-        } else {
-          this.setData({ faceImage: tempFilePath });
-        }
-      }
-    });
   },
 
   // 分析出生信息
@@ -315,33 +282,10 @@ Page({
     this.setData({ showShareModal: false });
   },
 
-  // 分析掌纹 (Mock)
-  analyzePalm() {
-    if (!this.data.palmImage) {
-      return wx.showToast({ title: '请先上传照片', icon: 'none' });
-    }
-    this.setData({ loading: true });
-    setTimeout(() => {
-      this.setData({
-        loading: false,
-        showPalmResult: true,
-        palmAnalysis: `【智慧线】\n纹路深长，表明思维清晰，逻辑能力强。适合从事需要高度专注和思考的工作。\n\n【感情线】\n末端分叉，显示出情感丰富细腻，善于体察他人情绪，但也容易多愁善感。\n\n【生命线】\n弧度饱满，精力充沛，身体素质良好。注意保持规律作息。`
-      });
-    }, 1500);
-  },
-
-  // 分析面相 (Mock)
-  analyzeFace() {
-    if (!this.data.faceImage) {
-      return wx.showToast({ title: '请先上传照片', icon: 'none' });
-    }
-    this.setData({ loading: true });
-    setTimeout(() => {
-      this.setData({
-        loading: false,
-        showFaceResult: true,
-        faceAnalysis: `【额头】\n宽阔饱满，象征早年运势顺遂，聪明智慧。\n\n【眉眼】\n眉清目秀，眼神坚定，预示着坚韧不拔的意志力。\n\n【气色】\n面色红润，近期运势上扬，可能有贵人相助。`
-      });
-    }, 1500);
+  onShareAppMessage() {
+    return {
+      title: '我的生命说明书',
+      path: '/pages/bazi/index'
+    };
   }
 });

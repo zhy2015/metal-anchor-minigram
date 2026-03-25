@@ -32,6 +32,22 @@ Page({
         isLarge: true
       },
       {
+        id: 'hand',
+        name: '灵觉手相',
+        desc: '掌中乾坤泄天机',
+        bgImage: '../../assets/modules/HandAnalysis.png',
+        path: '/pages/hand/index',
+        isLarge: false
+      },
+      {
+        id: 'face',
+        name: '玄机面相',
+        desc: '相由心生',
+        bgImage: '../../assets/modules/FaceAnalysis.png',
+        path: '/pages/face/index',
+        isLarge: false
+      },
+      {
         id: 'tarot',
         name: '潜意识投射',
         desc: '直面内心的镜像',
