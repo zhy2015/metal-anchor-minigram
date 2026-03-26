@@ -161,5 +161,21 @@ Page({
         this.setData({ loading: false });
       }
     });
+  },
+
+  onShareAppMessage() {
+    return {
+      title: '塔罗牌占卜 - 潜意识投射',
+      path: '/pages/tarot/index'
+    };
+  },
+
+  goBack() {
+    const pages = getCurrentPages();
+    if (pages.length > 1) {
+      wx.navigateBack({ delta: 1 });
+    } else {
+      wx.reLaunch({ url: '/pages/index/index' });
+    }
   }
 });

@@ -1,4 +1,11 @@
 <view class="container">
+  <view class="nav-bar">
+    <view class="back-btn" bindtap="goBack">
+      <text class="back-icon">←</text>
+      <text>返回</text>
+    </view>
+  </view>
+
   <view class="header">
     <text class="title">生命说明书</text>
     <text class="subtitle">解码你的出厂设置与天赋蓝图</text>
@@ -98,62 +105,86 @@
         </view>
 
         <!-- Card 1: 出厂设置 -->
-        <view class="glass-card">
+        <view class="glass-card" wx:if="{{analysisResult.core_architecture}}">
           <view class="card-header">
             <text class="card-icon">🧬</text>
-            <text class="card-label">出厂设置</text>
+            <text class="card-label">核心架构</text>
           </view>
           <view class="card-content-block">
             <text class="sub-label">核心画像</text>
-            <text class="card-content">{{analysisResult.narrative_blueprint.summary}}</text>
+            <text class="card-content">{{analysisResult.core_architecture.blueprint_summary}}</text>
           </view>
           <view class="card-content-block">
              <text class="sub-label">认知模式</text>
-             <text class="card-content">{{analysisResult.narrative_blueprint.cognitive_model}}</text>
+             <text class="card-content">{{analysisResult.core_architecture.cognitive_processor}}</text>
+          </view>
+          <view class="card-content-block" style="background: rgba(239, 68, 68, 0.1); padding: 10rpx; border-radius: 8rpx;">
+             <text class="sub-label" style="color: #ef4444;">⚠️ 致命盲区</text>
+             <text class="card-content">{{analysisResult.core_architecture.fatal_bug}}</text>
           </view>
         </view>
 
-        <!-- Card 2: 事业杠杆 -->
-        <view class="glass-card">
+        <!-- Crossroads Decision -->
+        <view class="glass-card" wx:if="{{analysisResult.crossroads_decision}}">
           <view class="card-header">
-            <text class="card-icon">♟️</text>
-            <text class="card-label">事业杠杆</text>
-          </view>
-          <view class="progress-bar">
-             <view class="progress-fill" style="width: {{analysisResult.career_path.score * 10}}%"></view>
+            <text class="card-icon">🧭</text>
+            <text class="card-label">命运分叉口推演</text>
           </view>
           <view class="card-content-block">
-             <text class="sub-label">最佳发力点</text>
-             <text class="card-content">{{analysisResult.career_path.leverage_point}}</text>
-          </view>
-          <view class="card-content-block">
-             <text class="sub-label">致命盲区</text>
-             <text class="card-content">{{analysisResult.career_path.blind_spot}}</text>
+             <text class="card-content" style="color: #d8b4e2; font-style: italic;">{{analysisResult.crossroads_decision}}</text>
           </view>
         </view>
 
-        <!-- Card 3: 情感模式 -->
-        <view class="glass-card">
+        <!-- Runtime Insight -->
+        <view class="glass-card" wx:if="{{analysisResult.runtime_insight}}">
           <view class="card-header">
-            <text class="card-icon">🧲</text>
-            <text class="card-label">情感模式</text>
-          </view>
-          <view class="progress-bar">
-             <view class="progress-fill" style="width: {{analysisResult.relationship_dynamics.score * 10}}%"></view>
+            <text class="card-icon">⚡</text>
+            <text class="card-label">2026 流年运行时</text>
           </view>
           <view class="card-content-block">
-             <text class="sub-label">依恋风格</text>
-             <text class="card-content">{{analysisResult.relationship_dynamics.attachment_style}}</text>
+             <text class="sub-label">流年影响</text>
+             <text class="card-content">{{analysisResult.runtime_insight.current_year_impact}}</text>
           </view>
           <view class="card-content-block">
-             <text class="sub-label">底层需求</text>
-             <text class="card-content">{{analysisResult.relationship_dynamics.core_need}}</text>
+             <text class="sub-label">❤️ 情感线程</text>
+             <text class="card-content">{{analysisResult.runtime_insight.relationship_thread}}</text>
           </view>
+          <view class="card-content-block">
+             <text class="sub-label">💰 财富调用</text>
+             <text class="card-content">{{analysisResult.runtime_insight.wealth_and_career}}</text>
+          </view>
+        </view>
+        
+        <!-- Action Resonance -->
+        <view class="glass-card" wx:if="{{analysisResult.action_resonance}}">
+          <view class="card-header">
+            <text class="card-icon">⚓</text>
+            <text class="card-label">行动共振</text>
+          </view>
+          <view class="card-content-block">
+             <text class="sub-label">共振气场</text>
+             <text class="card-content">{{analysisResult.action_resonance.resonance_field}}</text>
+          </view>
+          <view class="card-content-block">
+             <text class="sub-label">借势之方</text>
+             <text class="card-content">{{analysisResult.action_resonance.strategic_direction}}</text>
+          </view>
+          <view class="card-content-block" style="border: 1px solid #06b6d4; padding: 15rpx; border-radius: 8rpx; margin-top: 10rpx;">
+             <text class="sub-label" style="color: #06b6d4;">✔️ 破局补丁</text>
+             <text class="card-content">{{analysisResult.action_resonance.breakthrough_patch}}</text>
+          </view>
+        </view>
+
+        <!-- Soul Monologue -->
+        <view class="soul-monologue" wx:if="{{analysisResult.soul_monologue}}">
+           <text class="quote-mark">❝</text>
+           <text class="quote-text">{{analysisResult.soul_monologue}}</text>
+           <text class="quote-mark">❞</text>
         </view>
       </view>
 
       <!-- 4. Actionable Advice -->
-      <view class="advice-section">
+      <view class="advice-section" wx:if="{{analysisResult.action_plan}}">
         <view class="section-title">
           <text class="title-icon">⚡</text>
           <text>知行合一 · 30天行动</text>

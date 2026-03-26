@@ -1,7 +1,14 @@
 <view class="container">
+  <view class="nav-bar">
+    <view class="back-btn" bindtap="goBack">
+      <text class="back-icon">←</text>
+      <text>返回</text>
+    </view>
+  </view>
+
   <view class="header">
-    <text class="title">决策推演</text>
-    <text class="subtitle">时空态势感知 · 易经沙盘</text>
+    <text class="title">梅花易数</text>
+    <text class="subtitle">极简决策推演沙盘</text>
   </view>
 
   <view class="intro-box">

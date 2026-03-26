@@ -73,5 +73,21 @@ Page({
         this.setData({ loading: false });
       }
     });
+  },
+
+  onShareAppMessage() {
+    return {
+      title: '亲密关系动力学分析',
+      path: '/pages/relationship/index'
+    };
+  },
+
+  goBack() {
+    const pages = getCurrentPages();
+    if (pages.length > 1) {
+      wx.navigateBack({ delta: 1 });
+    } else {
+      wx.reLaunch({ url: '/pages/index/index' });
+    }
   }
 });

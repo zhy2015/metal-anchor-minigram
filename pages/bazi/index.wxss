@@ -1,13 +1,45 @@
 /* pages/bazi/index.wxss */
 page {
-  background: #050505;
+  background: #030305;
   color: rgba(255, 255, 255, 0.9);
-  padding-bottom: calc(60rpx + env(safe-area-inset-bottom));
+  padding-bottom: calc(80rpx + env(safe-area-inset-bottom));
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
 }
 
 .container {
-  padding: 40rpx;
-  padding-top: 180rpx;
+  padding: 40rpx 32rpx;
+  padding-top: 60rpx;
+}
+
+/* Nav Bar */
+.nav-bar {
+  display: flex;
+  align-items: center;
+  margin-bottom: 40rpx;
+  padding-top: 40rpx; /* 为刘海屏预留 */
+}
+
+.back-btn {
+  display: flex;
+  align-items: center;
+  gap: 8rpx;
+  padding: 16rpx 32rpx;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1rpx solid rgba(255, 255, 255, 0.1);
+  border-radius: 100rpx;
+  color: rgba(255, 255, 255, 0.8);
+  font-size: 28rpx;
+  transition: all 0.3s;
+}
+
+.back-btn:active {
+  background: rgba(255, 255, 255, 0.1);
+  transform: scale(0.95);
+}
+
+.back-icon {
+  font-size: 32rpx;
+  margin-top: -4rpx;
 }
 
 .header {
@@ -66,18 +98,19 @@ page {
 
 /* Card Styles */
 .card {
-  background: rgba(255, 255, 255, 0.05);
-  border-radius: 24rpx;
+  background: rgba(255, 255, 255, 0.03);
+  border-radius: 32rpx;
   padding: 40rpx;
-  margin-bottom: 30rpx;
-  border: 1rpx solid rgba(255, 255, 255, 0.1);
+  margin-bottom: 40rpx;
+  border: 1rpx solid rgba(255, 255, 255, 0.08);
+  box-shadow: 0 8rpx 32rpx rgba(0, 0, 0, 0.15);
 }
 
 .card-title {
-  color: #6495ed;
-  font-size: 32rpx;
-  font-weight: bold;
-  margin-bottom: 30rpx;
+  color: #a5f3fc;
+  font-size: 34rpx;
+  font-weight: 800;
+  margin-bottom: 36rpx;
   letter-spacing: 2rpx;
 }
 
@@ -97,49 +130,55 @@ page {
 .narrative-section {
   display: flex;
   flex-direction: column;
-  gap: 20rpx;
-  margin-bottom: 30rpx;
+  gap: 32rpx;
+  margin-bottom: 60rpx;
 }
 
 .narrative-box {
-  padding: 24rpx;
-  border-radius: 16rpx;
-  border-left: 6rpx solid #9370db;
+  padding: 32rpx;
+  border-radius: 20rpx;
+  border-left: 8rpx solid #9370db;
+  box-shadow: 0 4rpx 12rpx rgba(0, 0, 0, 0.1);
 }
 
 .narrative-box.special {
-  background: rgba(147, 112, 219, 0.15);
+  background: rgba(147, 112, 219, 0.12);
+  border-left-color: #6495ed;
 }
 
 .narrative-box.dark {
-  background: rgba(147, 112, 219, 0.1);
+  background: rgba(0, 0, 0, 0.4);
+  border-left-color: #8b5cf6;
 }
 
 .narrative-box.highlight {
-  background: rgba(147, 112, 219, 0.05);
+  background: rgba(6, 182, 212, 0.08);
+  border-left-color: #06b6d4;
 }
 
 .narrative-label {
   display: block;
-  font-size: 26rpx;
-  color: #9370db;
-  font-weight: bold;
-  margin-bottom: 10rpx;
+  font-size: 28rpx;
+  color: #fff;
+  font-weight: 800;
+  margin-bottom: 16rpx;
+  letter-spacing: 1rpx;
 }
 
 .narrative-text {
   font-size: 28rpx;
-  color: rgba(255, 255, 255, 0.9);
-  line-height: 1.6;
+  color: rgba(255, 255, 255, 0.85);
+  line-height: 1.8;
+  text-align: justify;
 }
 
 .narrative-text.italic {
   font-style: italic;
-  color: #e8e8e8;
+  color: #e2e8f0;
 }
 
 .narrative-text.cyan {
-  color: #a5f3fc;
+  color: #67e8f9;
 }
 
 /* Card Content Blocks */
@@ -156,18 +195,20 @@ page {
 
 /* Progress Bar */
 .progress-bar {
-  height: 12rpx;
-  background: rgba(255, 255, 255, 0.1);
-  border-radius: 6rpx;
+  height: 16rpx;
+  background: rgba(255, 255, 255, 0.05);
+  border-radius: 8rpx;
   overflow: hidden;
-  margin-bottom: 24rpx;
+  margin-bottom: 32rpx;
+  border: 1rpx solid rgba(255, 255, 255, 0.05);
 }
 
 .progress-fill {
   height: 100%;
-  background: linear-gradient(90deg, #6495ed, #9370db);
-  border-radius: 6rpx;
-  transition: width 1s ease;
+  background: linear-gradient(90deg, #06b6d4, #8b5cf6);
+  border-radius: 8rpx;
+  transition: width 1s cubic-bezier(0.4, 0, 0.2, 1);
+  box-shadow: 0 0 10rpx rgba(6, 182, 212, 0.5);
 }
 
 /* Advice Headers */
@@ -182,33 +223,34 @@ page {
 /* Inputs */
 .picker-display, .input-field, .textarea-field {
   width: 100%;
-  background: rgba(0, 0, 0, 0.3);
-  border: 1rpx solid rgba(100, 149, 237, 0.2);
-  border-radius: 12rpx;
+  background: rgba(0, 0, 0, 0.4);
+  border: 1rpx solid rgba(6, 182, 212, 0.2);
+  border-radius: 16rpx;
   color: #fff;
-  font-size: 28rpx;
+  font-size: 30rpx;
   box-sizing: border-box;
+  transition: all 0.3s;
 }
 
 .picker-display {
-  padding: 24rpx;
-  margin-bottom: 20rpx;
+  padding: 32rpx;
+  margin-bottom: 24rpx;
   text-align: center;
 }
 
 .input-field {
-  padding: 24rpx;
-  margin-top: 20rpx;
+  padding: 32rpx;
+  margin-top: 24rpx;
 }
 
 .textarea-field {
   width: 100%;
   height: 240rpx;
-  background: rgba(255, 255, 255, 0.05);
-  border-radius: 12rpx;
-  padding: 24rpx;
+  background: rgba(0, 0, 0, 0.4);
+  border-radius: 16rpx;
+  padding: 32rpx;
   box-sizing: border-box;
-  font-size: 28rpx;
+  font-size: 30rpx;
   color: #fff;
   line-height: 1.6;
 }
@@ -247,9 +289,9 @@ page {
 /* Submit Button */
 .submit-btn {
   width: 100%;
-  height: 110rpx;
-  background: linear-gradient(135deg, #6495ed 0%, #9370db 100%);
-  border-radius: 55rpx;
+  height: 120rpx;
+  background: linear-gradient(135deg, #06b6d4 0%, #3b82f6 100%);
+  border-radius: 60rpx;
   margin-top: 60rpx;
   border: none;
   
@@ -260,7 +302,7 @@ page {
   gap: 16rpx;
   
   /* 阴影与过渡 */
-  box-shadow: 0 10rpx 30rpx rgba(100, 149, 237, 0.4);
+  box-shadow: 0 10rpx 30rpx rgba(6, 182, 212, 0.4);
   transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
   padding: 0; /* 重置微信按钮默认 padding */
 }
@@ -268,9 +310,9 @@ page {
 /* 按钮文字 */
 .btn-main-text {
   color: #FFFFFF;
-  font-size: 36rpx;
-  font-weight: 800;
-  letter-spacing: 4rpx;
+  font-size: 38rpx;
+  font-weight: 900;
+  letter-spacing: 6rpx;
 }
 
 /* Loading 状态下的文字组合 */
@@ -349,8 +391,8 @@ page {
 
 /* Result Container */
 .result-container {
-  margin-top: 60rpx;
-  animation: fadeIn 0.5s ease-out;
+  margin-top: 80rpx;
+  animation: fadeIn 0.8s cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 
 @keyframes fadeIn {
@@ -361,44 +403,51 @@ page {
 /* 1. Hero Header */
 .hero-header {
   text-align: center;
-  margin-bottom: 50rpx;
+  margin-bottom: 60rpx;
+  padding: 20rpx 0;
 }
 
 .hero-title {
-  font-size: 40rpx;
+  font-size: 44rpx;
   font-weight: 900;
   background: linear-gradient(135deg, #06b6d4, #3b82f6);
   -webkit-background-clip: text;
   color: transparent;
-  line-height: 1.4;
+  line-height: 1.5;
   display: inline-block;
-  margin-bottom: 24rpx;
-  text-shadow: 0 0 20rpx rgba(6, 182, 212, 0.3);
+  margin-bottom: 30rpx;
+  text-shadow: 0 0 30rpx rgba(6, 182, 212, 0.4);
+  letter-spacing: 2rpx;
 }
 
 .tags-group {
   display: flex;
   justify-content: center;
-  gap: 16rpx;
+  gap: 20rpx;
   flex-wrap: wrap;
 }
 
 .tag-pill {
-  font-size: 24rpx;
+  font-size: 26rpx;
   color: #a5f3fc;
-  background: rgba(6, 182, 212, 0.1);
-  border: 1rpx solid rgba(6, 182, 212, 0.3);
-  padding: 8rpx 24rpx;
+  background: rgba(6, 182, 212, 0.08);
+  border: 1rpx solid rgba(6, 182, 212, 0.4);
+  padding: 12rpx 32rpx;
   border-radius: 100rpx;
-  box-shadow: 0 0 10rpx rgba(6, 182, 212, 0.1);
+  box-shadow: 0 0 15rpx rgba(6, 182, 212, 0.15);
+  font-weight: 500;
+  letter-spacing: 1rpx;
 }
 
 /* 2. Chart Section */
 .chart-section {
   display: flex;
   justify-content: center;
-  margin-bottom: 50rpx;
+  margin-bottom: 60rpx;
   position: relative;
+  background: radial-gradient(circle at center, rgba(6, 182, 212, 0.1) 0%, transparent 70%);
+  padding: 40rpx 0;
+  border-radius: 40rpx;
 }
 
 .radar-canvas {
@@ -410,17 +459,18 @@ page {
 .cards-group {
   display: flex;
   flex-direction: column;
-  gap: 30rpx;
-  margin-bottom: 50rpx;
+  gap: 40rpx;
+  margin-bottom: 60rpx;
 }
 
 .glass-card {
-  background: rgba(255, 255, 255, 0.05);
+  background: rgba(255, 255, 255, 0.03);
   backdrop-filter: blur(20rpx);
-  border: 1rpx solid rgba(255, 255, 255, 0.1);
-  border-radius: 24rpx;
-  padding: 32rpx;
+  border: 1rpx solid rgba(255, 255, 255, 0.08);
+  border-radius: 32rpx;
+  padding: 40rpx;
   transition: transform 0.3s;
+  box-shadow: 0 10rpx 40rpx rgba(0, 0, 0, 0.2);
 }
 
 .glass-card:active {
@@ -430,72 +480,132 @@ page {
 .card-header {
   display: flex;
   align-items: center;
-  gap: 16rpx;
-  margin-bottom: 20rpx;
+  gap: 20rpx;
+  margin-bottom: 30rpx;
   border-bottom: 1rpx solid rgba(255, 255, 255, 0.05);
-  padding-bottom: 16rpx;
+  padding-bottom: 24rpx;
 }
 
 .card-icon {
-  font-size: 32rpx;
+  font-size: 36rpx;
 }
 
 .card-label {
-  font-size: 28rpx;
-  font-weight: bold;
-  color: rgba(255, 255, 255, 0.9);
+  font-size: 32rpx;
+  font-weight: 800;
+  color: #a5f3fc;
+  letter-spacing: 2rpx;
 }
 
 .card-content {
   font-size: 28rpx;
-  line-height: 1.8;
-  color: rgba(255, 255, 255, 0.8);
+  line-height: 2;
+  color: rgba(255, 255, 255, 0.85);
   display: block;
+  text-align: justify;
 }
 
+/* Card Content Blocks */
+.card-content-block {
+  margin-bottom: 32rpx;
+}
+
+.card-content-block:last-child {
+  margin-bottom: 0;
+}
+
+.sub-label {
+  display: block;
+  font-size: 24rpx;
+  color: rgba(100, 149, 237, 0.9);
+  margin-bottom: 12rpx;
+  font-weight: bold;
+  text-transform: uppercase;
+  letter-spacing: 1rpx;
+}
 /* 4. Advice Section */
 .advice-section {
-  margin-bottom: 60rpx;
+  margin-bottom: 80rpx;
+  background: rgba(255, 255, 255, 0.02);
+  border-radius: 32rpx;
+  padding: 40rpx;
+  border: 1rpx solid rgba(255, 255, 255, 0.05);
 }
 
 .section-title {
   display: flex;
   align-items: center;
   gap: 16rpx;
-  font-size: 32rpx;
-  font-weight: bold;
+  font-size: 36rpx;
+  font-weight: 800;
   color: #fff;
-  margin-bottom: 30rpx;
+  margin-bottom: 40rpx;
   padding-left: 10rpx;
+  letter-spacing: 2rpx;
 }
 
 .advice-list {
   display: flex;
   flex-direction: column;
-  gap: 20rpx;
+  gap: 24rpx;
 }
 
 .advice-item {
   display: flex;
   align-items: flex-start;
-  gap: 20rpx;
-  background: rgba(0, 0, 0, 0.2);
-  padding: 24rpx;
-  border-radius: 16rpx;
-  border: 1rpx solid rgba(255, 255, 255, 0.05);
+  gap: 24rpx;
+  background: rgba(0, 0, 0, 0.3);
+  padding: 32rpx;
+  border-radius: 20rpx;
+  border: 1rpx solid rgba(255, 255, 255, 0.08);
+  transition: all 0.3s;
+}
+
+.advice-item:hover {
+  background: rgba(16, 185, 129, 0.05);
+  border-color: rgba(16, 185, 129, 0.2);
 }
 
 .check-icon {
   color: #10b981; /* green-500 */
   font-weight: bold;
-  font-size: 32rpx;
+  font-size: 36rpx;
   line-height: 1.2;
 }
 
 .advice-text {
   font-size: 28rpx;
   color: rgba(255, 255, 255, 0.9);
-  line-height: 1.6;
+  line-height: 1.8;
+  text-align: justify;
+}
+
+/* Soul Monologue */
+.soul-monologue {
+  margin-top: 40rpx;
+  padding: 40rpx 20rpx;
+  border-top: 1rpx solid rgba(255, 255, 255, 0.05);
+  text-align: center;
+}
+
+.quote-mark {
+  font-size: 48rpx;
+  color: rgba(255, 255, 255, 0.1);
+  display: block;
+  margin-bottom: 20rpx;
+}
+
+.soul-monologue .quote-mark:last-child {
+  margin-bottom: 0;
+  margin-top: 20rpx;
+}
+
+.quote-text {
+  font-size: 32rpx;
+  color: rgba(255, 255, 255, 0.6);
+  font-style: italic;
+  line-height: 1.8;
+  font-family: serif;
 }
 
 /* 5. Footer CTA */

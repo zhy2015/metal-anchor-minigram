@@ -6,13 +6,44 @@ page {
 }
 
 .container {
-  padding: 40rpx;
-  padding-top: 180rpx;
+  padding: 40rpx 32rpx;
+  padding-top: 60rpx;
+}
+
+/* Nav Bar */
+.nav-bar {
+  display: flex;
+  align-items: center;
+  margin-bottom: 40rpx;
+  padding-top: 40rpx; /* 为刘海屏预留 */
+}
+
+.back-btn {
+  display: flex;
+  align-items: center;
+  gap: 8rpx;
+  padding: 16rpx 32rpx;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1rpx solid rgba(255, 255, 255, 0.1);
+  border-radius: 100rpx;
+  color: rgba(255, 255, 255, 0.8);
+  font-size: 28rpx;
+  transition: all 0.3s;
+}
+
+.back-btn:active {
+  background: rgba(255, 255, 255, 0.1);
+  transform: scale(0.95);
+}
+
+.back-icon {
+  font-size: 32rpx;
+  margin-top: -4rpx;
 }
 
 .header {
   text-align: center;
-  margin-bottom: 40rpx;
+  margin-bottom: 60rpx;
 }
 
 .title {

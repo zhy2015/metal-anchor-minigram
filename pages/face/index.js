@@ -114,5 +114,21 @@ Page({
       result: null,
       faceImage: null
     });
+  },
+
+  onShareAppMessage() {
+    return {
+      title: '面相解析 - 人格面具',
+      path: '/pages/face/index'
+    };
+  },
+
+  goBack() {
+    const pages = getCurrentPages();
+    if (pages.length > 1) {
+      wx.navigateBack({ delta: 1 });
+    } else {
+      wx.reLaunch({ url: '/pages/index/index' });
+    }
   }
 });

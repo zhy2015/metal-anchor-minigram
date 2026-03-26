@@ -52,5 +52,21 @@ Page({
       result: null,
       dreamDesc: ''
     });
+  },
+
+  onShareAppMessage() {
+    return {
+      title: '周公解梦 - 梦境解码',
+      path: '/pages/dream/index'
+    };
+  },
+
+  goBack() {
+    const pages = getCurrentPages();
+    if (pages.length > 1) {
+      wx.navigateBack({ delta: 1 });
+    } else {
+      wx.reLaunch({ url: '/pages/index/index' });
+    }
   }
 });

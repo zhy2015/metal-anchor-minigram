@@ -106,5 +106,21 @@ Page({
     } finally {
       this.setData({ loading: false });
     }
+  },
+
+  onShareAppMessage() {
+    return {
+      title: '我的每日心智锚点',
+      path: '/pages/daily-anchor/index'
+    };
+  },
+
+  goBack() {
+    const pages = getCurrentPages();
+    if (pages.length > 1) {
+      wx.navigateBack({ delta: 1 });
+    } else {
+      wx.reLaunch({ url: '/pages/index/index' });
+    }
   }
 });

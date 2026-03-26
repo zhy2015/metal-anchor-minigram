@@ -287,5 +287,16 @@ Page({
       title: '我的生命说明书',
       path: '/pages/bazi/index'
     };
+  },
+
+  // 返回上一页
+  goBack() {
+    // 判断当前页面栈，如果是第一个页面（比如直接分享进入的），则返回首页
+    const pages = getCurrentPages();
+    if (pages.length > 1) {
+      wx.navigateBack({ delta: 1 });
+    } else {
+      wx.reLaunch({ url: '/pages/index/index' });
+    }
   }
 });

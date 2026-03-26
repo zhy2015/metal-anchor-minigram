@@ -1,4 +1,11 @@
 <view class="container">
+  <view class="nav-bar">
+    <view class="back-btn" bindtap="goBack">
+      <text class="back-icon">←</text>
+      <text>返回</text>
+    </view>
+  </view>
+
   <view class="header">
     <text class="title">潜意识投射</text>
     <text class="subtitle">直面内心的镜像</text>

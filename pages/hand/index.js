@@ -98,5 +98,21 @@ Page({
       result: null,
       handImage: null
     });
+  },
+
+  onShareAppMessage() {
+    return {
+      title: '手相解析 - 洞察命运密码',
+      path: '/pages/hand/index'
+    };
+  },
+
+  goBack() {
+    const pages = getCurrentPages();
+    if (pages.length > 1) {
+      wx.navigateBack({ delta: 1 });
+    } else {
+      wx.reLaunch({ url: '/pages/index/index' });
+    }
   }
 });

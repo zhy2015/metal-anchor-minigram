@@ -1,7 +1,14 @@
 <view class="container">
+  <view class="nav-bar">
+    <view class="back-btn" bindtap="goBack">
+      <text class="back-icon">←</text>
+      <text>返回</text>
+    </view>
+  </view>
+
   <view class="header">
-    <text class="title">亲密关系</text>
-    <text class="subtitle">双人磁场动力学 · 合盘分析</text>
+    <text class="title">亲密关系动力学</text>
+    <text class="subtitle">深度剖析冲突点与情感需求</text>
   </view>
 
   <view class="intro-box">

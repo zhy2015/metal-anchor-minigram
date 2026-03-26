@@ -139,5 +139,21 @@ Page({
         this.setData({ loading: false });
       }
     });
+  },
+
+  onShareAppMessage() {
+    return {
+      title: '梅花易数 - 决策推演',
+      path: '/pages/decision/index'
+    };
+  },
+
+  goBack() {
+    const pages = getCurrentPages();
+    if (pages.length > 1) {
+      wx.navigateBack({ delta: 1 });
+    } else {
+      wx.reLaunch({ url: '/pages/index/index' });
+    }
   }
 });
