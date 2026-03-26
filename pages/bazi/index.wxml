@@ -17,55 +17,59 @@
 
   <!-- Tab 1: 出生信息 -->
   <view class="tab-content">
-    <view class="card">
-      <view class="card-title">📅 出生时间</view>
-      <picker mode="multiSelector" range="{{dateRange}}" bindchange="onDateChange" bindcolumnchange="onDateColumnChange" value="{{dateIndex}}">
-        <view class="picker-display">
-          <text>{{birthDateStr || '请选择出生年/月/日/时'}}</text>
-        </view>
-      </picker>
-      
-      <view class="gender-selector">
-         <radio-group bindchange="onGenderChange">
-           <label class="radio-label">
-             <radio value="female" checked="{{gender === 'female'}}" color="#6495ed"/> 女
-           </label>
-           <label class="radio-label">
-             <radio value="male" checked="{{gender === 'male'}}" color="#6495ed"/> 男
-           </label>
-         </radio-group>
-      </view>
-      
-      <view class="card-title" style="margin-top: 30rpx;">📍 出生地</view>
-      <picker mode="region" bindchange="onRegionChange" value="{{region}}">
-        <view class="picker-display">
-          <text>{{birthPlace || '请选择出生省/市/区'}}</text>
-        </view>
-      </picker>
-    </view>
-
-    <view class="card">
-      <view class="card-title">📝 补充信息（选填）</view>
-      <textarea class="textarea-field" maxlength="1000" placeholder="描述你的人生经历、当前困惑、想了解的方向..." model:value="{{lifeStory}}" />
-      <view class="char-count">{{lifeStory.length || 0}}/1000</view>
-    </view>
-
-    <button class="submit-btn {{loading ? 'is-loading' : ''}}" bindtap="analyzeBirthInfo">
-        <block wx:if="{{loading}}">
-            <view class="spinner"></view>
-            <view class="btn-text-group">
-                <text class="btn-main-text">深度解码中</text>
-                <text class="btn-sub-text">(约2分钟)</text>
-            </view>
-        </block>
-        <block wx:else>
-            <text class="btn-main-text">解码</text>
-        </block>
-    </button>
     
-    <view class="loading-tip" wx:if="{{loading}}">
-       <text>🌊 正在潜入潜意识深海，构建您的生命蓝图，请静候...</text>
-    </view>
+    <!-- 输入表单区域 (解码后隐藏) -->
+    <block wx:if="{{!showResult}}">
+      <view class="card">
+        <view class="card-title">📅 出生时间</view>
+        <picker mode="multiSelector" range="{{dateRange}}" bindchange="onDateChange" bindcolumnchange="onDateColumnChange" value="{{dateIndex}}">
+          <view class="picker-display">
+            <text>{{birthDateStr || '请选择出生年/月/日/时'}}</text>
+          </view>
+        </picker>
+        
+        <view class="gender-selector">
+           <radio-group bindchange="onGenderChange">
+             <label class="radio-label">
+               <radio value="female" checked="{{gender === 'female'}}" color="#6495ed"/> 女
+             </label>
+             <label class="radio-label">
+               <radio value="male" checked="{{gender === 'male'}}" color="#6495ed"/> 男
+             </label>
+           </radio-group>
+        </view>
+        
+        <view class="card-title" style="margin-top: 30rpx;">📍 出生地</view>
+        <picker mode="region" bindchange="onRegionChange" value="{{region}}">
+          <view class="picker-display">
+            <text>{{birthPlace || '请选择出生省/市/区'}}</text>
+          </view>
+        </picker>
+      </view>
+
+      <view class="card">
+        <view class="card-title">📝 补充信息（选填）</view>
+        <textarea class="textarea-field" maxlength="1000" placeholder="描述你的人生经历、当前困惑、想了解的方向..." model:value="{{lifeStory}}" />
+        <view class="char-count">{{lifeStory.length || 0}}/1000</view>
+      </view>
+
+      <button class="submit-btn {{loading ? 'is-loading' : ''}}" bindtap="analyzeBirthInfo">
+          <block wx:if="{{loading}}">
+              <view class="spinner"></view>
+              <view class="btn-text-group">
+                  <text class="btn-main-text">深度解码中</text>
+                  <text class="btn-sub-text">(约2分钟)</text>
+              </view>
+          </block>
+          <block wx:else>
+              <text class="btn-main-text">解码</text>
+          </block>
+      </button>
+      
+      <view class="loading-tip" wx:if="{{loading}}">
+         <text>🌊 正在潜入潜意识深海，构建您的生命蓝图，请静候...</text>
+      </view>
+    </block>
 
     <!-- 结果展示区域 (Cyber Style) -->
     <view class="result-container {{showResult ? 'show' : ''}}" wx:if="{{showResult}}">
@@ -75,36 +79,15 @@
         <view class="hero-title-wrapper">
           <text class="hero-title">{{analysisResult.title}}</text>
         </view>
-        <view class="tags-group">
-          <view class="tag-pill" wx:for="{{analysisResult.core_tags}}" wx:key="index">{{item}}</view>
+        <view class="hero-subtitle" wx:if="{{analysisResult.system_version}}">
+          <text class="system-version-text">系统版本代号：{{analysisResult.system_version}}</text>
         </view>
       </view>
 
-      <!-- 2. Energy Radar -->
-      <view class="chart-section">
-        <canvas type="2d" id="radarCanvas" class="radar-canvas" style="width: 300px; height: 250px;"></canvas>
-      </view>
-
-      <!-- 3. Insight Cards -->
+      <!-- 2. Insight Cards -->
       <view class="cards-group">
         
-        <!-- New: Destiny Narrative -->
-        <view class="narrative-section" wx:if="{{analysisResult.destiny_narrative}}">
-           <view class="narrative-box special">
-             <text class="narrative-label">📜 命运侧写</text>
-             <text class="narrative-text italic">{{analysisResult.destiny_narrative.life_snapshot}}</text>
-           </view>
-           <view class="narrative-box dark">
-             <text class="narrative-label">🎭 灵魂自白</text>
-             <text class="narrative-text">{{analysisResult.destiny_narrative.soul_monologue}}</text>
-           </view>
-           <view class="narrative-box highlight">
-             <text class="narrative-label">🔮 未竟之章</text>
-             <text class="narrative-text cyan">{{analysisResult.destiny_narrative.unwritten_chapter}}</text>
-           </view>
-        </view>
-
-        <!-- Card 1: 出厂设置 -->
+        <!-- Card 1: 核心架构 -->
         <view class="glass-card" wx:if="{{analysisResult.core_architecture}}">
           <view class="card-header">
             <text class="card-icon">🧬</text>
@@ -183,35 +166,7 @@
         </view>
       </view>
 
-      <!-- 4. Actionable Advice -->
-      <view class="advice-section" wx:if="{{analysisResult.action_plan}}">
-        <view class="section-title">
-          <text class="title-icon">⚡</text>
-          <text>知行合一 · 30天行动</text>
-        </view>
-        
-        <view class="advice-group">
-           <text class="advice-header">立即执行</text>
-           <view class="advice-list">
-             <view class="advice-item" wx:for="{{analysisResult.action_plan.immediate}}" wx:key="index">
-               <view class="check-icon">✓</view>
-               <text class="advice-text">{{item}}</text>
-             </view>
-           </view>
-        </view>
-
-        <view class="advice-group" style="margin-top: 20rpx;">
-           <text class="advice-header">30天目标</text>
-           <view class="advice-list">
-             <view class="advice-item" wx:for="{{analysisResult.action_plan.short_term}}" wx:key="index">
-               <view class="check-icon">📅</view>
-               <text class="advice-text">{{item}}</text>
-             </view>
-           </view>
-        </view>
-      </view>
-
-      <!-- 5. Footer CTA -->
+      <!-- 3. Footer CTA -->
       <view class="footer-cta">
         <button class="primary-btn" bindtap="saveResult">💾 保存生命蓝图</button>
       </view>

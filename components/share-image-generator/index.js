@@ -72,7 +72,7 @@ Component({
         const contentWidth = width - padding * 2;
         
         // 计算 Monologue 高度
-        const summary = this.data.baziResult.narrative_blueprint?.summary || '';
+        const summary = this.data.baziResult.soul_monologue || '';
         // 模拟计算文字行数 (font 14px, line-height 1.6)
         // 粗略估算，Canvas context 还没拿到，这里先用经验值
         // 每行大概 22 个字 (375-48=327px / 14px ≈ 23)
@@ -82,7 +82,8 @@ Component({
         const monologueContentHeight = Math.max(linesCount * lineHeight, 60);
         const monologueCardHeight = monologueContentHeight + 40; // padding 20
         
-        const totalHeight = 40 + 100 + 160 + 320 + monologueCardHeight + 40 + 140; 
+        // 由于移除了雷达图，调整高度计算
+        const totalHeight = 40 + 100 + 160 + monologueCardHeight + 40 + 140; 
         
         this.setData({
           canvasWidth: width,
@@ -116,13 +117,10 @@ Component({
             // 3. Draw Pillars
             currentY = this.drawPillars(ctx, width, currentY + 30);
             
-            // 4. Draw Radar
-            currentY = this.drawRadar(ctx, width, currentY + 30);
+            // 4. Draw Monologue (不再绘制 Radar)
+            currentY = this.drawMonologue(ctx, width, currentY + 30);
             
-            // 5. Draw Monologue
-            currentY = this.drawMonologue(ctx, width, currentY + 20);
-            
-            // 6. Draw Footer
+            // 5. Draw Footer
             await this.drawFooter(ctx, width, totalHeight, canvas);
 
             wx.canvasToTempFilePath({
@@ -364,7 +362,7 @@ Component({
     },
 
     drawMonologue(ctx, width, startY) {
-      const summary = this.data.baziResult.narrative_blueprint?.summary || '';
+      const summary = this.data.baziResult.soul_monologue || '';
       const padding = 24;
       const contentWidth = width - padding * 2;
       const innerPadding = 20;

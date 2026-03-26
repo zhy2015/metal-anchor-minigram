@@ -11,7 +11,7 @@ App({
   },
   globalData: {
     userInfo: null,
-    baseUrl: 'http://127.0.0.1:30001' // 本地开发环境 API (请确保后端已启动)
-    // baseUrl: 'https://metal-anchor.site' // 生产环境 API
+    // baseUrl: 'http://127.0.0.1:30001' // 本地开发环境 API (请确保后端已启动)
+    baseUrl: 'https://metal-anchor.site' // 生产环境 API
   }
 })

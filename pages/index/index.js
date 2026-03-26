@@ -27,7 +27,7 @@ Page({
         id: 'bazi',
         name: '生命说明书',
         desc: '解码你的出厂设置与天赋蓝图',
-        bgImage: '../../assets/modules/bazi.jpeg',
+        bgImage: 'https://ly-1367377246.cos.ap-guangzhou.myqcloud.com/metal-anchor/bazi.jpeg',
         path: '/pages/bazi/index',
         isLarge: true
       },
@@ -35,7 +35,7 @@ Page({
         id: 'hand',
         name: '灵觉手相',
         desc: '掌中乾坤泄天机',
-        bgImage: '../../assets/modules/HandAnalysis.png',
+        bgImage: 'https://ly-1367377246.cos.ap-guangzhou.myqcloud.com/metal-anchor/HandAnalysis.jpg',
         path: '/pages/hand/index',
         isLarge: false
       },
@@ -43,7 +43,7 @@ Page({
         id: 'face',
         name: '玄机面相',
         desc: '相由心生',
-        bgImage: '../../assets/modules/FaceAnalysis.png',
+        bgImage: 'https://ly-1367377246.cos.ap-guangzhou.myqcloud.com/metal-anchor/FaceAnalysis.jpg',
         path: '/pages/face/index',
         isLarge: false
       },
@@ -51,7 +51,7 @@ Page({
         id: 'tarot',
         name: '潜意识投射',
         desc: '直面内心的镜像',
-        bgImage: '../../assets/modules/tarot.png',
+        bgImage: 'https://ly-1367377246.cos.ap-guangzhou.myqcloud.com/metal-anchor/tarot.jpg',
         path: '/pages/tarot/index',
         isLarge: false
       },
@@ -59,7 +59,7 @@ Page({
         id: 'dream',
         name: '梦境解码器',
         desc: '解析潜意识信号',
-        bgImage: '../../assets/modules/dream.png',
+        bgImage: 'https://ly-1367377246.cos.ap-guangzhou.myqcloud.com/metal-anchor/dream.jpg',
         path: '/pages/dream/index',
         isLarge: false
       },
@@ -67,7 +67,7 @@ Page({
         id: 'decision',
         name: '决策推演',
         desc: '时空态势感知',
-        bgImage: '../../assets/modules/decision.png',
+        bgImage: 'https://ly-1367377246.cos.ap-guangzhou.myqcloud.com/metal-anchor/decision.jpg',
         path: '/pages/decision/index',
         isLarge: false
       },
@@ -75,7 +75,7 @@ Page({
         id: 'relationship',
         name: '亲密关系',
         desc: '双人磁场动力学',
-        bgImage: '../../assets/modules/relationship.png',
+        bgImage: 'https://ly-1367377246.cos.ap-guangzhou.myqcloud.com/metal-anchor/relationship.jpg',
         path: '/pages/relationship/index',
         isLarge: false
       }
