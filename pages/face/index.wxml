@@ -32,66 +32,128 @@
 
       <!-- Core Contradiction -->
       <view class="core-conflict" wx:if="{{result.core_contradiction}}">
-        <view class="conflict-title">⚡ Core Conflict / 核心冲突</view>
-        <view class="conflict-content">{{result.core_contradiction}}</view>
+        <view class="conflict-content">"{{result.core_contradiction}}"</view>
       </view>
 
-      <!-- Structured Analysis Tabs -->
-      <view class="analysis-section">
+      <!-- Worldly Projections Tabs -->
+      <view class="analysis-section" wx:if="{{result.worldly_projections}}">
         <view class="tabs">
-          <view class="tab {{activeTab === 'five_elements' ? 'active' : ''}}" bindtap="switchTab" data-tab="five_elements">🌟 骨相底色</view>
-          <view class="tab {{activeTab === 'eyes_and_spirit' ? 'active' : ''}}" bindtap="switchTab" data-tab="eyes_and_spirit">👁️ 神相透视</view>
-          <view class="tab {{activeTab === 'time_imprint' ? 'active' : ''}}" bindtap="switchTab" data-tab="time_imprint">⏳ 岁月印记</view>
+          <view class="tab {{activeTab === 'wealth' ? 'active' : ''}}" bindtap="switchTab" data-tab="wealth">💰 财富聚散</view>
+          <view class="tab {{activeTab === 'career' ? 'active' : ''}}" bindtap="switchTab" data-tab="career">⚔️ 事业权力</view>
+          <view class="tab {{activeTab === 'intimacy' ? 'active' : ''}}" bindtap="switchTab" data-tab="intimacy">💔 情感暗礁</view>
+          <view class="tab {{activeTab === 'health' ? 'active' : ''}}" bindtap="switchTab" data-tab="health">🔋 生命能量</view>
         </view>
 
         <view class="tab-content">
-          <block wx:if="{{activeTab === 'five_elements' && result.structured_analysis.five_elements_framework}}">
+          <block wx:if="{{activeTab === 'wealth' && result.worldly_projections.wealth_and_resources}}">
             <view class="fade-in">
               <view class="content-block">
-                <view class="block-title">Bone & Flesh / 骨肉相理</view>
-                <view class="block-text">{{result.structured_analysis.five_elements_framework.bone_and_flesh}}</view>
-              </view>
-              <view class="content-block border-top">
-                <view class="block-title">Deep Drive / 底层驱动</view>
-                <view class="block-text">{{result.structured_analysis.five_elements_framework.psychological_drive}}</view>
+                <view class="block-title">
+                  <text class="anchor-icon">🎯</text>
+                  {{result.worldly_projections.wealth_and_resources.holistic_and_micro_anchor}}
+                </view>
+                <view class="block-text typewriter">{{result.worldly_projections.wealth_and_resources.destiny_analysis}}</view>
               </view>
             </view>
           </block>
 
-          <block wx:if="{{activeTab === 'eyes_and_spirit' && result.structured_analysis.eyes_and_spirit}}">
+          <block wx:if="{{activeTab === 'career' && result.worldly_projections.career_and_power}}">
             <view class="fade-in">
               <view class="content-block">
-                <view class="block-title" style="color: #22d3ee;">Gaze Capture / 眼神捕捉</view>
-                <view class="block-text">{{result.structured_analysis.eyes_and_spirit.gaze_capture}}</view>
-              </view>
-              <view class="content-block border-top">
-                <view class="block-title" style="color: #22d3ee;">Defense Mechanism / 防御机制</view>
-                <view class="block-text">{{result.structured_analysis.eyes_and_spirit.defense_mechanism}}</view>
+                <view class="block-title" style="color: #ef4444;">
+                  <text class="anchor-icon">🎯</text>
+                  {{result.worldly_projections.career_and_power.holistic_and_micro_anchor}}
+                </view>
+                <view class="block-text typewriter">{{result.worldly_projections.career_and_power.destiny_analysis}}</view>
               </view>
             </view>
           </block>
 
-          <block wx:if="{{activeTab === 'time_imprint' && result.structured_analysis.time_imprint}}">
+          <block wx:if="{{activeTab === 'intimacy' && result.worldly_projections.intimacy_and_karmic_bonds}}">
             <view class="fade-in">
               <view class="content-block">
-                <view class="block-title" style="color: #c084fc;">Muscle Memory / 肌肉记忆</view>
-                <view class="block-text">{{result.structured_analysis.time_imprint.muscle_memory}}</view>
-              </view>
-              <view class="content-block border-top">
-                <view class="block-title" style="color: #c084fc;">Emotional Fossil / 情绪化石</view>
-                <view class="block-text">{{result.structured_analysis.time_imprint.emotional_fossil}}</view>
+                <view class="block-title" style="color: #ec4899;">
+                  <text class="anchor-icon">🎯</text>
+                  {{result.worldly_projections.intimacy_and_karmic_bonds.holistic_and_micro_anchor}}
+                </view>
+                <view class="block-text typewriter">{{result.worldly_projections.intimacy_and_karmic_bonds.destiny_analysis}}</view>
               </view>
             </view>
           </block>
+
+          <block wx:if="{{activeTab === 'health' && result.worldly_projections.health_and_vitality}}">
+            <view class="fade-in">
+              <view class="content-block">
+                <view class="block-title" style="color: #22c55e;">
+                  <text class="anchor-icon">🎯</text>
+                  {{result.worldly_projections.health_and_vitality.holistic_and_micro_anchor}}
+                </view>
+                <view class="block-text typewriter">{{result.worldly_projections.health_and_vitality.destiny_analysis}}</view>
+              </view>
+            </view>
+          </block>
+        </view>
+      </view>
+
+      <!-- Structured Analysis Accordion -->
+      <view class="accordion-section" wx:if="{{result.structured_analysis}}">
+        <view class="accordion-item">
+          <view class="accordion-header" bindtap="toggleAccordion" data-panel="bone">
+            <text>🦴 骨肉相理</text>
+            <text class="accordion-arrow {{expandedPanels.bone ? 'up' : 'down'}}">▼</text>
+          </view>
+          <view class="accordion-content {{expandedPanels.bone ? 'show' : ''}}">
+            <view class="sub-block">
+              <view class="sub-title">相理观察</view>
+              <view class="sub-text">{{result.structured_analysis.five_elements_framework.bone_and_flesh}}</view>
+            </view>
+            <view class="sub-block">
+              <view class="sub-title">底层驱动</view>
+              <view class="sub-text">{{result.structured_analysis.five_elements_framework.psychological_drive}}</view>
+            </view>
+          </view>
+        </view>
+
+        <view class="accordion-item">
+          <view class="accordion-header" bindtap="toggleAccordion" data-panel="eyes">
+            <text>👁️ 眼神捕捉</text>
+            <text class="accordion-arrow {{expandedPanels.eyes ? 'up' : 'down'}}">▼</text>
+          </view>
+          <view class="accordion-content {{expandedPanels.eyes ? 'show' : ''}}">
+            <view class="sub-block">
+              <view class="sub-title">眼神细节</view>
+              <view class="sub-text">{{result.structured_analysis.eyes_and_spirit.gaze_capture}}</view>
+            </view>
+            <view class="sub-block">
+              <view class="sub-title">防御机制</view>
+              <view class="sub-text">{{result.structured_analysis.eyes_and_spirit.defense_mechanism}}</view>
+            </view>
+          </view>
+        </view>
+
+        <view class="accordion-item">
+          <view class="accordion-header" bindtap="toggleAccordion" data-panel="time">
+            <text>⏳ 情绪化石</text>
+            <text class="accordion-arrow {{expandedPanels.time ? 'up' : 'down'}}">▼</text>
+          </view>
+          <view class="accordion-content {{expandedPanels.time ? 'show' : ''}}">
+            <view class="sub-block">
+              <view class="sub-title">肌肉记忆</view>
+              <view class="sub-text">{{result.structured_analysis.time_imprint.muscle_memory}}</view>
+            </view>
+            <view class="sub-block">
+              <view class="sub-title">岁月推演</view>
+              <view class="sub-text">{{result.structured_analysis.time_imprint.emotional_fossil}}</view>
+            </view>
+          </view>
         </view>
       </view>
 
       <!-- Scenario Reconstruction -->
-      <view class="scenario-box" wx:if="{{result.focus_palace_breakthrough}}">
-        <view class="scenario-icon">🎬</view>
-        <view class="scenario-title">🔍 破局特写 · {{result.focus_palace_breakthrough.palace_name}}</view>
-        <view class="scenario-obs">特征：{{result.focus_palace_breakthrough.observation}}</view>
-        <view class="scenario-quote">"{{result.focus_palace_breakthrough.scenario_reconstruction}}"</view>
+      <view class="scenario-box script-card" wx:if="{{result.focus_palace_breakthrough}}">
+        <view class="scenario-title">致命破绽：{{result.focus_palace_breakthrough.palace_name}}</view>
+        <view class="scenario-obs">[{{result.focus_palace_breakthrough.observation}}]</view>
+        <view class="scenario-quote script-text">"{{result.focus_palace_breakthrough.scenario_reconstruction}}"</view>
       </view>
 
       <!-- Master Prescription -->
