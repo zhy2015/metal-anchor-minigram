@@ -21,7 +21,7 @@
     </view>
 
     <!-- Hero Card: 每日心智锚点看板 -->
-    <view class="hero-card" hover-class="opacity-95" bindtap="{{dailyData.core_keyword === '待激活' ? 'openBirthModal' : 'openDailyDetail'}}" data-path="/pages/bazi/index" data-name="生命说明书">
+    <view class="hero-card" hover-class="opacity-95" bindtap="{{dailyData.core_keyword === '待激活' ? 'openBirthModal' : 'openDailyDetail'}}" data-path="/pages/bazi/index" data-name="生命说明书" data-id="bazi">
       <!-- 背景装饰光效 -->
       <view class="hero-bg-glow"></view>
       <view class="hero-bottom-line"></view>
@@ -89,11 +89,16 @@
     
     <view class="grid-container">
       <block wx:for="{{modules}}" wx:key="id">
+        <!-- 为了判断模块是否解锁，这里我们需要在 js 中维护一个状态或者在 wxml 中写一个简单的判断，
+             但 wxml 不能直接使用 array.includes。
+             可以在 js 中为 modules 数组的每一项注入一个 isUnlocked 属性，或者写个 wxs 函数。
+             为了简单，我们就不在列表上显示锁图标了，点击后再弹窗即可。-->
         <view class="grid-item {{item.isLarge ? 'full-width bazi-card' : 'aspect-square'}}" 
               hover-class="opacity-70"
               bindtap="navigateToModule" 
               data-path="{{item.path}}" 
-              data-name="{{item.name}}">
+              data-name="{{item.name}}"
+              data-id="{{item.id}}">
           
           <view class="card-bg-image-wrapper">
              <image src="{{item.bgImage}}" mode="aspectFill" class="card-bg-image" />
@@ -189,6 +194,33 @@
       <view class="modal-footer">
         <button class="modal-btn cancel-btn" bindtap="closeBirthModal">暂不设置</button>
         <button class="modal-btn confirm-btn" bindtap="confirmBirthInfo">开启旅程</button>
+      </view>
+    </view>
+  <!-- Modal: Paywall / Payment -->
+  <view class="modal-container {{showPayModal ? 'show' : ''}}">
+    <view class="modal-mask" bindtap="closePayModal"></view>
+    <view class="modal-content glass-effect pay-modal">
+      <view class="modal-header">
+        <text class="modal-title">能量场加密</text>
+        <text class="modal-subtitle">【{{currentPayModule.name}}】需要解锁才能访问</text>
+      </view>
+      
+      <view class="modal-body pay-body">
+        <view class="module-preview">
+           <image class="preview-img" src="{{currentPayModule.bgImage}}" mode="aspectFill"></image>
+           <view class="preview-mask"></view>
+           <text class="preview-lock">🔒</text>
+        </view>
+        <text class="pay-desc">{{currentPayModule.desc}}</text>
+        <view class="price-box">
+           <text class="price-symbol">¥</text>
+           <text class="price-number">{{currentPayModule.price}}</text>
+        </view>
+      </view>
+
+      <view class="modal-footer">
+        <button class="modal-btn cancel-btn" bindtap="closePayModal">暂不解锁</button>
+        <button class="modal-btn confirm-btn pay-btn" bindtap="handlePayment">微信支付</button>
       </view>
     </view>
   </view>

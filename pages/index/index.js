@@ -18,6 +18,9 @@ Page({
     loading: false,
     showDetail: false, // 控制 Bottom Sheet 显示
     showBirthModal: false, // 控制生日设置弹窗
+    showPayModal: false, // 控制付费解锁弹窗
+    currentPayModule: null, // 当前要支付的模块信息
+    unlockedModules: [], // 已解锁的模块列表
     
     // 日期选择器相关 (与 Bazi 模块保持一致)
     dateRange: [[], [], [], []], 
@@ -31,7 +34,8 @@ Page({
         desc: '解码你的出厂设置与天赋蓝图',
         bgImage: 'https://ly-1367377246.cos.ap-guangzhou.myqcloud.com/metal-anchor/bazi.jpeg',
         path: '/pages/bazi/index',
-        isLarge: true
+        isLarge: true,
+        price: '1.99'
       },
       {
         id: 'hand',
@@ -39,7 +43,8 @@ Page({
         desc: '掌中乾坤泄天机',
         bgImage: 'https://ly-1367377246.cos.ap-guangzhou.myqcloud.com/metal-anchor/HandAnalysis.jpg',
         path: '/pages/hand/index',
-        isLarge: false
+        isLarge: false,
+        price: '1.99'
       },
       {
         id: 'face',
@@ -47,7 +52,8 @@ Page({
         desc: '相由心生',
         bgImage: 'https://ly-1367377246.cos.ap-guangzhou.myqcloud.com/metal-anchor/FaceAnalysis.jpg',
         path: '/pages/face/index',
-        isLarge: false
+        isLarge: false,
+        price: '1.99'
       },
       {
         id: 'tarot',
@@ -55,7 +61,8 @@ Page({
         desc: '直面内心的镜像',
         bgImage: 'https://ly-1367377246.cos.ap-guangzhou.myqcloud.com/metal-anchor/tarot.jpg',
         path: '/pages/tarot/index',
-        isLarge: false
+        isLarge: false,
+        price: '9.99'
       },
       {
         id: 'dream',
@@ -63,7 +70,8 @@ Page({
         desc: '解析潜意识信号',
         bgImage: 'https://ly-1367377246.cos.ap-guangzhou.myqcloud.com/metal-anchor/dream.jpg',
         path: '/pages/dream/index',
-        isLarge: false
+        isLarge: false,
+        price: '9.99'
       },
       {
         id: 'decision',
@@ -71,7 +79,8 @@ Page({
         desc: '时空态势感知',
         bgImage: 'https://ly-1367377246.cos.ap-guangzhou.myqcloud.com/metal-anchor/decision.jpg',
         path: '/pages/decision/index',
-        isLarge: false
+        isLarge: false,
+        price: '9.99'
       },
       {
         id: 'relationship',
@@ -79,7 +88,8 @@ Page({
         desc: '双人磁场动力学',
         bgImage: 'https://ly-1367377246.cos.ap-guangzhou.myqcloud.com/metal-anchor/relationship.jpg',
         path: '/pages/relationship/index',
-        isLarge: false
+        isLarge: false,
+        price: '9.99'
       }
     ]
   },
@@ -88,6 +98,10 @@ Page({
     this.initDateRange();
     this.updateDate(new Date());
     this.fetchDailyAnchor();
+    
+    // 获取已解锁的模块
+    const unlocked = wx.getStorageSync('unlocked_modules') || [];
+    this.setData({ unlockedModules: unlocked });
   },
 
   // 初始化日期选择器数据
@@ -221,7 +235,7 @@ Page({
 
   // 模块跳转
   navigateToModule(e) {
-    const { path, name } = e.currentTarget.dataset;
+    const { path, name, id } = e.currentTarget.dataset;
     if (!path) return;
     
     // 检查是否已经完善了基本信息
@@ -239,6 +253,18 @@ Page({
       });
       return;
     }
+
+    // 检查模块是否已经解锁（购买）
+    const isUnlocked = this.data.unlockedModules.includes(id);
+    if (!isUnlocked) {
+      // 查找当前模块详细信息，打开支付弹窗
+      const moduleInfo = this.data.modules.find(m => m.id === id);
+      this.setData({
+        showPayModal: true,
+        currentPayModule: moduleInfo
+      });
+      return;
+    }
     
     wx.navigateTo({
       url: path,
@@ -250,6 +276,41 @@ Page({
         });
       }
     });
+  },
+
+  // 支付逻辑
+  closePayModal() {
+    this.setData({ showPayModal: false, currentPayModule: null });
+  },
+
+  handlePayment() {
+    const module = this.data.currentPayModule;
+    if (!module) return;
+
+    wx.showLoading({ title: '正在拉起微信支付...' });
+
+    // 模拟微信支付流程延迟
+    setTimeout(() => {
+      wx.hideLoading();
+      
+      // 模拟支付成功
+      wx.showToast({ title: '支付成功', icon: 'success' });
+      
+      // 将模块加入已解锁列表
+      const newUnlocked = [...this.data.unlockedModules, module.id];
+      wx.setStorageSync('unlocked_modules', newUnlocked);
+      
+      this.setData({ 
+        unlockedModules: newUnlocked,
+        showPayModal: false 
+      });
+
+      // 支付成功后自动跳转到对应模块
+      setTimeout(() => {
+        wx.navigateTo({ url: module.path });
+      }, 1000);
+
+    }, 1500);
   },
 
   async fetchDailyAnchor(targetDateStr = null) {
