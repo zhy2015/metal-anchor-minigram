@@ -21,7 +21,7 @@
     </view>
 
     <!-- Hero Card: 每日心智锚点看板 -->
-    <view class="hero-card" hover-class="opacity-95" bindtap="{{dailyData.core_keyword === '待激活' ? 'openBirthModal' : 'openDailyDetail'}}" data-path="/pages/bazi/index" data-name="生命说明书" data-id="bazi">
+    <view class="hero-card" hover-class="opacity-95" bindtap="{{dailyData.core_keyword === '待激活' ? 'openBirthModal' : 'openDailyDetail'}}">
       <!-- 背景装饰光效 -->
       <view class="hero-bg-glow"></view>
       <view class="hero-bottom-line"></view>

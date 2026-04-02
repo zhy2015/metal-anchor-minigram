@@ -235,8 +235,19 @@ Page({
 
   // 模块跳转
   navigateToModule(e) {
-    const { path, name, id } = e.currentTarget.dataset;
-    if (!path) return;
+    // 微信小程序中 bindtap 绑定的元素，如果在子元素上点击，e.currentTarget.dataset 才能获取到绑定的 data-
+    // 如果子元素没有绑定，会向上冒泡。为了安全，如果获取不到可以从 e.target.dataset 中获取
+    let dataset = e.currentTarget.dataset;
+    if (!dataset.path) {
+      dataset = e.target.dataset;
+    }
+
+    const { path, name, id } = dataset;
+    
+    if (!path) {
+       console.error('No path found in dataset', e);
+       return;
+    }
     
     // 检查是否已经完善了基本信息
     const userInfo = wx.getStorageSync('user_basic_info');
@@ -259,10 +270,12 @@ Page({
     if (!isUnlocked) {
       // 查找当前模块详细信息，打开支付弹窗
       const moduleInfo = this.data.modules.find(m => m.id === id);
-      this.setData({
-        showPayModal: true,
-        currentPayModule: moduleInfo
-      });
+      if (moduleInfo) {
+        this.setData({
+          showPayModal: true,
+          currentPayModule: moduleInfo
+        });
+      }
       return;
     }
     
