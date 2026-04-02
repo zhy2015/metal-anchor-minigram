@@ -196,6 +196,8 @@
         <button class="modal-btn confirm-btn" bindtap="confirmBirthInfo">开启旅程</button>
       </view>
     </view>
+  </view>
+
   <!-- Modal: Paywall / Payment -->
   <view class="modal-container {{showPayModal ? 'show' : ''}}">
     <view class="modal-mask" bindtap="closePayModal"></view>
