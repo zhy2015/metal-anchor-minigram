@@ -14,8 +14,8 @@
         </view>
         <text class="title-text">今日认知节律</text>
       </view>
-      <!-- 简单的用户头像入口 -->
-      <view class="user-avatar" hover-class="opacity-70">
+      <!-- 用户头像入口 / 信息编辑入口 -->
+      <view class="user-avatar" hover-class="opacity-70" bindtap="openBirthModal">
         <text class="avatar-icon">👤</text>
       </view>
     </view>
@@ -145,22 +145,45 @@
     </view>
   </view>
 
-  <!-- Modal: Birth Info Setting -->
+  <!-- Modal: Birth Info Setting (Updated) -->
   <view class="modal-container {{showBirthModal ? 'show' : ''}}">
     <view class="modal-mask" bindtap="closeBirthModal"></view>
     <view class="modal-content glass-effect">
       <view class="modal-header">
-        <text class="modal-title">开启你的能量场</text>
-        <text class="modal-subtitle">我们需要你的出生时间来校准宇宙频率</text>
+        <text class="modal-title">完善你的心智档案</text>
+        <text class="modal-subtitle">建立专属底层逻辑模型</text>
       </view>
       
       <view class="modal-body">
-        <picker mode="multiSelector" range="{{dateRange}}" bindchange="onBirthDateChange" bindcolumnchange="onBirthDateColumnChange" value="{{dateIndex}}">
-          <view class="picker-display-large">
-            <text class="picker-text">{{birthDateStr || '点击选择出生年/月/日/时'}}</text>
-            <text class="picker-arrow">▼</text>
+        <!-- 姓名输入 -->
+        <view class="input-group">
+          <text class="input-label">姓名/称呼</text>
+          <input class="input-field" placeholder="请输入你的名字" placeholder-class="input-placeholder" value="{{userName}}" bindinput="onNameInput" />
+        </view>
+
+        <!-- 性别选择 -->
+        <view class="input-group">
+          <text class="input-label">生理性别</text>
+          <view class="gender-radio-group">
+            <view class="gender-radio {{userGender === 'male' ? 'active' : ''}}" bindtap="onGenderSelect" data-gender="male">
+              <text>男 ♂</text>
+            </view>
+            <view class="gender-radio {{userGender === 'female' ? 'active' : ''}}" bindtap="onGenderSelect" data-gender="female">
+              <text>女 ♀</text>
+            </view>
           </view>
-        </picker>
+        </view>
+
+        <!-- 出生时间选择 -->
+        <view class="input-group">
+          <text class="input-label">出生时间 (公历)</text>
+          <picker mode="multiSelector" range="{{dateRange}}" bindchange="onBirthDateChange" bindcolumnchange="onBirthDateColumnChange" value="{{dateIndex}}">
+            <view class="picker-display-large">
+              <text class="picker-text">{{birthDateStr || '选择年 / 月 / 日 / 时'}}</text>
+              <text class="picker-arrow">▼</text>
+            </view>
+          </picker>
+        </view>
       </view>
 
       <view class="modal-footer">

@@ -5,6 +5,8 @@ Page({
   data: {
     currentDate: '',
     displayEnergy: 0,
+    userName: '', // 新增
+    userGender: '', // 新增
     dailyData: {
       energy_index: 0,
       core_keyword: '加载中...',
@@ -109,11 +111,28 @@ Page({
 
   // 弹窗逻辑
   openBirthModal() {
-    this.setData({ showBirthModal: true });
+    // 回显已有的信息
+    const userInfo = wx.getStorageSync('user_basic_info') || {};
+    this.setData({ 
+      showBirthModal: true,
+      userName: userInfo.name || '',
+      userGender: userInfo.gender || ''
+    });
+    if (userInfo.birthDate) {
+      this.setData({ birthDateStr: userInfo.birthDate });
+    }
   },
 
   closeBirthModal() {
     this.setData({ showBirthModal: false });
+  },
+
+  onNameInput(e) {
+    this.setData({ userName: e.detail.value });
+  },
+
+  onGenderSelect(e) {
+    this.setData({ userGender: e.currentTarget.dataset.gender });
   },
 
   onBirthDateChange(e) {
@@ -140,21 +159,34 @@ Page({
   },
 
   confirmBirthInfo() {
+    if (!this.data.userName) {
+      return wx.showToast({ title: '请输入姓名/称呼', icon: 'none' });
+    }
+    if (!this.data.userGender) {
+      return wx.showToast({ title: '请选择性别', icon: 'none' });
+    }
+
     if (!this.data.birthDateStr) {
-      // 如果用户没动过，给个默认值或者提示
       this.updateBirthDateStr();
     }
     
     const dateStr = this.data.birthDateStr;
     
-    // 1. 保存到本地缓存
+    // 1. 组装用户信息并保存到本地缓存
+    const userInfo = {
+      name: this.data.userName,
+      gender: this.data.userGender,
+      birthDate: dateStr
+    };
+    wx.setStorageSync('user_basic_info', userInfo);
+    // 兼容老版本的逻辑
     wx.setStorageSync('user_birth_info', dateStr);
     
     // 2. 关闭弹窗
     this.closeBirthModal();
     
     // 3. 刷新数据
-    wx.showToast({ title: '能量校准中...', icon: 'loading' });
+    wx.showToast({ title: '档案建立中...', icon: 'loading' });
     this.fetchDailyAnchor();
   },
 
@@ -192,6 +224,22 @@ Page({
     const { path, name } = e.currentTarget.dataset;
     if (!path) return;
     
+    // 检查是否已经完善了基本信息
+    const userInfo = wx.getStorageSync('user_basic_info');
+    if (!userInfo || !userInfo.name || !userInfo.birthDate) {
+      wx.showModal({
+        title: '需要建立档案',
+        content: `进入【${name}】模块前，请先完善你的心智档案。`,
+        confirmText: '去完善',
+        success: (res) => {
+          if (res.confirm) {
+            this.openBirthModal();
+          }
+        }
+      });
+      return;
+    }
+    
     wx.navigateTo({
       url: path,
       fail: (err) => {
@@ -208,6 +256,7 @@ Page({
     this.setData({ loading: true });
     
     let birthInfo = wx.getStorageSync('user_birth_info');
+    let userInfo = wx.getStorageSync('user_basic_info');
     
     // 防御性编程：确保 birthInfo 是字符串，防止脏数据导致 422 错误
     if (typeof birthInfo !== 'string') {
@@ -217,16 +266,16 @@ Page({
     }
     
     // 如果没有出生信息，显示引导状态，不请求 API
-    if (!birthInfo) {
+    if (!birthInfo || !userInfo) {
       console.log('No birth info found, skipping API request');
       this.setData({
         dailyData: {
           energy_index: 0,
           core_keyword: '待激活',
-          do_advice: '请先设置出生信息',
-          dont_advice: '请先设置出生信息',
+          do_advice: '请先建立心智档案',
+          dont_advice: '请先建立心智档案',
           lucky_anchor: '点击去设置',
-          narrative: '你需要先在【生命说明书】模块中完善出生信息，才能解锁专属的每日能量指引。'
+          narrative: '你需要先在首页完善【心智档案】（包含姓名、性别和出生时间），才能解锁专属的每日能量指引。'
         },
         displayEnergy: 0,
         loading: false
