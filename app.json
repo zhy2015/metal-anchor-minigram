@@ -29,20 +29,20 @@
       {
         "pagePath": "pages/index/index",
         "text": "心灵锚点",
-        "iconPath": "assets/tabbar/home.svg",
-        "selectedIconPath": "assets/tabbar/home-active.svg"
+        "iconPath": "assets/tabbar/home.png",
+        "selectedIconPath": "assets/tabbar/home-active.png"
       },
       {
         "pagePath": "pages/connect/index",
         "text": "关联解读",
-        "iconPath": "assets/tabbar/connect.svg",
-        "selectedIconPath": "assets/tabbar/connect-active.svg"
+        "iconPath": "assets/tabbar/connect.png",
+        "selectedIconPath": "assets/tabbar/connect-active.png"
       },
       {
         "pagePath": "pages/profile/index",
         "text": "我",
-        "iconPath": "assets/tabbar/profile.svg",
-        "selectedIconPath": "assets/tabbar/profile-active.svg"
+        "iconPath": "assets/tabbar/profile.png",
+        "selectedIconPath": "assets/tabbar/profile-active.png"
       }
     ]
   },
