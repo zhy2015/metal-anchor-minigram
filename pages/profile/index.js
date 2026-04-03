@@ -5,11 +5,20 @@ Page({
     userInfo: null,
     historyData: [],
     showDetailModal: false,
-    currentDetail: null
+    currentDetail: null,
+    
+    // 编辑档案相关状态
+    showEditModal: false,
+    userName: '',
+    userGender: 'female',
+    birthDateStr: '',
+    dateRange: [[], [], [], []],
+    dateIndex: [0, 0, 0, 0]
   },
 
   onShow() {
     this.loadData();
+    this.initDateRange();
   },
 
   loadData() {
@@ -40,12 +49,94 @@ Page({
   },
 
   editProfile() {
-    // Navigate to a dedicated edit page or show a modal. 
-    // For simplicity, we can tell the user to go back to home to edit, 
-    // or we can implement the edit modal here as well.
+    const userInfo = this.data.userInfo || {};
+    this.setData({
+      showEditModal: true,
+      userName: userInfo.name || '',
+      userGender: userInfo.gender || 'female',
+      birthDateStr: userInfo.birthDateStr || ''
+    });
+  },
+
+  closeEditModal() {
+    this.setData({ showEditModal: false });
+  },
+
+  onNameInput(e) {
+    this.setData({ userName: e.detail.value });
+  },
+
+  onGenderSelect(e) {
+    this.setData({ userGender: e.currentTarget.dataset.gender });
+  },
+
+  initDateRange() {
+    const years = [];
+    const months = [];
+    const days = [];
+    const hours = [];
+
+    const currentYear = new Date().getFullYear();
+    for (let i = currentYear; i >= 1900; i--) years.push(i + '年');
+    for (let i = 1; i <= 12; i++) months.push(i + '月');
+    for (let i = 1; i <= 31; i++) days.push(i + '日');
+    for (let i = 0; i < 24; i++) hours.push(i + ':00');
+
+    this.setData({
+      dateRange: [years, months, days, hours],
+      dateIndex: [30, 0, 0, 12] // 默认选中 1990左右
+    });
+  },
+
+  onBirthDateChange(e) {
+    const val = e.detail.value;
+    this.setData({ dateIndex: val });
+    this.updateBirthDateStr();
+  },
+
+  onBirthDateColumnChange(e) {
+    // 处理大小月等逻辑
+  },
+
+  updateBirthDateStr() {
+    const [y, m, d, h] = this.data.dateIndex;
+    const year = parseInt(this.data.dateRange[0][y]);
+    const month = parseInt(this.data.dateRange[1][m]);
+    const day = parseInt(this.data.dateRange[2][d]);
+    const hour = parseInt(this.data.dateRange[3][h]);
+
+    const dateStr = `${year}年${month}月${day}日 ${hour}:00`;
+
+    this.setData({
+      birthDateStr: dateStr
+    });
+  },
+
+  confirmEditInfo() {
+    if (!this.data.userName) {
+      return wx.showToast({ title: '请输入姓名/称呼', icon: 'none' });
+    }
+    if (!this.data.birthDateStr) {
+      return wx.showToast({ title: '请选择出生时间', icon: 'none' });
+    }
+
+    const userInfo = {
+      name: this.data.userName,
+      gender: this.data.userGender,
+      birthDateStr: this.data.birthDateStr
+    };
+
+    // 存储到本地
+    wx.setStorageSync('user_basic_info', userInfo);
+
+    this.setData({
+      userInfo: userInfo,
+      showEditModal: false
+    });
+
     wx.showToast({
-      title: '请在首页重新点击头像编辑档案',
-      icon: 'none'
+      title: '档案已保存',
+      icon: 'success'
     });
   }
 });
