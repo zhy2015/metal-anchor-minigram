@@ -407,10 +407,6 @@ page {
   padding: 20rpx 0;
 }
 
-.hero-title-wrapper {
-  margin-bottom: 20rpx;
-}
-
 .hero-title {
   font-size: 44rpx;
   font-weight: 900;
@@ -419,16 +415,19 @@ page {
   color: transparent;
   line-height: 1.5;
   display: inline-block;
+  margin-bottom: 30rpx;
   text-shadow: 0 0 30rpx rgba(6, 182, 212, 0.4);
   letter-spacing: 2rpx;
 }
 
-.hero-subtitle {
+.tags-group {
   display: flex;
   justify-content: center;
+  gap: 20rpx;
+  flex-wrap: wrap;
 }
 
-.system-version-text {
+.tag-pill {
   font-size: 26rpx;
   color: #a5f3fc;
   background: rgba(6, 182, 212, 0.08);
