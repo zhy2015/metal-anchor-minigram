@@ -1,0 +1,71 @@
+<view class="container">
+  <view class="header-section">
+    <text class="title-text">我的档案</text>
+  </view>
+
+  <!-- 个人基础信息区 -->
+  <view class="profile-card glass-effect">
+    <view class="profile-header">
+      <view class="avatar-box">
+        <text class="avatar-icon">👤</text>
+      </view>
+      <view class="info-box">
+        <block wx:if="{{userInfo}}">
+          <text class="user-name">{{userInfo.name || '心智探索者'}}</text>
+          <view class="tags-row">
+            <text class="tag-pill">{{userInfo.gender === 'male' ? '男' : '女'}}</text>
+            <text class="tag-pill" wx:if="{{userInfo.birthDateStr}}">{{userInfo.birthDateStr}}</text>
+          </view>
+        </block>
+        <block wx:else>
+          <text class="user-name">未完善心智档案</text>
+          <text class="hint-text">请在首页点击头像完善信息</text>
+        </block>
+      </view>
+      <view class="edit-btn" bindtap="editProfile">
+        <text>编辑</text>
+      </view>
+    </view>
+  </view>
+
+  <!-- 历史记录区 -->
+  <view class="history-section">
+    <text class="section-title">测算历史</text>
+    
+    <scroll-view scroll-y class="history-list" wx:if="{{historyData.length > 0}}">
+      <block wx:for="{{historyData}}" wx:key="id">
+        <view class="record-card glass-effect" bindtap="viewDetail" data-id="{{item.id}}">
+          <view class="card-header">
+            <text class="module-name">{{item.module}}</text>
+            <text class="record-date">{{item.dateStr}}</text>
+          </view>
+          <view class="card-summary">
+            <text class="summary-text">{{item.result.title || item.result.narrative || item.result.analysis.content || item.result.analysis || '查看详细推演结果'}}</text>
+          </view>
+        </view>
+      </block>
+    </scroll-view>
+
+    <view class="empty-state" wx:else>
+      <text class="empty-icon">📂</text>
+      <text class="empty-text">暂无付费推演档案</text>
+    </view>
+  </view>
+
+  <!-- 详情弹窗 -->
+  <view class="modal-container {{showDetailModal ? 'show' : ''}}">
+    <view class="modal-mask" bindtap="closeDetailModal"></view>
+    <view class="modal-content glass-effect detail-modal">
+      <view class="modal-header">
+        <text class="modal-title">{{currentDetail.module}}</text>
+        <text class="modal-subtitle">{{currentDetail.dateStr}}</text>
+      </view>
+      <scroll-view scroll-y class="modal-body detail-body">
+        <text class="detail-text" user-select>{{currentDetail.result.narrative || currentDetail.result.analysis.content || currentDetail.result.analysis || currentDetail.result.content || '详细结果获取失败'}}</text>
+      </scroll-view>
+      <view class="modal-footer">
+        <button class="modal-btn confirm-btn" bindtap="closeDetailModal">关闭</button>
+      </view>
+    </view>
+  </view>
+</view>

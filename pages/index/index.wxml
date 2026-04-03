@@ -14,10 +14,6 @@
         </view>
         <text class="title-text">今日认知节律</text>
       </view>
-      <!-- 用户头像入口 / 信息编辑入口 -->
-      <view class="user-avatar" hover-class="opacity-70" bindtap="openBirthModal">
-        <text class="avatar-icon">👤</text>
-      </view>
     </view>
 
     <!-- Hero Card: 每日心智锚点看板 -->

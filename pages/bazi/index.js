@@ -1,5 +1,6 @@
 // pages/bazi/index.js
 const app = getApp();
+import { addHistory } from '../../utils/history';
 
 Page({
   data: {
@@ -125,8 +126,15 @@ Page({
             showResult: true,
             analysisResult: result
           });
-          
-          // 渲染雷达图
+
+          // Save history
+          addHistory('八字命理', {
+            name: this.data.name,
+            gender: this.data.gender,
+            birthDate: this.data.birthDateStr
+          }, result);
+
+          // 娓叉煋闆疯揪鍥? 渲染雷达图
           if (result.energy_radar) {
             setTimeout(() => {
               this.drawRadarChart(result.energy_radar);

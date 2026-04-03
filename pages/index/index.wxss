@@ -35,10 +35,7 @@ page {
 }
 
 .header-top {
-  display: flex;
-  justify-content: space-between;
-  align-items: flex-end;
-  margin-bottom: 30rpx;
+  margin-bottom: 40rpx;
 }
 
 .date-row {

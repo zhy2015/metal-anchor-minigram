@@ -228,6 +228,10 @@ Page({
     this.setData({ showDetail: true });
   },
 
+  goToHistory() {
+    wx.navigateTo({ url: '/pages/history/index' });
+  },
+
   // 关闭详情弹窗
   closeDailyDetail() {
     this.setData({ showDetail: false });
