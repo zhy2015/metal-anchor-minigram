@@ -1,5 +1,6 @@
 // pages/face/index.js
 const app = getApp();
+import { addHistory } from '../../utils/history';
 
 Page({
   data: {
@@ -77,6 +78,7 @@ Page({
               loading: false,
               result: data.analysis
             });
+            addHistory('玄机面相', { image: '已上传面相照片' }, data.analysis);
           } else {
             wx.showToast({ title: data.message || '分析失败', icon: 'none' });
             this.setData({ loading: false });

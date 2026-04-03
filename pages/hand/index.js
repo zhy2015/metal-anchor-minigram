@@ -1,5 +1,6 @@
 // pages/hand/index.js
 const app = getApp();
+import { addHistory } from '../../utils/history';
 
 Page({
   data: {
@@ -73,6 +74,7 @@ Page({
               loading: false,
               result: data.analysis
             });
+            addHistory('灵觉手相', { image: '已上传手相照片' }, data.analysis);
           } else {
             wx.showToast({ title: data.message || '分析失败', icon: 'none' });
             this.setData({ loading: false });

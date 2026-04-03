@@ -1,4 +1,6 @@
 // pages/dream/index.js
+import { addHistory } from '../../utils/history';
+
 Page({
   data: {
     dreamDesc: '',
@@ -30,6 +32,9 @@ Page({
             showResult: true,
             result: res.data.result
           });
+          
+          addHistory('梦境解码器', { dream: desc }, res.data.result);
+
           if (wx.pageScrollTo) {
             wx.pageScrollTo({ scrollTop: 0 });
           }

@@ -20,7 +20,6 @@ Page({
     showBirthModal: false, // 控制生日设置弹窗
     showPayModal: false, // 控制付费解锁弹窗
     currentPayModule: null, // 当前要支付的模块信息
-    unlockedModules: [], // 已解锁的模块列表
     
     // 日期选择器相关 (与 Bazi 模块保持一致)
     dateRange: [[], [], [], []], 
@@ -62,7 +61,7 @@ Page({
         bgImage: 'https://ly-1367377246.cos.ap-guangzhou.myqcloud.com/metal-anchor/tarot.jpg',
         path: '/pages/tarot/index',
         isLarge: false,
-        price: '9.99'
+        price: '0.99'
       },
       {
         id: 'dream',
@@ -71,7 +70,7 @@ Page({
         bgImage: 'https://ly-1367377246.cos.ap-guangzhou.myqcloud.com/metal-anchor/dream.jpg',
         path: '/pages/dream/index',
         isLarge: false,
-        price: '9.99'
+        price: '0.99'
       },
       {
         id: 'decision',
@@ -80,7 +79,7 @@ Page({
         bgImage: 'https://ly-1367377246.cos.ap-guangzhou.myqcloud.com/metal-anchor/decision.jpg',
         path: '/pages/decision/index',
         isLarge: false,
-        price: '9.99'
+        price: '0.99'
       },
       {
         id: 'relationship',
@@ -89,7 +88,7 @@ Page({
         bgImage: 'https://ly-1367377246.cos.ap-guangzhou.myqcloud.com/metal-anchor/relationship.jpg',
         path: '/pages/relationship/index',
         isLarge: false,
-        price: '9.99'
+        price: '0.99'
       }
     ]
   },
@@ -98,10 +97,6 @@ Page({
     this.initDateRange();
     this.updateDate(new Date());
     this.fetchDailyAnchor();
-    
-    // 获取已解锁的模块
-    const unlocked = wx.getStorageSync('unlocked_modules') || [];
-    this.setData({ unlockedModules: unlocked });
   },
 
   // 初始化日期选择器数据
@@ -269,30 +264,15 @@ Page({
       return;
     }
 
-    // 检查模块是否已经解锁（购买）
-    const isUnlocked = this.data.unlockedModules.includes(id);
-    if (!isUnlocked) {
-      // 查找当前模块详细信息，打开支付弹窗
-      const moduleInfo = this.data.modules.find(m => m.id === id);
-      if (moduleInfo) {
-        this.setData({
-          showPayModal: true,
-          currentPayModule: moduleInfo
-        });
-      }
-      return;
+    // 每次进入模块都需要付费解锁
+    const moduleInfo = this.data.modules.find(m => m.id === id);
+    if (moduleInfo) {
+      this.setData({
+        showPayModal: true,
+        currentPayModule: moduleInfo
+      });
     }
-    
-    wx.navigateTo({
-      url: path,
-      fail: (err) => {
-        console.error('Navigation failed:', err);
-        wx.showToast({
-          title: `${name} 模块开发中`,
-          icon: 'none'
-        });
-      }
-    });
+    return;
   },
 
   // 支付逻辑
@@ -313,18 +293,22 @@ Page({
       // 模拟支付成功
       wx.showToast({ title: '支付成功', icon: 'success' });
       
-      // 将模块加入已解锁列表
-      const newUnlocked = [...this.data.unlockedModules, module.id];
-      wx.setStorageSync('unlocked_modules', newUnlocked);
-      
       this.setData({ 
-        unlockedModules: newUnlocked,
         showPayModal: false 
       });
 
       // 支付成功后自动跳转到对应模块
       setTimeout(() => {
-        wx.navigateTo({ url: module.path });
+        wx.navigateTo({
+          url: module.path,
+          fail: (err) => {
+            console.error('Navigation failed:', err);
+            wx.showToast({
+              title: `${module.name} 模块开发中`,
+              icon: 'none'
+            });
+          }
+        });
       }, 1000);
 
     }, 1500);

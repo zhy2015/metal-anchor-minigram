@@ -1,4 +1,5 @@
 // pages/decision/index.js
+import { addHistory } from '../../utils/history';
 
 const BAGUA = {
   1: { name: '乾', element: '金' },
@@ -114,19 +115,23 @@ Page({
       success: (res) => {
         if (res.data && res.data.success) {
           const resultData = res.data.result;
+          const resultObj = {
+            benGua: pbData.hexagrams.main,
+            benGuaSymbol: '☯️',
+            benGuaDesc: `体卦(${pbData.body_element}) 用卦(${pbData.use_element})`,
+            bianGua: pbData.hexagrams.changed,
+            bianGuaSymbol: '🔄',
+            bianGuaDesc: `动爻：第 ${pbData.changing_lines[0]} 爻`,
+            advice: resultData.narrative + '\n\n【行动建议】\n' + resultData.actionable_advice.join('\n')
+          };
           this.setData({
             loading: false,
             showResult: true,
-            result: {
-              benGua: pbData.hexagrams.main,
-              benGuaSymbol: '☯️',
-              benGuaDesc: `体卦(${pbData.body_element}) 用卦(${pbData.use_element})`,
-              bianGua: pbData.hexagrams.changed,
-              bianGuaSymbol: '🔄',
-              bianGuaDesc: `动爻：第 ${pbData.changing_lines[0]} 爻`,
-              advice: resultData.narrative + '\n\n【行动建议】\n' + resultData.actionable_advice.join('\n')
-            }
+            result: resultObj
           });
+          
+          addHistory('决策推演', { question: this.data.question }, resultObj);
+
           wx.pageScrollTo({ selector: '.result-card', duration: 300 });
         } else {
           wx.showToast({ title: res.data?.message || '推演失败', icon: 'none' });

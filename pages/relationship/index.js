@@ -1,4 +1,6 @@
 // pages/relationship/index.js
+import { addHistory } from '../../utils/history';
+
 Page({
   data: {
     myName: '',
@@ -50,17 +52,22 @@ Page({
           const communicationScore = resultData.compatibility_matrix.communication.score;
           const avgScore = Math.round(((emotionalScore + communicationScore) / 2) * 10);
           
+          const resultObj = {
+            score: avgScore,
+            relationType: resultData.title || resultData.verdict.assessment,
+            tags: ['能量交汇', '深度羁绊'],
+            dynamics: resultData.narrative,
+            challenges: `【核心冲突】\n${resultData.core_conflict.description}\n\n【相处建议】\n给${this.data.myName}：${resultData.operating_manual.for_a[0]}\n给${this.data.otherName}：${resultData.operating_manual.for_b[0]}`
+          };
+
           this.setData({
             loading: false,
             showResult: true,
-            result: {
-              score: avgScore,
-              relationType: resultData.title || resultData.verdict.assessment,
-              tags: ['能量交汇', '深度羁绊'],
-              dynamics: resultData.narrative,
-              challenges: `【核心冲突】\n${resultData.core_conflict.description}\n\n【相处建议】\n给${this.data.myName}：${resultData.operating_manual.for_a[0]}\n给${this.data.otherName}：${resultData.operating_manual.for_b[0]}`
-            }
+            result: resultObj
           });
+          
+          addHistory('亲密关系', { personA: this.data.myName, personB: this.data.otherName }, resultObj);
+
           wx.pageScrollTo({ selector: '.result-card', duration: 300 });
         } else {
           wx.showToast({ title: res.data?.message || '分析失败', icon: 'none' });

@@ -12,6 +12,8 @@ const tarotData = [
   // ... 可以继续补充小阿尔卡纳
 ];
 
+import { addHistory } from '../../utils/history';
+
 Page({
   data: {
     question: '',
@@ -148,6 +150,8 @@ Page({
             showResult: true,
             analysisResult: formattedResult
           });
+          
+          addHistory('潜意识投射', { question: this.data.question || "请为我做一次潜意识投射解读", cards: cards.join(', ') }, formattedResult);
 
           wx.pageScrollTo({ selector: '.result-card', duration: 300 });
         } else {
