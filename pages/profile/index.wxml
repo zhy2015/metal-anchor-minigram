@@ -49,6 +49,7 @@ module.exports = {
           <view class="tags-row">
             <text class="tag-pill">{{userInfo.gender === 'male' ? '男' : '女'}}</text>
             <text class="tag-pill" wx:if="{{userInfo.birthDateStr}}">{{userInfo.birthDateStr}}</text>
+            <text class="tag-pill premium" wx:if="{{userProfile.promoter.is_promoter}}">Lv.{{userProfile.promoter.level}} 代理</text>
           </view>
         </block>
         <block wx:else>
@@ -59,6 +60,27 @@ module.exports = {
       <view class="edit-btn" bindtap="editProfile">
         <text>编辑</text>
       </view>
+    </view>
+  </view>
+
+  <!-- 钱包与分销区 -->
+  <view class="wallet-section glass-effect">
+    <view class="wallet-item">
+      <text class="wallet-label">算命币余额</text>
+      <text class="wallet-value">{{userProfile.wallet.coin_balance || 0}}</text>
+      <text class="wallet-action">去充值</text>
+    </view>
+    <view class="wallet-divider"></view>
+    <view class="wallet-item">
+      <text class="wallet-label">可提现佣金</text>
+      <text class="wallet-value cash">¥ {{userProfile.wallet.cash_balance || '0.00'}}</text>
+      <text class="wallet-action">去提现</text>
+    </view>
+    <view class="wallet-divider"></view>
+    <view class="wallet-item promoter-entry" bindtap="goToPromoterCenter">
+      <text class="wallet-label">推广中心</text>
+      <text class="wallet-value icon">🔗</text>
+      <text class="wallet-action">{{userProfile.promoter.is_promoter ? '查看收益' : '申请加入'}}</text>
     </view>
   </view>
 

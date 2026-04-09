@@ -3,6 +3,7 @@ import { getHistory } from '../../utils/history';
 Page({
   data: {
     userInfo: null,
+    userProfile: null, // 从后端获取的包含钱包和分销信息的对象
     historyData: [],
     showDetailModal: false,
     currentDetail: null,
@@ -23,11 +24,89 @@ Page({
 
   loadData() {
     const userInfo = wx.getStorageSync('user_basic_info');
-    const history = getHistory();
+    
+    // 1. 获取本地旧版历史记录作为后备
+    const localHistory = wx.getStorageSync('history_records') || [];
+
     this.setData({ 
-      userInfo,
-      historyData: history
+      userInfo
     });
+
+    // 2. 从后端获取云端历史记录 (结合 MySQL 库)
+    wx.request({
+      url: 'http://localhost:30001/api/history',
+      method: 'GET',
+      success: (res) => {
+        if (res.data && res.data.success) {
+          // 格式化日期
+          const cloudHistory = res.data.data.map(item => {
+            const d = new Date(item.created_at);
+            item.dateStr = `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+            return item;
+          });
+          
+          // 合并云端和本地记录 (根据 ID 去重)
+          const mergedHistory = [...cloudHistory];
+          const cloudIds = new Set(cloudHistory.map(h => h.id));
+          localHistory.forEach(lh => {
+            if (!cloudIds.has(lh.id)) {
+              mergedHistory.push(lh);
+            }
+          });
+          
+          // 按日期降序
+          mergedHistory.sort((a, b) => new Date(b.created_at || b.id) - new Date(a.created_at || a.id));
+
+          this.setData({
+            historyData: mergedHistory
+          });
+          
+          // 顺便把合并后的记录同步回本地缓存供其他页面跳转使用
+          wx.setStorageSync('history_records', mergedHistory);
+        } else {
+          this.setData({ historyData: localHistory });
+        }
+      },
+      fail: (err) => {
+        console.error('Failed to fetch cloud history:', err);
+        this.setData({ historyData: localHistory });
+      }
+    });
+
+    // 从后端获取用户资产和分销状态 (模拟请求)
+    wx.request({
+      url: 'http://localhost:30001/api/user/profile',
+      method: 'GET',
+      success: (res) => {
+        if (res.data && res.data.success) {
+          this.setData({
+            userProfile: res.data.data
+          });
+        }
+      },
+      fail: (err) => {
+        console.error('Failed to fetch user profile:', err);
+      }
+    });
+  },
+
+  goToPromoterCenter() {
+    if (!this.data.userProfile) return;
+    if (this.data.userProfile.promoter.is_promoter) {
+      wx.showToast({ title: '跳转到合伙人收益看板...', icon: 'none' });
+      // TODO: wx.navigateTo({ url: '/pages/promoter/dashboard' })
+    } else {
+      wx.showModal({
+        title: '申请成为推广合伙人',
+        content: '开启纯CPS分润模式，最高可享70%高客单价提成！是否立即申请？',
+        confirmText: '立即申请',
+        success: (res) => {
+          if (res.confirm) {
+            wx.showToast({ title: '提交申请成功，等待审核', icon: 'none' });
+          }
+        }
+      });
+    }
   },
 
   viewDetail(e) {
