@@ -284,7 +284,7 @@ Page({
     const module = this.data.currentPayModule;
     if (!module) return;
 
-    wx.showLoading({ title: '正在校验算命币...' });
+    wx.showLoading({ title: '正在校验灵石...' });
 
     // 模拟算命币扣除流程延迟 (实际扣除在后端生成测算结果时发生)
     setTimeout(() => {

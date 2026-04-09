@@ -81,22 +81,31 @@ Page({
       filePath: filePath,
       name: 'image',
       success: (res) => {
-        try {
-          const data = JSON.parse(res.data);
+        if (res.statusCode === 200) {
+          let data = res.data;
+          if (typeof data === 'string') {
+            try { data = JSON.parse(data); } catch(e) {}
+          }
           if (data.success) {
             this.setData({
               loading: false,
               result: data.analysis
             });
             addHistory('玄机面相', { image: '已上传面相照片' }, data.analysis);
-          } else {
-            wx.showToast({ title: data.message || '分析失败', icon: 'none' });
-            this.setData({ loading: false });
+            return;
           }
-        } catch (e) {
-          wx.showToast({ title: '解析数据失败', icon: 'none' });
-          this.setData({ loading: false });
         }
+        
+        if (res.statusCode === 402) {
+           wx.showModal({
+              title: '灵石不足',
+              content: res.data.detail || '灵石余额不足，请先充值。',
+              showCancel: false
+           });
+        } else {
+           wx.showToast({ title: res.data.message || res.data.detail || '分析失败', icon: 'none' });
+        }
+        this.setData({ loading: false });
       },
       fail: (err) => {
         console.error(err);

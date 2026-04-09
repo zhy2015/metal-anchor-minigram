@@ -212,7 +212,7 @@
         <text class="pay-desc">{{currentPayModule.desc}}</text>
         <view class="price-box">
            <text class="price-symbol">🪙</text>
-           <text class="price-number">{{currentPayModule.price}} 币</text>
+           <text class="price-number">{{currentPayModule.price}} 灵石</text>
         </view>
       </view>
 

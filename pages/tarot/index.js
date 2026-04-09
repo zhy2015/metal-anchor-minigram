@@ -133,7 +133,7 @@ Page({
       },
       success: (res) => {
         if (res.data && res.data.success) {
-          const resultData = res.data.result;
+          const resultData = res.data.result || res.data.analysis;
           
           const formattedResult = [
             {
@@ -178,7 +178,15 @@ Page({
 
           wx.pageScrollTo({ selector: '.result-card', duration: 300 });
         } else {
-          wx.showToast({ title: res.data?.message || '解读失败', icon: 'none' });
+          if (res.statusCode === 402) {
+             wx.showModal({
+                title: '灵石不足',
+                content: res.data.detail || '灵石余额不足，请先充值。',
+                showCancel: false
+             });
+          } else {
+             wx.showToast({ title: res.data?.message || res.data?.detail || '解读失败', icon: 'none' });
+          }
           this.setData({ loading: false });
         }
       },

@@ -140,7 +140,7 @@ Page({
       },
       success: (res) => {
         if (res.data && res.data.success) {
-          const resultData = res.data.result;
+          const resultData = res.data.result || res.data.analysis;
           const resultObj = {
             benGua: pbData.hexagrams.main,
             benGuaSymbol: '☯️',
@@ -148,7 +148,7 @@ Page({
             bianGua: pbData.hexagrams.changed,
             bianGuaSymbol: '🔄',
             bianGuaDesc: `动爻：第 ${pbData.changing_lines[0]} 爻`,
-            advice: resultData.narrative + '\n\n【行动建议】\n' + resultData.actionable_advice.join('\n')
+            advice: (resultData.narrative || '') + '\n\n【行动建议】\n' + (resultData.actionable_advice ? resultData.actionable_advice.join('\n') : '')
           };
           this.setData({
             loading: false,
@@ -160,7 +160,15 @@ Page({
 
           wx.pageScrollTo({ selector: '.result-card', duration: 300 });
         } else {
-          wx.showToast({ title: res.data?.message || '推演失败', icon: 'none' });
+          if (res.statusCode === 402) {
+             wx.showModal({
+                title: '灵石不足',
+                content: res.data?.detail || '灵石余额不足，请先充值。',
+                showCancel: false
+             });
+          } else {
+             wx.showToast({ title: res.data?.message || res.data?.detail || '推演失败，请重试', icon: 'none' });
+          }
           this.setData({ loading: false });
         }
       },

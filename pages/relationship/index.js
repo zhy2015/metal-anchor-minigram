@@ -60,19 +60,15 @@ Page({
       },
       success: (res) => {
         if (res.data && res.data.success) {
-          const resultData = res.data.result;
-          
-          // 计算平均分 (1-10分转化为1-100分)
-          const emotionalScore = resultData.compatibility_matrix.emotional.score;
-          const communicationScore = resultData.compatibility_matrix.communication.score;
-          const avgScore = Math.round(((emotionalScore + communicationScore) / 2) * 10);
+          const resultData = res.data.result || res.data.analysis;
+          const avgScore = Math.floor((resultData.verdict?.scores?.compatibility || 85 + resultData.verdict?.scores?.stability || 80) / 2) || 85;
           
           const resultObj = {
             score: avgScore,
-            relationType: resultData.title || resultData.verdict.assessment,
+            relationType: resultData.title || resultData.verdict?.assessment || '深度羁绊',
             tags: ['能量交汇', '深度羁绊'],
-            dynamics: resultData.narrative,
-            challenges: `【核心冲突】\n${resultData.core_conflict.description}\n\n【相处建议】\n给${this.data.myName}：${resultData.operating_manual.for_a[0]}\n给${this.data.otherName}：${resultData.operating_manual.for_b[0]}`
+            dynamics: resultData.narrative || '',
+            challenges: `【核心冲突】\n${resultData.core_conflict?.description || ''}\n\n【相处建议】\n给${this.data.myName}：${resultData.operating_manual?.for_a?.[0] || ''}\n给${this.data.otherName}：${resultData.operating_manual?.for_b?.[0] || ''}`
           };
 
           this.setData({
@@ -85,7 +81,15 @@ Page({
 
           wx.pageScrollTo({ selector: '.result-card', duration: 300 });
         } else {
-          wx.showToast({ title: res.data?.message || '分析失败', icon: 'none' });
+          if (res.statusCode === 402) {
+             wx.showModal({
+                title: '灵石不足',
+                content: res.data.detail || '灵石余额不足，请先充值。',
+                showCancel: false
+             });
+          } else {
+             wx.showToast({ title: res.data.message || res.data.detail || '推演失败，请重试', icon: 'none' });
+          }
           this.setData({ loading: false });
         }
       },

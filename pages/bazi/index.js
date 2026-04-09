@@ -139,7 +139,7 @@ Page({
       },
       success: (res) => {
         if (res.data.success) {
-          const result = res.data.result;
+          const result = res.data.result || res.data.analysis;
           this.setData({
             loading: false,
             showResult: true,
@@ -162,7 +162,16 @@ Page({
           
           wx.pageScrollTo({ selector: '.result-container', duration: 300 });
         } else {
-          wx.showToast({ title: '分析失败，请重试', icon: 'none' });
+          // 拦截 402 等错误
+          if (res.statusCode === 402) {
+             wx.showModal({
+                title: '灵石不足',
+                content: res.data.detail || '灵石余额不足，请先充值。',
+                showCancel: false
+             });
+          } else {
+             wx.showToast({ title: res.data.message || res.data.detail || '分析失败，请重试', icon: 'none' });
+          }
           this.setData({ loading: false });
         }
       },
