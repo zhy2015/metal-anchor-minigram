@@ -34,9 +34,9 @@
     <block wx:if="{{method === 'number'}}">
       <view class="card-title fade-in" style="margin-top: 40rpx;">输入三个数字</view>
       <view class="number-inputs fade-in">
-        <input class="num-input" type="number" maxlength="3" placeholder="XXX" model:value="{{num1}}" />
-        <input class="num-input" type="number" maxlength="3" placeholder="XXX" model:value="{{num2}}" />
-        <input class="num-input" type="number" maxlength="3" placeholder="XXX" model:value="{{num3}}" />
+        <input class="num-input" type="number" maxlength="3" placeholder="XXX" value="{{num1}}" bindinput="onNum1Input" />
+        <input class="num-input" type="number" maxlength="3" placeholder="XXX" value="{{num2}}" bindinput="onNum2Input" />
+        <input class="num-input" type="number" maxlength="3" placeholder="XXX" value="{{num3}}" bindinput="onNum3Input" />
       </view>
     </block>
 

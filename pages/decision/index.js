@@ -54,6 +54,18 @@ Page({
     this.setData({ method: e.currentTarget.dataset.method });
   },
 
+  onNum1Input(e) {
+    this.setData({ num1: e.detail.value });
+  },
+  
+  onNum2Input(e) {
+    this.setData({ num2: e.detail.value });
+  },
+  
+  onNum3Input(e) {
+    this.setData({ num3: e.detail.value });
+  },
+
   calculatePlumBlossom() {
     let n1, n2, n3;
     if (this.data.method === 'number') {
