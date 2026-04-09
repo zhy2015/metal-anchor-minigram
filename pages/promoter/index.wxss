@@ -1,0 +1,208 @@
+.container {
+  min-height: 100vh;
+  padding: 40rpx 30rpx;
+  background: linear-gradient(to bottom, #0a0a0a, #111111);
+  color: #fff;
+  box-sizing: border-box;
+}
+
+.header-section {
+  margin-bottom: 40rpx;
+}
+
+.title-text {
+  font-size: 48rpx;
+  font-weight: 700;
+  color: #fff;
+  letter-spacing: 2rpx;
+}
+
+.glass-effect {
+  background: rgba(255, 255, 255, 0.05);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  box-shadow: 0 8rpx 32rpx 0 rgba(0, 0, 0, 0.3);
+}
+
+.dashboard-card {
+  border-radius: 24rpx;
+  padding: 40rpx;
+  margin-bottom: 40rpx;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.total-earned {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  margin-bottom: 40rpx;
+}
+
+.total-earned .label {
+  font-size: 28rpx;
+  color: rgba(255, 255, 255, 0.6);
+  margin-bottom: 12rpx;
+}
+
+.total-earned .amount {
+  font-size: 64rpx;
+  font-weight: bold;
+  color: #d4af37; /* 金色，代表收益 */
+}
+
+.wallet-stats {
+  display: flex;
+  width: 100%;
+  justify-content: space-between;
+  margin-bottom: 40rpx;
+}
+
+.stat-item {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.stat-item .label {
+  font-size: 24rpx;
+  color: rgba(255, 255, 255, 0.6);
+  margin-bottom: 8rpx;
+}
+
+.stat-item .value {
+  font-size: 36rpx;
+  font-weight: bold;
+  color: #fff;
+}
+
+.stat-divider {
+  width: 2rpx;
+  background: rgba(255, 255, 255, 0.1);
+  margin: 0 30rpx;
+}
+
+.action-row {
+  display: flex;
+  width: 100%;
+  justify-content: space-between;
+  gap: 20rpx;
+}
+
+.btn-primary, .btn-secondary {
+  flex: 1;
+  border-radius: 12rpx;
+  font-size: 28rpx;
+  padding: 20rpx 0;
+  text-align: center;
+  line-height: 1.5;
+}
+
+.btn-primary {
+  background: #d4af37;
+  color: #000;
+  font-weight: bold;
+}
+
+.btn-secondary {
+  background: rgba(255, 255, 255, 0.1);
+  color: #fff;
+}
+
+/* 选项卡 */
+.tabs {
+  display: flex;
+  border-radius: 16rpx;
+  margin-bottom: 30rpx;
+  overflow: hidden;
+}
+
+.tab {
+  flex: 1;
+  text-align: center;
+  padding: 24rpx 0;
+  font-size: 28rpx;
+  color: rgba(255, 255, 255, 0.6);
+  transition: all 0.3s ease;
+}
+
+.tab.active {
+  color: #fff;
+  font-weight: bold;
+  background: rgba(255, 255, 255, 0.1);
+}
+
+/* 列表样式 */
+.list-container {
+  display: flex;
+  flex-direction: column;
+  gap: 20rpx;
+}
+
+.list-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 30rpx;
+  border-radius: 16rpx;
+}
+
+.user-info {
+  display: flex;
+  align-items: center;
+}
+
+.avatar {
+  width: 80rpx;
+  height: 80rpx;
+  border-radius: 50%;
+  margin-right: 20rpx;
+  background: #333;
+}
+
+.details {
+  display: flex;
+  flex-direction: column;
+}
+
+.details .nickname, .details .title {
+  font-size: 28rpx;
+  color: #fff;
+  margin-bottom: 8rpx;
+}
+
+.details .time {
+  font-size: 22rpx;
+  color: rgba(255, 255, 255, 0.4);
+}
+
+.status, .amount {
+  font-size: 28rpx;
+  font-weight: bold;
+}
+
+.status.strong {
+  color: #4ade80; /* 绿色 */
+}
+
+.status.weak {
+  color: #ffb200; /* 橙色 */
+}
+
+.amount.plus {
+  color: #d4af37;
+}
+
+.amount.minus {
+  color: #ff4d4f;
+}
+
+.empty-state {
+  padding: 60rpx 0;
+  text-align: center;
+  color: rgba(255, 255, 255, 0.4);
+  font-size: 28rpx;
+}

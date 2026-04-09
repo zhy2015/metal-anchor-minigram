@@ -73,7 +73,7 @@ module.exports = {
     <view class="wallet-divider"></view>
     <view class="wallet-item">
       <text class="wallet-label">可提现佣金</text>
-      <text class="wallet-value cash">¥ {{userProfile.wallet.cash_balance || '0.00'}}</text>
+      <text class="wallet-value cash">¥ {{userProfile.wallet.cash_balance_yuan || '0.00'}}</text>
       <text class="wallet-action">去提现</text>
     </view>
     <view class="wallet-divider"></view>

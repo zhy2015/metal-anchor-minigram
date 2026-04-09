@@ -83,8 +83,14 @@ Page({
       method: 'GET',
       success: (res) => {
         if (res.data && res.data.success) {
+          const profile = res.data.data;
+          // 分转元显示
+          if (profile.wallet) {
+            profile.wallet.cash_balance_yuan = (profile.wallet.cash_balance / 100).toFixed(2);
+            profile.wallet.frozen_cash_yuan = (profile.wallet.frozen_cash / 100).toFixed(2);
+          }
           this.setData({
-            userProfile: res.data.data
+            userProfile: profile
           });
         }
       },
@@ -97,8 +103,7 @@ Page({
   goToPromoterCenter() {
     if (!this.data.userProfile) return;
     if (this.data.userProfile.promoter.is_promoter) {
-      wx.showToast({ title: '跳转到合伙人收益看板...', icon: 'none' });
-      // TODO: wx.navigateTo({ url: '/pages/promoter/dashboard' })
+      wx.navigateTo({ url: '/pages/promoter/index' });
     } else {
       wx.showModal({
         title: '申请成为推广合伙人',

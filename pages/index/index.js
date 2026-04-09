@@ -93,10 +93,29 @@ Page({
     ]
   },
 
-  onLoad() {
+  onLoad(options) {
+    if (options && options.inviter_id) {
+      this.handleInvite(options.inviter_id);
+    }
     this.initDateRange();
     this.updateDate(new Date());
     this.fetchDailyAnchor();
+  },
+
+  handleInvite(inviterId) {
+    // 延迟一点执行，确保用户体系已经初始化 (真实场景应该是登录后执行)
+    setTimeout(() => {
+      wx.request({
+        url: `${app.globalData.baseUrl}/api/user/bind_inviter`,
+        method: 'POST',
+        data: { inviter_id: parseInt(inviterId) },
+        success: (res) => {
+          if (res.data && res.data.success) {
+            console.log('预绑定成功:', res.data.message);
+          }
+        }
+      });
+    }, 1500);
   },
 
   // 初始化日期选择器数据
@@ -608,5 +627,14 @@ Page({
       }
       throw error;
     }
+  },
+
+  onShareAppMessage() {
+    const inviterId = wx.getStorageSync('user_id') || 1; // 临时测试用1
+    return {
+      title: '来测算你的专属心智档案',
+      path: `/pages/index/index?inviter_id=${inviterId}`,
+      imageUrl: '/assets/share-poster.jpg' // 可选
+    };
   }
 });
