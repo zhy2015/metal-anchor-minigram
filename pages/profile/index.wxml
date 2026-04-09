@@ -40,7 +40,7 @@
             <text class="record-date">{{item.dateStr}}</text>
           </view>
           <view class="card-summary">
-            <text class="summary-text">{{item.result.title || item.result.narrative || item.result.analysis.content || item.result.analysis || '查看详细推演结果'}}</text>
+            <text class="summary-text">{{item.result.title || item.result.narrative || item.result.analysis.content || item.result.analysis || item.result[0].title || '查看详细推演结果'}}</text>
           </view>
         </view>
       </block>
@@ -61,7 +61,7 @@
         <text class="modal-subtitle">{{currentDetail.dateStr}}</text>
       </view>
       <scroll-view scroll-y class="modal-body detail-body">
-        <text class="detail-text" user-select>{{currentDetail.result.narrative || currentDetail.result.analysis.content || currentDetail.result.analysis || currentDetail.result.content || '详细结果获取失败'}}</text>
+        <text class="detail-text" user-select>{{currentDetail.result.narrative || currentDetail.result.analysis.content || currentDetail.result.analysis || currentDetail.result.content || currentDetail.result.master_prescription.diagnosis || currentDetail.result[0].content || currentDetail.result.advice || '该推演结果不支持纯文本展示或获取失败'}}</text>
       </scroll-view>
       <view class="modal-footer">
         <button class="modal-btn confirm-btn" bindtap="closeDetailModal">关闭</button>
