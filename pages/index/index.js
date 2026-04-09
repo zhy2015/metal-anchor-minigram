@@ -280,39 +280,67 @@ Page({
     this.setData({ showPayModal: false, currentPayModule: null });
   },
 
-  handlePayment() {
+  async handlePayment() {
     const module = this.data.currentPayModule;
     if (!module) return;
 
     wx.showLoading({ title: '正在校验灵石...' });
 
-    // 模拟算命币扣除流程延迟 (实际扣除在后端生成测算结果时发生)
-    setTimeout(() => {
-      wx.hideLoading();
-      
-      // 这里只是前端通过校验，允许跳转。
-      // 如果后端算命币不足，在实际测算页面请求 API 时会返回 402 错误
-      wx.showToast({ title: '校验通过，即将推演', icon: 'success' });
-      
-      this.setData({ 
-        showPayModal: false 
+    try {
+      // 从后端获取用户资产信息
+      const res = await new Promise((resolve, reject) => {
+        wx.request({
+          url: `${app.globalData.baseUrl}/api/user/profile`,
+          method: 'GET',
+          success: resolve,
+          fail: reject
+        });
       });
 
-      // 跳转到对应模块
-      setTimeout(() => {
-        wx.navigateTo({
-          url: module.path,
-          fail: (err) => {
-            console.error('Navigation failed:', err);
-            wx.showToast({
-              title: `${module.name} 模块开发中`,
-              icon: 'none'
-            });
-          }
-        });
-      }, 1000);
+      wx.hideLoading();
 
-    }, 800);
+      if (res.statusCode === 200 && res.data.success) {
+        const coinBalance = res.data.data.wallet.coin_balance || 0;
+        const requiredCoins = parseInt(module.price);
+
+        if (coinBalance < requiredCoins) {
+          wx.showModal({
+            title: '灵石不足',
+            content: `【${module.name}】需要 ${requiredCoins} 灵石，您当前余额为 ${coinBalance} 灵石，请先充值。`,
+            showCancel: false
+          });
+          this.setData({ showPayModal: false });
+          return;
+        }
+
+        // 余额充足，允许跳转。实际扣除在后端生成测算结果时发生
+        wx.showToast({ title: '校验通过，即将推演', icon: 'success' });
+        
+        this.setData({ 
+          showPayModal: false 
+        });
+
+        // 跳转到对应模块
+        setTimeout(() => {
+          wx.navigateTo({
+            url: module.path,
+            fail: (err) => {
+              console.error('Navigation failed:', err);
+              wx.showToast({
+                title: `${module.name} 模块开发中`,
+                icon: 'none'
+              });
+            }
+          });
+        }, 1000);
+      } else {
+        wx.showToast({ title: '校验失败，请重试', icon: 'none' });
+      }
+    } catch (error) {
+      console.error('Payment validation failed:', error);
+      wx.hideLoading();
+      wx.showToast({ title: '网络请求失败', icon: 'none' });
+    }
   },
 
   async fetchDailyAnchor(targetDateStr = null) {

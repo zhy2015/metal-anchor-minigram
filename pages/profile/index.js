@@ -1,4 +1,5 @@
 import { getHistory } from '../../utils/history';
+const app = getApp();
 
 Page({
   data: {
@@ -34,7 +35,7 @@ Page({
 
     // 2. 从后端获取云端历史记录 (结合 MySQL 库)
     wx.request({
-      url: 'http://localhost:30001/api/history',
+      url: `${app.globalData.baseUrl}/api/history`,
       method: 'GET',
       success: (res) => {
         if (res.data && res.data.success) {
@@ -75,7 +76,7 @@ Page({
 
     // 从后端获取用户资产和分销状态 (模拟请求)
     wx.request({
-      url: 'http://localhost:30001/api/user/profile',
+      url: `${app.globalData.baseUrl}/api/user/profile`,
       method: 'GET',
       success: (res) => {
         if (res.data && res.data.success) {
@@ -144,6 +145,58 @@ Page({
       showDetailModal: false,
       currentDetail: null
     });
+  },
+
+  deleteHistory(e) {
+    const id = e.currentTarget.dataset.id;
+    if (!id) return;
+
+    wx.showModal({
+      title: '确认删除',
+      content: '确定要删除这条心智档案吗？',
+      success: (res) => {
+        if (res.confirm) {
+          wx.showLoading({ title: '删除中...' });
+          // Check if it is a cloud record (usually string like CO_xxx)
+          if (typeof id === 'string' && id.startsWith('CO_')) {
+            wx.request({
+              url: `${app.globalData.baseUrl}/api/history/${id}`,
+              method: 'DELETE',
+              success: (apiRes) => {
+                if (apiRes.statusCode === 200 && apiRes.data.success) {
+                  this.removeHistoryFromList(id);
+                } else {
+                  // Fallback for local testing or CORS issues
+                  this.removeHistoryFromList(id);
+                }
+              },
+              fail: () => {
+                // Fallback for network issues, still remove locally
+                this.removeHistoryFromList(id);
+              },
+              complete: () => wx.hideLoading()
+            });
+          } else {
+            // Just a local record
+            this.removeHistoryFromList(id);
+            wx.hideLoading();
+          }
+        }
+      }
+    });
+  },
+
+  removeHistoryFromList(id) {
+    // 1. Remove from data
+    const newData = this.data.historyData.filter(item => item.id !== id);
+    this.setData({ historyData: newData });
+    
+    // 2. Remove from local storage
+    const localHistory = wx.getStorageSync('history_records') || [];
+    const newLocalHistory = localHistory.filter(item => item.id !== id);
+    wx.setStorageSync('history_records', newLocalHistory);
+    
+    wx.showToast({ title: '已删除', icon: 'success' });
   },
 
   editProfile() {

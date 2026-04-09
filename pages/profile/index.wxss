@@ -192,6 +192,12 @@
   margin-bottom: 20rpx;
 }
 
+.module-info {
+  display: flex;
+  align-items: center;
+  gap: 16rpx;
+}
+
 .module-name {
   font-size: 32rpx;
   font-weight: bold;
@@ -201,6 +207,18 @@
 .record-date {
   font-size: 24rpx;
   color: rgba(255, 255, 255, 0.4);
+}
+
+.delete-btn {
+  padding: 10rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  opacity: 0.6;
+}
+
+.delete-btn:active {
+  opacity: 1;
 }
 
 .card-summary {

@@ -92,8 +92,13 @@ module.exports = {
       <block wx:for="{{historyData}}" wx:key="id">
         <view class="record-card glass-effect" bindtap="viewDetail" data-id="{{item.id}}">
           <view class="card-header">
-            <text class="module-name">{{item.module}}</text>
-            <text class="record-date">{{item.dateStr}}</text>
+            <view class="module-info">
+              <text class="module-name">{{item.module}}</text>
+              <text class="record-date">{{item.dateStr}}</text>
+            </view>
+            <view class="delete-btn" catchtap="deleteHistory" data-id="{{item.id}}">
+              <text>🗑️</text>
+            </view>
           </view>
           <view class="card-summary">
             <text class="summary-text">{{fmt.getSummaryText(item.result)}}</text>
