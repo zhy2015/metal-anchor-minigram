@@ -34,25 +34,25 @@ Page({
         bgImage: 'https://ly-1367377246.cos.ap-guangzhou.myqcloud.com/metal-anchor/bazi.jpeg',
         path: '/pages/bazi/index',
         isLarge: true,
-        price: '1.99'
+        price: '19'
       },
       {
         id: 'hand',
         name: '灵觉手相',
-        desc: '掌中乾坤泄天机',
-        bgImage: 'https://ly-1367377246.cos.ap-guangzhou.myqcloud.com/metal-anchor/HandAnalysis.jpg',
+        desc: '掌纹肌理的岁月密码',
+        bgImage: 'https://ly-1367377246.cos.ap-guangzhou.myqcloud.com/metal-anchor/hand.jpg',
         path: '/pages/hand/index',
         isLarge: false,
-        price: '1.99'
+        price: '19'
       },
       {
         id: 'face',
         name: '玄机面相',
-        desc: '相由心生',
-        bgImage: 'https://ly-1367377246.cos.ap-guangzhou.myqcloud.com/metal-anchor/FaceAnalysis.jpg',
+        desc: '五官气色的隐秘启示',
+        bgImage: 'https://ly-1367377246.cos.ap-guangzhou.myqcloud.com/metal-anchor/face.jpg',
         path: '/pages/face/index',
         isLarge: false,
-        price: '1.99'
+        price: '19'
       },
       {
         id: 'tarot',
@@ -61,7 +61,7 @@ Page({
         bgImage: 'https://ly-1367377246.cos.ap-guangzhou.myqcloud.com/metal-anchor/tarot.jpg',
         path: '/pages/tarot/index',
         isLarge: false,
-        price: '0.99'
+        price: '9'
       },
       {
         id: 'dream',
@@ -70,7 +70,7 @@ Page({
         bgImage: 'https://ly-1367377246.cos.ap-guangzhou.myqcloud.com/metal-anchor/dream.jpg',
         path: '/pages/dream/index',
         isLarge: false,
-        price: '0.99'
+        price: '9'
       },
       {
         id: 'decision',
@@ -79,7 +79,7 @@ Page({
         bgImage: 'https://ly-1367377246.cos.ap-guangzhou.myqcloud.com/metal-anchor/decision.jpg',
         path: '/pages/decision/index',
         isLarge: false,
-        price: '0.99'
+        price: '9'
       },
       {
         id: 'relationship',
@@ -88,7 +88,7 @@ Page({
         bgImage: 'https://ly-1367377246.cos.ap-guangzhou.myqcloud.com/metal-anchor/relationship.jpg',
         path: '/pages/relationship/index',
         isLarge: false,
-        price: '0.99'
+        price: '9'
       }
     ]
   },
@@ -284,20 +284,21 @@ Page({
     const module = this.data.currentPayModule;
     if (!module) return;
 
-    wx.showLoading({ title: '正在拉起微信支付...' });
+    wx.showLoading({ title: '正在校验算命币...' });
 
-    // 模拟微信支付流程延迟
+    // 模拟算命币扣除流程延迟 (实际扣除在后端生成测算结果时发生)
     setTimeout(() => {
       wx.hideLoading();
       
-      // 模拟支付成功
-      wx.showToast({ title: '支付成功', icon: 'success' });
+      // 这里只是前端通过校验，允许跳转。
+      // 如果后端算命币不足，在实际测算页面请求 API 时会返回 402 错误
+      wx.showToast({ title: '校验通过，即将推演', icon: 'success' });
       
       this.setData({ 
         showPayModal: false 
       });
 
-      // 支付成功后自动跳转到对应模块
+      // 跳转到对应模块
       setTimeout(() => {
         wx.navigateTo({
           url: module.path,
@@ -311,7 +312,7 @@ Page({
         });
       }, 1000);
 
-    }, 1500);
+    }, 800);
   },
 
   async fetchDailyAnchor(targetDateStr = null) {

@@ -211,14 +211,14 @@
         </view>
         <text class="pay-desc">{{currentPayModule.desc}}</text>
         <view class="price-box">
-           <text class="price-symbol">¥</text>
-           <text class="price-number">{{currentPayModule.price}}</text>
+           <text class="price-symbol">🪙</text>
+           <text class="price-number">{{currentPayModule.price}} 币</text>
         </view>
       </view>
 
       <view class="modal-footer">
-        <button class="modal-btn cancel-btn" bindtap="closePayModal">暂不解锁</button>
-        <button class="modal-btn confirm-btn pay-btn" bindtap="handlePayment">微信支付</button>
+        <button class="modal-btn cancel-btn" bindtap="closePayModal">考虑一下</button>
+        <button class="modal-btn confirm-btn pay-btn" bindtap="handlePayment">确认扣除</button>
       </view>
     </view>
   </view>
