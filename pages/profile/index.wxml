@@ -1,3 +1,37 @@
+<wxs module="fmt">
+var getSummaryText = function(result) {
+  if (!result) return '查看详细推演结果';
+  if (typeof result === 'object' && result.length !== undefined && result[0]) {
+    return result[0].title || '查看详细推演结果';
+  }
+  return result.title || result.relationType || result.benGua || '查看详细推演结果';
+}
+
+var getDetailText = function(result) {
+  if (!result) return '获取失败';
+  if (typeof result === 'string') return result;
+  
+  if (typeof result === 'object' && result.length !== undefined && result[0]) {
+    return result[0].content || result[0].title || '';
+  }
+  
+  if (result.core_architecture && result.core_architecture.blueprint_summary) return result.core_architecture.blueprint_summary;
+  if (result.overall_assessment) return result.overall_assessment;
+  if (result.core_contradiction) return result.core_contradiction;
+  if (result.narrative) return result.narrative;
+  if (result.advice) return result.advice;
+  if (result.dynamics) return result.dynamics;
+  if (result.analysis && result.analysis.content) return result.analysis.content;
+  if (result.content) return result.content;
+  
+  return '该推演结果不支持纯文本展示或获取失败';
+}
+module.exports = {
+  getSummaryText: getSummaryText,
+  getDetailText: getDetailText
+};
+</wxs>
+
 <view class="container">
   <view class="header-section">
     <text class="title-text">我的档案</text>
@@ -40,7 +74,7 @@
             <text class="record-date">{{item.dateStr}}</text>
           </view>
           <view class="card-summary">
-            <text class="summary-text">{{item.result.title || item.result.narrative || item.result.analysis.content || item.result.analysis || item.result[0].title || '查看详细推演结果'}}</text>
+            <text class="summary-text">{{fmt.getSummaryText(item.result)}}</text>
           </view>
         </view>
       </block>
@@ -61,7 +95,7 @@
         <text class="modal-subtitle">{{currentDetail.dateStr}}</text>
       </view>
       <scroll-view scroll-y class="modal-body detail-body">
-        <text class="detail-text" user-select>{{currentDetail.result.narrative || currentDetail.result.analysis.content || currentDetail.result.analysis || currentDetail.result.content || currentDetail.result.master_prescription.diagnosis || currentDetail.result[0].content || currentDetail.result.advice || '该推演结果不支持纯文本展示或获取失败'}}</text>
+        <text class="detail-text" user-select>{{fmt.getDetailText(currentDetail.result)}}</text>
       </scroll-view>
       <view class="modal-footer">
         <button class="modal-btn confirm-btn" bindtap="closeDetailModal">关闭</button>
