@@ -12,6 +12,21 @@ Page({
     result: null
   },
 
+  onLoad(options) {
+    if (options && options.historyId) {
+      const history = wx.getStorageSync('history_records') || [];
+      const record = history.find(r => r.id === options.historyId);
+      if (record) {
+        this.setData({
+          myName: record.input.personA || '',
+          otherName: record.input.personB || '',
+          showResult: true,
+          result: record.result
+        });
+      }
+    }
+  },
+
   onMyDateChange(e) {
     this.setData({ myDate: e.detail.value });
   },

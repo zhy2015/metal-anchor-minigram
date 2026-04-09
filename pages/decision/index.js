@@ -36,6 +36,20 @@ Page({
     result: null
   },
 
+  onLoad(options) {
+    if (options && options.historyId) {
+      const history = wx.getStorageSync('history_records') || [];
+      const record = history.find(r => r.id === options.historyId);
+      if (record) {
+        this.setData({
+          question: record.input.question || '',
+          showResult: true,
+          result: record.result
+        });
+      }
+    }
+  },
+
   selectMethod(e) {
     this.setData({ method: e.currentTarget.dataset.method });
   },

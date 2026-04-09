@@ -26,8 +26,27 @@ Page({
     showShareModal: false
   },
 
-  onLoad() {
+  onLoad(options) {
     this.initDateRange();
+    
+    if (options && options.historyId) {
+      const history = wx.getStorageSync('history_records') || [];
+      const record = history.find(r => r.id === options.historyId);
+      if (record) {
+        this.setData({
+          name: record.input.name || '',
+          gender: record.input.gender || 'female',
+          birthDateStr: record.input.birthDate || '',
+          showResult: true,
+          analysisResult: record.result
+        });
+        if (record.result.energy_radar) {
+          setTimeout(() => {
+            this.drawRadarChart(record.result.energy_radar);
+          }, 200);
+        }
+      }
+    }
   },
 
   // 初始化日期选择器数据

@@ -17,8 +17,17 @@ Page({
     ]
   },
 
-  onLoad() {
-    // 页面加载时
+  onLoad(options) {
+    if (options && options.historyId) {
+      const history = wx.getStorageSync('history_records') || [];
+      const record = history.find(r => r.id === options.historyId);
+      if (record) {
+        this.setData({
+          result: record.result,
+          handImage: record.input.image || null
+        });
+      }
+    }
   },
 
   chooseImage() {

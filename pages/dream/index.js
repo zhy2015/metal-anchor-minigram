@@ -9,6 +9,20 @@ Page({
     result: null
   },
 
+  onLoad(options) {
+    if (options && options.historyId) {
+      const history = wx.getStorageSync('history_records') || [];
+      const record = history.find(r => r.id === options.historyId);
+      if (record) {
+        this.setData({
+          dreamDesc: record.input.dream || '',
+          showResult: true,
+          result: record.result
+        });
+      }
+    }
+  },
+
   // 开始解析
   analyzeDream() {
     const desc = this.data.dreamDesc.trim();

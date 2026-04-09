@@ -24,8 +24,31 @@ Page({
     analysisResult: []
   },
 
-  onLoad() {
+  onLoad(options) {
     this.resetCards();
+    if (options && options.historyId) {
+      const history = wx.getStorageSync('history_records') || [];
+      const record = history.find(r => r.id === options.historyId);
+      if (record) {
+        // mock drawn cards from record.input.cards (string like "愚者正位, 魔术师逆位")
+        const cardsArr = (record.input.cards || "").split(",").map(c => c.trim());
+        const mockDrawn = cardsArr.map((c, idx) => {
+          return {
+            name: c.replace(/(正位|逆位)/, ''),
+            position: c.includes('逆位') ? '逆位' : '正位',
+            revealed: true,
+            positionLabel: ['过去/根源', '现在/课题', '未来/方向'][idx] || ''
+          }
+        });
+        this.setData({
+          question: record.input.question || '',
+          drawnCards: mockDrawn.length ? mockDrawn : this.data.drawnCards,
+          allRevealed: mockDrawn.length > 0,
+          showResult: true,
+          analysisResult: record.result
+        });
+      }
+    }
   },
 
   // 重置状态
