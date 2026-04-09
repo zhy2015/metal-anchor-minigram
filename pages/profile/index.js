@@ -4,7 +4,10 @@ const app = getApp();
 Page({
   data: {
     userInfo: null,
-    userProfile: null, // 从后端获取的包含钱包和分销信息的对象
+    userProfile: {
+      wallet: { coin_balance: 0, cash_balance: '0.00' },
+      promoter: { is_promoter: false, level: 0 }
+    }, // 提供默认结构，防止 WXML 渲染时报错导致白屏
     historyData: [],
     showDetailModal: false,
     currentDetail: null,

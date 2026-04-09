@@ -494,27 +494,12 @@ Page({
   },
 
   simpleAnimate(start, end, duration) {
-    const steps = 30; // 30 帧
-    const interval = duration / steps;
-    let currentStep = 0;
-    
-    if (this.timer) clearInterval(this.timer);
-    
-    this.timer = setInterval(() => {
-      currentStep++;
-      const progress = currentStep / steps;
-      
-      // easeOutQuart
-      const ease = 1 - Math.pow(1 - progress, 4);
-      const currentVal = Math.floor(ease * (end - start) + start);
-      
-      this.setData({ displayEnergy: currentVal });
-      
-      if (currentStep >= steps) {
-        clearInterval(this.timer);
-        this.setData({ displayEnergy: end });
-      }
-    }, interval);
+    // 移除频繁的 setData 调用，防止微信小程序出现闪屏和白屏（渲染层通信拥堵导致崩溃）
+    if (this.timer) {
+      clearInterval(this.timer);
+      this.timer = null;
+    }
+    this.setData({ displayEnergy: end });
   },
 
   // 导航函数
