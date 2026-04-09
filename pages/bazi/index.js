@@ -138,42 +138,49 @@ Page({
         life_story: this.data.lifeStory || ''
       },
       success: (res) => {
-        if (res.data.success) {
-          const result = res.data.result || res.data.analysis;
-          this.setData({
-            loading: false,
-            showResult: true,
-            analysisResult: result
-          });
-
-          // Save history
-          addHistory('八字命理', {
-            name: this.data.name,
-            gender: this.data.gender,
-            birthDate: this.data.birthDateStr
-          }, result);
-
-          // 娓叉煋闆疯揪鍥? 渲染雷达图
-          if (result.energy_radar) {
-            setTimeout(() => {
-              this.drawRadarChart(result.energy_radar);
-            }, 200);
+        if (res.statusCode === 200) {
+          let data = res.data;
+          if (typeof data === 'string') {
+            try { data = JSON.parse(data); } catch(e) {}
           }
-          
-          wx.pageScrollTo({ selector: '.result-container', duration: 300 });
-        } else {
-          // 拦截 402 等错误
-          if (res.statusCode === 402) {
-             wx.showModal({
-                title: '灵石不足',
-                content: res.data.detail || '灵石余额不足，请先充值。',
-                showCancel: false
-             });
-          } else {
-             wx.showToast({ title: res.data.message || res.data.detail || '分析失败，请重试', icon: 'none' });
+          if (data.success) {
+            const result = data.result || data.analysis;
+            this.setData({
+              loading: false,
+              showResult: true,
+              analysisResult: result
+            });
+
+            // Save history
+            addHistory('八字命理', {
+              name: this.data.name,
+              gender: this.data.gender,
+              birthDate: this.data.birthDateStr
+            }, result);
+
+            // 渲染雷达图
+            if (result.energy_radar) {
+              setTimeout(() => {
+                this.drawRadarChart(result.energy_radar);
+              }, 200);
+            }
+            
+            wx.pageScrollTo({ selector: '.result-container', duration: 300 });
+            return;
           }
-          this.setData({ loading: false });
         }
+        
+        // 拦截 402 等错误
+        if (res.statusCode === 402) {
+           wx.showModal({
+              title: '灵石不足',
+              content: res.data.detail || '灵石余额不足，请先充值。',
+              showCancel: false
+           });
+        } else {
+           wx.showToast({ title: res.data.message || res.data.detail || '分析失败，请重试', icon: 'none' });
+        }
+        this.setData({ loading: false });
       },
       fail: (err) => {
         console.error(err);
