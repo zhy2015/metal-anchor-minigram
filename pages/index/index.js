@@ -40,7 +40,7 @@ Page({
         id: 'hand',
         name: '灵觉手相',
         desc: '掌纹肌理的岁月密码',
-        bgImage: 'https://ly-1367377246.cos.ap-guangzhou.myqcloud.com/metal-anchor/hand.jpg',
+        bgImage: 'https://ly-1367377246.cos.ap-guangzhou.myqcloud.com/metal-anchor/HandAnalysis.jpg',
         path: '/pages/hand/index',
         isLarge: false,
         price: '19'
@@ -49,7 +49,7 @@ Page({
         id: 'face',
         name: '玄机面相',
         desc: '五官气色的隐秘启示',
-        bgImage: 'https://ly-1367377246.cos.ap-guangzhou.myqcloud.com/metal-anchor/face.jpg',
+        bgImage: 'https://ly-1367377246.cos.ap-guangzhou.myqcloud.com/metal-anchor/FaceAnalysis.jpg',
         path: '/pages/face/index',
         isLarge: false,
         price: '19'
