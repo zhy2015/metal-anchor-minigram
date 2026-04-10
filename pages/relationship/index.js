@@ -46,6 +46,7 @@ Page({
     wx.request({
       url: `${app.globalData.baseUrl}/api/marriage`,
       method: 'POST',
+      header: app.buildHeaders(),
       data: {
         person_a_info: {
           name: this.data.myName,

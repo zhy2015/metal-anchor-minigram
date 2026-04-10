@@ -126,6 +126,7 @@ Page({
     wx.request({
       url: `${app.globalData.baseUrl}/api/bazi`,
       method: 'POST',
+      header: app.buildHeaders(),
       timeout: 180000, // 增加超时时间到 3 分钟
       data: {
         birth_year: parseInt(this.data.dateRange[0][y]),

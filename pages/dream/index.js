@@ -36,6 +36,7 @@ Page({
     wx.request({
       url: `${app.globalData.baseUrl}/api/dream`,
       method: 'POST',
+      header: app.buildHeaders(),
       data: {
         dream_desc: desc
       },

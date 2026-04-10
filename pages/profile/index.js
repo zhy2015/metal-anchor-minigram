@@ -40,6 +40,7 @@ Page({
     wx.request({
       url: `${app.globalData.baseUrl}/api/history`,
       method: 'GET',
+      header: app.buildHeaders(),
       success: (res) => {
         if (res.data && res.data.success) {
           // 格式化日期
@@ -81,6 +82,7 @@ Page({
     wx.request({
       url: `${app.globalData.baseUrl}/api/user/profile`,
       method: 'GET',
+      header: app.buildHeaders(),
       success: (res) => {
         if (res.data && res.data.success) {
           const profile = res.data.data;
@@ -213,7 +215,7 @@ Page({
       showEditModal: true,
       userName: userInfo.name || '',
       userGender: userInfo.gender || 'female',
-      birthDateStr: userInfo.birthDateStr || ''
+      birthDateStr: userInfo.birthDate || userInfo.birthDateStr || ''
     });
   },
 
@@ -282,11 +284,13 @@ Page({
     const userInfo = {
       name: this.data.userName,
       gender: this.data.userGender,
+      birthDate: this.data.birthDateStr,
       birthDateStr: this.data.birthDateStr
     };
 
     // 存储到本地
     wx.setStorageSync('user_basic_info', userInfo);
+    wx.setStorageSync('user_birth_info', this.data.birthDateStr);
 
     this.setData({
       userInfo: userInfo,

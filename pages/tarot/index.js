@@ -126,6 +126,7 @@ Page({
     wx.request({
       url: `${app.globalData.baseUrl}/api/tarot`,
       method: 'POST',
+      header: app.buildHeaders(),
       data: {
         question: this.data.question || "请为我做一次潜意识投射解读",
         cards: cards,

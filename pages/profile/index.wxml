@@ -48,7 +48,7 @@ module.exports = {
           <text class="user-name">{{userInfo.name || '心智探索者'}}</text>
           <view class="tags-row">
             <text class="tag-pill">{{userInfo.gender === 'male' ? '男' : '女'}}</text>
-            <text class="tag-pill" wx:if="{{userInfo.birthDateStr}}">{{userInfo.birthDateStr}}</text>
+            <text class="tag-pill" wx:if="{{userInfo.birthDate || userInfo.birthDateStr}}">{{userInfo.birthDate || userInfo.birthDateStr}}</text>
             <text class="tag-pill premium" wx:if="{{userProfile.promoter.is_promoter}}">Lv.{{userProfile.promoter.level}} 代理</text>
           </view>
         </block>
