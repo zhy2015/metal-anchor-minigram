@@ -29,52 +29,15 @@ Page({
   loadData() {
     const userInfo = wx.getStorageSync('user_basic_info');
     
-    // 1. 获取本地旧版历史记录作为后备
+    // 1. 获取本地旧版历史记录
     const localHistory = wx.getStorageSync('history_records') || [];
 
+    // 按日期降序
+    localHistory.sort((a, b) => new Date(b.created_at || b.id) - new Date(a.created_at || a.id));
+
     this.setData({ 
-      userInfo
-    });
-
-    // 2. 从后端获取云端历史记录 (结合 MySQL 库)
-    wx.request({
-      url: `${app.globalData.baseUrl}/api/history`,
-      method: 'GET',
-      success: (res) => {
-        if (res.data && res.data.success) {
-          // 格式化日期
-          const cloudHistory = res.data.data.map(item => {
-            const d = new Date(item.created_at);
-            item.dateStr = `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
-            return item;
-          });
-          
-          // 合并云端和本地记录 (根据 ID 去重)
-          const mergedHistory = [...cloudHistory];
-          const cloudIds = new Set(cloudHistory.map(h => h.id));
-          localHistory.forEach(lh => {
-            if (!cloudIds.has(lh.id)) {
-              mergedHistory.push(lh);
-            }
-          });
-          
-          // 按日期降序
-          mergedHistory.sort((a, b) => new Date(b.created_at || b.id) - new Date(a.created_at || a.id));
-
-          this.setData({
-            historyData: mergedHistory
-          });
-          
-          // 顺便把合并后的记录同步回本地缓存供其他页面跳转使用
-          wx.setStorageSync('history_records', mergedHistory);
-        } else {
-          this.setData({ historyData: localHistory });
-        }
-      },
-      fail: (err) => {
-        console.error('Failed to fetch cloud history:', err);
-        this.setData({ historyData: localHistory });
-      }
+      userInfo,
+      historyData: localHistory
     });
 
     // 从后端获取用户资产和分销状态 (模拟请求)
@@ -165,30 +128,9 @@ Page({
       success: (res) => {
         if (res.confirm) {
           wx.showLoading({ title: '删除中...' });
-          // Check if it is a cloud record (usually string like CO_xxx)
-          if (typeof id === 'string' && id.startsWith('CO_')) {
-            wx.request({
-              url: `${app.globalData.baseUrl}/api/history/${id}`,
-              method: 'DELETE',
-              success: (apiRes) => {
-                if (apiRes.statusCode === 200 && apiRes.data.success) {
-                  this.removeHistoryFromList(id);
-                } else {
-                  // Fallback for local testing or CORS issues
-                  this.removeHistoryFromList(id);
-                }
-              },
-              fail: () => {
-                // Fallback for network issues, still remove locally
-                this.removeHistoryFromList(id);
-              },
-              complete: () => wx.hideLoading()
-            });
-          } else {
-            // Just a local record
-            this.removeHistoryFromList(id);
-            wx.hideLoading();
-          }
+          // 直接从本地缓存删除
+          this.removeHistoryFromList(id);
+          wx.hideLoading();
         }
       }
     });
