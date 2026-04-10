@@ -28,12 +28,17 @@ Page({
 
   loadData() {
     const userInfo = wx.getStorageSync('user_basic_info');
+    const hasProfile = !!(userInfo && userInfo.name && (userInfo.birthDate || userInfo.birthDateStr));
     
     // 1. 获取本地旧版历史记录作为后备
     const localHistory = wx.getStorageSync('history_records') || [];
 
     this.setData({ 
-      userInfo
+      userInfo,
+      userProfile: hasProfile ? this.data.userProfile : {
+        wallet: { coin_balance: 0, cash_balance: 0, cash_balance_yuan: '0.00', frozen_cash_yuan: '0.00' },
+        promoter: { is_promoter: false, level: 0 }
+      }
     });
 
     // 2. 从后端获取云端历史记录 (结合 MySQL 库)
@@ -78,7 +83,11 @@ Page({
       }
     });
 
-    // 从后端获取用户资产和分销状态 (模拟请求)
+    // 只有完善过档案后，才展示并拉取后端用户资产，避免未建档先看到体验灵石
+    if (!hasProfile) {
+      return;
+    }
+
     wx.request({
       url: `${app.globalData.baseUrl}/api/user/profile`,
       method: 'GET',
@@ -86,7 +95,6 @@ Page({
       success: (res) => {
         if (res.data && res.data.success) {
           const profile = res.data.data;
-          // 分转元显示
           if (profile.wallet) {
             profile.wallet.cash_balance_yuan = (profile.wallet.cash_balance / 100).toFixed(2);
             profile.wallet.frozen_cash_yuan = (profile.wallet.frozen_cash / 100).toFixed(2);
