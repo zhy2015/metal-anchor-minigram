@@ -187,7 +187,7 @@ Page({
     });
   },
 
-  confirmBirthInfo() {
+  async confirmBirthInfo() {
     if (!this.data.userName) {
       return wx.showToast({ title: '请输入姓名/称呼', icon: 'none' });
     }
@@ -211,13 +211,19 @@ Page({
     wx.setStorageSync('user_basic_info', userInfo);
     // 兼容老版本的逻辑
     wx.setStorageSync('user_birth_info', dateStr);
-    
-    // 2. 关闭弹窗
-    this.closeBirthModal();
-    
-    // 3. 刷新数据
+
     wx.showToast({ title: '档案建立中...', icon: 'loading' });
-    this.fetchDailyAnchor();
+
+    wx.request({
+      url: `${app.globalData.baseUrl}/api/user/upsert_profile`,
+      method: 'POST',
+      header: app.buildHeaders(),
+      data: { nickname: this.data.userName },
+      complete: () => {
+        this.closeBirthModal();
+        this.fetchDailyAnchor();
+      }
+    });
   },
 
   // 更新日期显示

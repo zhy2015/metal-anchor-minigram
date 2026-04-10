@@ -281,7 +281,7 @@ Page({
     });
   },
 
-  confirmEditInfo() {
+  async confirmEditInfo() {
     if (!this.data.userName) {
       return wx.showToast({ title: '请输入姓名/称呼', icon: 'none' });
     }
@@ -300,14 +300,22 @@ Page({
     wx.setStorageSync('user_basic_info', userInfo);
     wx.setStorageSync('user_birth_info', this.data.birthDateStr);
 
-    this.setData({
-      userInfo: userInfo,
-      showEditModal: false
-    });
+    wx.request({
+      url: `${app.globalData.baseUrl}/api/user/upsert_profile`,
+      method: 'POST',
+      header: app.buildHeaders(),
+      data: { nickname: this.data.userName },
+      complete: () => {
+        this.setData({
+          userInfo: userInfo,
+          showEditModal: false
+        });
 
-    wx.showToast({
-      title: '档案已保存',
-      icon: 'success'
+        wx.showToast({
+          title: '档案已保存',
+          icon: 'success'
+        });
+      }
     });
   }
 });
