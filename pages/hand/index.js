@@ -75,6 +75,7 @@ Page({
       url: `${app.globalData.baseUrl}/api/analyze-hand`,
       filePath: filePath,
       name: 'image',
+      header: app.buildHeaders(),
       success: (res) => {
         if (res.statusCode === 200) {
           let data = res.data;

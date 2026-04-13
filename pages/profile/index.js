@@ -44,6 +44,7 @@ Page({
     wx.request({
       url: `${app.globalData.baseUrl}/api/user/profile`,
       method: 'GET',
+      header: app.buildHeaders(),
       success: (res) => {
         if (res.data && res.data.success) {
           const profile = res.data.data;

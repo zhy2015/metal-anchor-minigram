@@ -131,6 +131,7 @@ Page({
     wx.request({
       url: `${app.globalData.baseUrl}/api/plum-blossom`,
       method: 'POST',
+      header: app.buildHeaders(),
       data: {
         question: this.data.question,
         hexagrams: pbData.hexagrams,

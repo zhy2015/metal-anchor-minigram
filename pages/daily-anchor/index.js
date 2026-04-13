@@ -82,6 +82,7 @@ Page({
         wx.request({
           url: `${app.globalData.baseUrl}/api/daily-anchor`,
           method: 'POST',
+          header: app.buildHeaders(),
           data: {
             birth_info: birthInfo,
             client_date: clientDate

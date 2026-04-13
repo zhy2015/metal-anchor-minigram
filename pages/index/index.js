@@ -108,6 +108,7 @@ Page({
       wx.request({
         url: `${app.globalData.baseUrl}/api/user/bind_inviter`,
         method: 'POST',
+        header: app.buildHeaders(),
         data: { inviter_id: parseInt(inviterId) },
         success: (res) => {
           if (res.data && res.data.success) {
@@ -311,6 +312,7 @@ Page({
         wx.request({
           url: `${app.globalData.baseUrl}/api/user/profile`,
           method: 'GET',
+          header: app.buildHeaders(),
           success: resolve,
           fail: reject
         });
@@ -420,6 +422,7 @@ Page({
         wx.request({
           url: `${app.globalData.baseUrl}/api/daily-anchor`,
           method: 'POST',
+          header: app.buildHeaders(),
           data: {
             birth_info: birthInfo,
             client_date: clientDate
@@ -630,7 +633,7 @@ Page({
   },
 
   onShareAppMessage() {
-    const inviterId = wx.getStorageSync('user_id') || 1; // 临时测试用1
+    const inviterId = app.getUserId();
     return {
       title: '来测算你的专属心智档案',
       path: `/pages/index/index?inviter_id=${inviterId}`,

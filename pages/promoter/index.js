@@ -15,6 +15,7 @@ Page({
     wx.request({
       url: `${app.globalData.baseUrl}/api/user/promoter_dashboard`,
       method: 'GET',
+      header: app.buildHeaders(),
       success: (res) => {
         if (res.data && res.data.success) {
           const data = res.data.data;
@@ -79,7 +80,7 @@ Page({
 
   onShareAppMessage() {
     // 获取当前用户ID作为邀请人ID
-    const inviterId = wx.getStorageSync('user_id') || 1; // 临时测试用1
+    const inviterId = app.getUserId();
     return {
       title: '来测算你的专属心智档案',
       path: `/pages/index/index?inviter_id=${inviterId}`,
