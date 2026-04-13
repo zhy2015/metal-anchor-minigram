@@ -90,6 +90,7 @@ Page({
     const moduleMap = {
       '八字命理': '/pages/bazi/index',
       '生命说明书': '/pages/bazi/index',
+      '每日一算': '/pages/daily-anchor/index',
       '灵觉手相': '/pages/hand/index',
       '玄机面相': '/pages/face/index',
       '潜意识投射': '/pages/tarot/index',

@@ -7,54 +7,144 @@
   </view>
 
   <view class="header">
-    <image class="logo" src="/assets/logo.png" mode="aspectFit"></image>
-    <view class="title">每日心智锚点</view>
-    <view class="subtitle">认知节律 · 能量校准</view>
+    <view class="title">每日一算</view>
+    <view class="price-tag">深化版日签</view>
   </view>
 
   <view class="card input-card">
-    <view class="card-title">初始化参数</view>
+    <view class="card-title">测算参数</view>
     <view class="form-group">
-      <view class="label">出生时间 (系统仅用于计算能量模型)</view>
+      <view class="label-row">
+        <view class="label">出生时间（取自个人档案，可点击修改）</view>
+      </view>
       <picker mode="multiSelector" range="{{dateTimeArray}}" value="{{dateTime}}" bindchange="changeDateTime" bindcolumnchange="changeDateTimeColumn">
-        <view class="picker-view">
-          {{dateTimeArray[0][dateTime[0]]}}-{{dateTimeArray[1][dateTime[1]]}}-{{dateTimeArray[2][dateTime[2]]}} {{dateTimeArray[3][dateTime[3]]}}:{{dateTimeArray[4][dateTime[4]]}}
+        <view class="picker-view picker-row">
+          <text class="picker-value">{{birthDisplayText}}</text>
+          <text class="picker-arrow">›</text>
         </view>
       </picker>
     </view>
+
+    <view class="tip-box">结合您的本命八字与今日星象节律，为您推演今日专属的行事宜忌与运势指南。</view>
+
+    <view class="preview-card">
+      <view class="preview-title">本次测算包含</view>
+      <view class="preview-list">
+        <view class="preview-item">
+          <text class="preview-icon">✦</text>
+          <view class="preview-copy">
+            <text class="preview-name">今日核心宜忌</text>
+            <text class="preview-desc">给出今天适合推进与最好回避的动作</text>
+          </view>
+        </view>
+        <view class="preview-item">
+          <text class="preview-icon">✦</text>
+          <view class="preview-copy">
+            <text class="preview-name">最佳行动时段</text>
+            <text class="preview-desc">告诉你什么时候更适合做关键决定</text>
+          </view>
+        </view>
+        <view class="preview-item">
+          <text class="preview-icon">✦</text>
+          <view class="preview-copy">
+            <text class="preview-name">工作关系财务提醒</text>
+            <text class="preview-desc">拆到具体场景，今天怎么过更顺</text>
+          </view>
+        </view>
+      </view>
+    </view>
+
     <button class="primary-btn {{loading ? 'loading' : ''}}" bindtap="analyzeDaily" disabled="{{loading}}">
-      {{loading ? '能量扫描中...' : '重新校准能量'}}
+      {{loading ? '推演中...' : '开启今日深化测算（消耗 9 灵石）'}}
     </button>
   </view>
 
-  <view class="card result-card {{showResult ? 'show' : ''}}">
-    <view class="card-title">诊断报告</view>
-    
+  <view class="card result-card {{showResult ? 'show' : ''}} {{fortuneClass}}">
+    <view class="card-title">今日结果</view>
+
+    <view class="calendar-hero">
+      <view class="hero-date">
+        <text class="hero-label">今日历签</text>
+        <text class="hero-day">{{result.date}}</text>
+        <text class="hero-lunar">{{result.lunar_label}}</text>
+      </view>
+      <view class="hero-side">
+      <view class="fortune-pill {{fortuneClass}}">{{result.fortune_level}}</view>
+        <view class="hero-pillar-title">日柱</view>
+        <view class="hero-pillar">{{result.day_pillars}}</view>
+      </view>
+    </view>
+
     <view class="energy-box">
-      <view class="energy-text">能量值: {{result.energy_index}}%</view>
+      <view class="energy-row">
+        <text class="energy-label">今日能量值</text>
+        <text class="energy-text">{{result.energy_index}}%</text>
+      </view>
       <view class="energy-bar">
         <view class="energy-value" style="width: {{result.energy_index}}%"></view>
       </view>
     </view>
 
-    <view class="keyword-box">{{result.core_keyword}}</view>
+    <view class="theme-card">
+      <view class="theme-label">今日主轴</view>
+      <view class="keyword-quote">
+        <text class="quote-mark">“</text>
+        <text class="keyword-box">{{result.core_theme}}</text>
+        <text class="quote-mark">”</text>
+      </view>
+    </view>
 
     <view class="insight-section">
-      <view class="insight-label">💡 核心洞察</view>
-      <view class="insight-content">{{result.narrative}}</view>
+      <view class="insight-label">今日总论</view>
+      <view class="insight-content">{{result.summary}}</view>
     </view>
 
-    <view class="advice-grid">
-      <view class="advice-box do">
-        <view class="advice-header">✅ 宜</view>
-        <view class="advice-text">{{result.do_advice}}</view>
+    <view class="advice-grid almanac-grid">
+      <view class="advice-box do almanac-box">
+        <view class="advice-header">今日宜</view>
+        <block wx:for="{{result.suitable_actions}}" wx:key="*this">
+          <view class="advice-line">{{item}}</view>
+        </block>
       </view>
-      <view class="advice-box dont">
-        <view class="advice-header">❌ 忌</view>
-        <view class="advice-text">{{result.dont_advice}}</view>
+      <view class="advice-box dont almanac-box">
+        <view class="advice-header">今日忌</view>
+        <block wx:for="{{result.caution_actions}}" wx:key="*this">
+          <view class="advice-line">{{item}}</view>
+        </block>
       </view>
     </view>
 
-    <view class="lucky-anchor">⚓ 心智锚点: {{result.lucky_anchor}}</view>
+    <view class="focus-card">
+      <view class="focus-title">分场景建议</view>
+      <view class="focus-item">
+        <text class="focus-label">工作</text>
+        <text class="focus-text">{{result.work_focus}}</text>
+      </view>
+      <view class="focus-item">
+        <text class="focus-label">关系</text>
+        <text class="focus-text">{{result.relation_focus}}</text>
+      </view>
+      <view class="focus-item">
+        <text class="focus-label">财务</text>
+        <text class="focus-text">{{result.money_focus}}</text>
+      </view>
+      <view class="focus-item">
+        <text class="focus-label">身心</text>
+        <text class="focus-text">{{result.health_focus}}</text>
+      </view>
+    </view>
+
+    <view class="bottom-grid">
+      <view class="mini-card">
+        <view class="mini-label">最佳时段</view>
+        <view class="mini-value">{{result.best_window}}</view>
+      </view>
+      <view class="mini-card">
+        <view class="mini-label">幸运锚点</view>
+        <view class="mini-value">{{result.lucky_anchor}}</view>
+      </view>
+    </view>
+
+    <view class="closing-note">这份结果偏向“今天怎么过更顺”的个人历签，而不是长期命运判断。</view>
   </view>
 </view>

@@ -12,7 +12,7 @@
             </view>
           </picker>
         </view>
-        <text class="title-text">今日认知节律</text>
+        <text class="title-text">今日轻签</text>
       </view>
     </view>
 
@@ -22,8 +22,7 @@
       <view class="hero-bg-glow"></view>
       <view class="hero-bottom-line"></view>
 
-      <!-- 这里的 detail-hint 采用绝对定位放在右上角 -->
-      <text class="detail-hint">详细解析 〉</text>
+      <text class="detail-hint">免费轻版 〉</text>
 
       <view class="hero-content-top">
         <view class="energy-section">
@@ -32,7 +31,7 @@
           <!-- SVG 环形进度条容器 -->
           <view class="ring-container">
             <view class="ring-bg"></view>
-            <view class="ring-progress" style="background: conic-gradient(#2ecc71 {{displayEnergy}}%, transparent 0);"></view>
+            <view class="ring-progress" style="background: conic-gradient(#d7b16a {{displayEnergy}}%, transparent 0);"></view>
             <view class="ring-inner">
               <text class="energy-value">{{ displayEnergy }}</text>
               <text class="energy-unit">%</text>
@@ -41,37 +40,35 @@
         </view>
         
         <view class="info-section">
-          <!-- 核心关键词 -->
+          <view class="daily-tier-pill">免费日签</view>
+
           <view class="keyword-pill">
             <text class="keyword-text">{{ dailyData.core_keyword }}</text>
           </view>
-          <!-- 宜忌胶囊 -->
-           <view class="advice-list">
-            <view class="advice-item">
-              <view class="advice-tag do">
-                <text class="tag-text">宜</text>
-              </view>
-              <text class="advice-content">{{ dailyData.do_advice }}</text>
-            </view>
-            <view class="advice-item">
-              <view class="advice-tag dont">
-                <text class="tag-text">忌</text>
-              </view>
-              <text class="advice-content">{{ dailyData.dont_advice }}</text>
-            </view>
+
+          <view class="light-summary-box">
+            <text class="light-summary-text">{{ dailyData.narrative }}</text>
           </view>
         </view>
       </view>
 
-      <!-- 幸运锚点 (Lucky Anchor) -->
-      <view class="lucky-anchor-section">
-         <view class="lucky-label-box">
-           <text class="anchor-icon">⚓</text>
-           <text class="anchor-label">今日能量锚点</text>
-         </view>
-         <view class="lucky-value-pill">
-            <text class="lucky-value single-line-ellipsis">{{ dailyData.lucky_anchor || '获取中...' }}</text>
-         </view>
+      <view class="hero-footer-row">
+        <view class="light-hint-pill">
+          <text class="light-hint-label">今日锚点</text>
+          <text class="light-hint-value">{{ dailyData.lucky_anchor || '获取中...' }}</text>
+        </view>
+      </view>
+
+    </view>
+
+    <view class="deep-entry standalone-entry" bindtap="goToDailyFortune">
+      <view class="deep-entry-left">
+        <text class="deep-entry-title">解锁每日一算深化版</text>
+        <text class="deep-entry-desc">查看更完整的今日宜忌、关键时段与行事提醒</text>
+      </view>
+      <view class="deep-entry-right">
+        <text class="deep-entry-price">9灵石</text>
+        <text class="deep-entry-arrow">→</text>
       </view>
     </view>
   </view>
@@ -129,17 +126,52 @@
     <view class="bottom-sheet-mask" bindtap="closeDailyDetail"></view>
     <view class="bottom-sheet-content">
       <view class="sheet-header">
-        <text class="sheet-title">今日能量深度解析</text>
+        <view>
+          <text class="sheet-title">今日轻签预览</text>
+          <text class="sheet-subtitle">免费版 · 快速看今天的主轴与提醒</text>
+        </view>
         <view class="close-btn" bindtap="closeDailyDetail">×</view>
       </view>
       
       <scroll-view scroll-y class="sheet-scroll-view">
+        <view class="sheet-topline">
+          <view class="sheet-keyword-pill">{{ dailyData.core_keyword }}</view>
+          <view class="sheet-energy-pill">{{ dailyData.energy_index }}%</view>
+        </view>
+
         <view class="narrative-box">
           <text class="narrative-text" user-select>{{ dailyData.narrative }}</text>
         </view>
-        
+
+        <view class="sheet-mini-grid">
+          <view class="sheet-mini-card do-card">
+            <text class="sheet-mini-label">今日宜</text>
+            <text class="sheet-mini-text">{{ dailyData.do_advice }}</text>
+          </view>
+          <view class="sheet-mini-card dont-card">
+            <text class="sheet-mini-label">今日忌</text>
+            <text class="sheet-mini-text">{{ dailyData.dont_advice }}</text>
+          </view>
+        </view>
+
+        <view class="sheet-anchor-box">
+          <text class="sheet-anchor-label">今日能量锚点</text>
+          <text class="sheet-anchor-value">{{ dailyData.lucky_anchor }}</text>
+        </view>
+
+        <view class="deep-preview-card" bindtap="goToDailyFortune">
+          <view class="deep-preview-left">
+            <text class="deep-preview-title">升级到每日一算深化版</text>
+            <text class="deep-preview-desc">结合个人八字、当日吉凶与农历节律，查看完整宜忌和分场景建议。</text>
+          </view>
+          <view class="deep-preview-right">
+            <text class="deep-preview-price">9灵石</text>
+            <text class="deep-preview-arrow">→</text>
+          </view>
+        </view>
+         
         <view class="sheet-actions">
-           <button class="share-btn" open-type="share">分享今日能量</button>
+           <button class="share-btn" open-type="share">分享今日轻签</button>
            <button class="poster-btn" bindtap="generatePoster">生成能量海报</button>
         </view>
       </scroll-view>

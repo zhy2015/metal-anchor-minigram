@@ -243,6 +243,25 @@ Page({
     this.setData({ showDetail: true });
   },
 
+  goToDailyFortune() {
+    const userInfo = wx.getStorageSync('user_basic_info');
+    if (!userInfo || !userInfo.name || !userInfo.birthDate) {
+      wx.showModal({
+        title: '需要建立档案',
+        content: '进入【每日一算】深化版前，请先完善你的心智档案。',
+        confirmText: '去完善',
+        success: (res) => {
+          if (res.confirm) {
+            this.openBirthModal();
+          }
+        }
+      });
+      return;
+    }
+
+    wx.navigateTo({ url: '/pages/daily-anchor/index' });
+  },
+
   goToHistory() {
     wx.navigateTo({ url: '/pages/history/index' });
   },
@@ -577,7 +596,7 @@ Page({
       // 3. 生成配置
       // 小程序码路径 (本地路径)
       const qrcodePath = '/assets/qrcode.jpg'; 
-      const palette = generatePosterData(this.data.dailyData, qrcodePath);
+      const palette = generatePosterData(this.data.dailyData, qrcodePath, this.data.currentDate);
 
       // 4. 绘制
       await renderer.draw(palette);

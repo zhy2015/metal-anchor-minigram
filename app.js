@@ -13,11 +13,8 @@ App({
   },
 
   ensureLocalUserId() {
-    let userId = wx.getStorageSync('user_id');
-    if (!userId) {
-      userId = Date.now();
-      wx.setStorageSync('user_id', userId);
-    }
+    const userId = 1;
+    wx.setStorageSync('user_id', userId);
     this.globalData.userId = userId;
     return userId;
   },

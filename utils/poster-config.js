@@ -1,172 +1,235 @@
 /**
- * 生成海报配置 (Painter JSON)
- * @param {Object} dailyData 
- * @param {String} qrcodePath 
+ * 生成更偏“杂志封面感”的分享海报
+ * @param {Object} dailyData
+ * @param {String} qrcodePath
+ * @param {String} currentDate
  */
-function generatePosterData(dailyData, qrcodePath) {
-  const energy = dailyData.energy_index || 0;
-  const narrative = dailyData.narrative || '';
-  const keyword = dailyData.core_keyword || '';
-  const lucky = dailyData.lucky_anchor || '';
-  const doText = dailyData.do_advice || '';
-  const dontText = dailyData.dont_advice || '';
+function generatePosterData(dailyData, qrcodePath, currentDate = '') {
+  const energy = Number(dailyData.energy_index || 0);
+  const keyword = dailyData.core_keyword || '今日轻签';
+  const narrative = dailyData.narrative || '今天适合把注意力收回自己手里，先做好真正重要的事。';
+  const lucky = dailyData.lucky_anchor || '先稳节奏，再做关键决定';
+  const dateText = currentDate || 'TODAY';
 
-  // 1. 基础配置
-  const palette = {
+  return {
     width: 750,
-    height: 1334, // 9:16
-    background: '#0a0f1c', // 深色背景
+    height: 1334,
+    background: '#080a0f',
     views: [
-      // 背景纹理 (简化：深色矩形)
       {
         type: 'rect',
-        css: { left: 0, top: 0, width: 750, height: 1334, color: '#0a0f1c' }
+        css: { left: 0, top: 0, width: 750, height: 1334, color: '#080a0f' }
       },
-
-      // --- Header ---
       {
-        type: 'text',
-        text: '心灵锚点',
+        type: 'rect',
         css: {
-          left: 375, top: 80, fontSize: 36, color: 'rgba(255,255,255,0.8)',
-          textAlign: 'center', fontWeight: 'bold'
+          left: 28,
+          top: 28,
+          width: 694,
+          height: 1278,
+          color: 'rgba(255,255,255,0.022)',
+          borderRadius: 42
         }
       },
+
       {
         type: 'text',
         text: 'MENTAL ANCHOR',
         css: {
-          left: 375, top: 130, fontSize: 20, color: 'rgba(255,255,255,0.4)',
-          textAlign: 'center', letterSpacing: '4rpx'
-        }
-      },
-
-      // --- Core Energy Circle (简化版：画两个同心圆) ---
-      // 外圆 (背景)
-      {
-        type: 'arc',
-        css: {
-          left: 255, top: 240, width: 240, height: 240,
-          color: 'transparent', borderColor: 'rgba(255,255,255,0.1)', borderWidth: 16
-        }
-      },
-      // 内圆 (进度条 - 实际上 Painter 支持 arc 进度，这里简化全圆示意，或者用文字代替)
-      // 由于简化版 Renderer 不支持 arc 进度，我们直接展示文字
-      {
-        type: 'text',
-        text: `${energy}`,
-        css: {
-          left: 375, top: 310, fontSize: 100, color: '#2ecc71',
-          textAlign: 'center', fontWeight: 'bold'
+          left: 62,
+          top: 88,
+          width: 260,
+          fontSize: 18,
+          color: 'rgba(255,255,255,0.32)',
+          letterSpacing: 6
         }
       },
       {
         type: 'text',
-        text: 'ENERGY INDEX',
+        text: dateText,
         css: {
-          left: 375, top: 430, fontSize: 20, color: 'rgba(255,255,255,0.5)',
-          textAlign: 'center'
+          left: 500,
+          top: 88,
+          width: 188,
+          fontSize: 20,
+          color: 'rgba(255,255,255,0.34)',
+          textAlign: 'right'
         }
       },
 
-      // --- Narrative (核心文案) ---
       {
         type: 'text',
-        text: `“${narrative}”`,
+        text: '今日轻签',
         css: {
-          left: 80, top: 600, width: 590, fontSize: 32, lineHeight: 54,
-          color: 'rgba(255,255,255,0.9)', textAlign: 'center', maxLines: 5
-        }
-      },
-
-      // --- Bottom Info ---
-      // Keyword
-      {
-        type: 'rect',
-        css: {
-          left: 275, top: 520, width: 200, height: 60, color: 'rgba(255,255,255,0.1)',
-          borderRadius: 30
+          left: 62,
+          top: 182,
+          width: 300,
+          fontSize: 72,
+          color: '#ffffff',
+          fontWeight: 'bold'
         }
       },
       {
         type: 'text',
         text: keyword,
         css: {
-          left: 375, top: 532, fontSize: 28, color: '#ffffff',
+          left: 66,
+          top: 286,
+          width: 280,
+          fontSize: 26,
+          color: 'rgba(228,194,128,0.92)',
+          fontWeight: 'bold'
+        }
+      },
+
+      {
+        type: 'arc',
+        css: {
+          left: 500,
+          top: 176,
+          width: 148,
+          height: 148,
+          color: 'transparent',
+          borderColor: 'rgba(228,194,128,0.16)',
+          borderWidth: 8
+        }
+      },
+      {
+        type: 'text',
+        text: `${energy}`,
+        css: {
+          left: 500,
+          top: 212,
+          width: 148,
+          fontSize: 62,
+          color: '#e8c280',
+          textAlign: 'center',
+          fontWeight: 'bold'
+        }
+      },
+      {
+        type: 'text',
+        text: '%',
+        css: {
+          left: 500,
+          top: 286,
+          width: 148,
+          fontSize: 20,
+          color: 'rgba(255,255,255,0.36)',
           textAlign: 'center'
         }
       },
 
-      // Left Bottom: Advice & Lucky (Width 65% ~ 480px)
-      {
-        type: 'text',
-        text: '宜',
-        css: { left: 60, top: 980, fontSize: 24, color: '#34d399', fontWeight: 'bold' }
-      },
-      {
-        type: 'text',
-        text: doText,
-        css: { left: 100, top: 980, width: 450, fontSize: 24, color: 'rgba(255,255,255,0.7)', maxLines: 2, lineHeight: 36 }
-      },
-      {
-        type: 'text',
-        text: '忌',
-        css: { left: 60, top: 1060, fontSize: 24, color: '#fb7185', fontWeight: 'bold' }
-      },
-      {
-        type: 'text',
-        text: dontText,
-        css: { left: 100, top: 1060, width: 450, fontSize: 24, color: 'rgba(255,255,255,0.7)', maxLines: 2, lineHeight: 36 }
-      },
-      
-      {
-        type: 'text',
-        text: '⚓ 幸运锚点',
-        css: { left: 60, top: 1150, fontSize: 24, color: '#60a5fa', fontWeight: 'bold' }
-      },
       {
         type: 'rect',
         css: {
-          left: 60, top: 1190, width: 240, height: 50, color: 'rgba(59,130,246,0.1)',
-          borderRadius: 10
+          left: 62,
+          top: 420,
+          width: 626,
+          height: 1,
+          color: 'rgba(255,255,255,0.06)'
+        }
+      },
+
+      {
+        type: 'text',
+        text: narrative,
+        css: {
+          left: 62,
+          top: 468,
+          width: 540,
+          fontSize: 42,
+          lineHeight: 68,
+          color: 'rgba(255,255,255,0.94)',
+          maxLines: 4
+        }
+      },
+
+      {
+        type: 'text',
+        text: 'TODAY ANCHOR',
+        css: {
+          left: 62,
+          top: 884,
+          width: 220,
+          fontSize: 18,
+          color: 'rgba(255,255,255,0.28)',
+          letterSpacing: 5
         }
       },
       {
         type: 'text',
         text: lucky,
         css: {
-          left: 180, top: 1200, width: 220, fontSize: 24, color: '#93c5fd', textAlign: 'center', maxLines: 1
+          left: 62,
+          top: 926,
+          width: 420,
+          fontSize: 30,
+          lineHeight: 46,
+          color: '#e8c280',
+          maxLines: 2
         }
       },
 
-      // Right Bottom: QR Code (Fixed at Bottom Right)
-      // QR Code Background
       {
         type: 'rect',
         css: {
-          left: 560, top: 1070, width: 160, height: 160, color: '#ffffff',
-          borderRadius: 16
+          left: 540,
+          top: 1032,
+          width: 116,
+          height: 116,
+          color: '#ffffff',
+          borderRadius: 20
         }
       },
       {
         type: 'image',
         url: qrcodePath,
         css: {
-          left: 570, top: 1080, width: 140, height: 140, borderRadius: 0
+          left: 550,
+          top: 1042,
+          width: 96,
+          height: 96
+        }
+      },
+
+      {
+        type: 'text',
+        text: 'SCAN FOR FULL READING',
+        css: {
+          left: 62,
+          top: 1168,
+          width: 320,
+          fontSize: 18,
+          color: 'rgba(255,255,255,0.28)',
+          letterSpacing: 4
         }
       },
       {
         type: 'text',
-        text: '长按识别',
+        text: '把今天过顺一点',
         css: {
-          left: 640, top: 1240, fontSize: 20, color: 'rgba(255,255,255,0.4)',
-          textAlign: 'center'
+          left: 62,
+          top: 1208,
+          width: 320,
+          fontSize: 34,
+          color: '#ffffff',
+          fontWeight: 'bold'
+        }
+      },
+      {
+        type: 'text',
+        text: '长按识别查看完整每日一算',
+        css: {
+          left: 62,
+          top: 1256,
+          width: 320,
+          fontSize: 22,
+          color: 'rgba(255,255,255,0.42)'
         }
       }
     ]
   };
-
-  return palette;
 }
 
 module.exports = { generatePosterData };
