@@ -38,6 +38,7 @@
             <view class="energy-canvas-shell">
               <canvas wx:if="{{showEnergyCanvas}}" type="2d" id="energyCanvas" class="energy-canvas"></canvas>
             </view>
+            <view class="energy-edge-fade"></view>
             <view class="energy-core">
               <text class="energy-value">{{ displayEnergy }}</text>
               <text class="energy-suffix">/100</text>
@@ -115,12 +116,12 @@
 
           <block wx:if="{{!item.isRelationship && !item.isLarge}}">
             <view class="card-bg-image-wrapper">
-              <image src="{{item.bgImage}}" mode="aspectFill" class="card-bg-image {{item.id === 'dream' ? 'dream-card-image' : ''}}" />
+              <image src="{{item.bgImage}}" mode="aspectFill" lazy-load class="card-bg-image {{item.id === 'dream' ? 'dream-card-image' : ''}}" />
             </view>
           </block>
 
           <block wx:if="{{item.isLarge}}">
-            <image src="{{item.bgImage}}" mode="aspectFill" class="banner-image"></image>
+            <image src="{{item.bgImage}}" mode="aspectFill" lazy-load class="banner-image"></image>
             <view class="banner-overlay"></view>
             <view class="card-content">
               <text class="card-kicker">深度测算</text>
@@ -132,7 +133,7 @@
           <block wx:else>
             <block wx:if="{{item.isRelationship}}">
               <view class="relationship-visual">
-                <image src="{{item.iconImage || item.bgImage}}" mode="aspectFill" class="relationship-art"></image>
+                <image src="{{item.iconImage || item.bgImage}}" mode="aspectFill" lazy-load class="relationship-art"></image>
               </view>
               <view class="module-info relative-z10" style="margin-top: auto;">
                 <text class="module-title">{{item.name}}</text>
@@ -141,7 +142,7 @@
             </block>
             <block wx:else>
               <view class="module-visual">
-                <image src="{{item.iconImage || item.bgImage}}" mode="aspectFit" class="module-icon-art {{item.id === 'dream' ? 'dream-card-image' : ''}}"></image>
+                <image src="{{item.iconImage || item.bgImage}}" mode="aspectFit" lazy-load class="module-icon-art {{item.id === 'dream' ? 'dream-card-image' : ''}}"></image>
               </view>
               <view class="module-info relative-z10" style="margin-top: auto;">
                 <text class="module-title">{{item.name}}</text>
@@ -261,29 +262,42 @@
     <view class="modal-mask" bindtap="closePayModal"></view>
     <view class="modal-content glass-effect pay-modal zen-card">
       <view class="modal-header">
-        <text class="modal-title title-song">能量场加密</text>
-        <text class="modal-subtitle">《{{currentPayModule.name}}》需要解锁才能访问</text>
+        <text class="modal-title title-song">阵列封缄</text>
+        <text class="modal-subtitle">《{{currentPayModule.name}}》尚在封缄之中，注入灵石后方可步入</text>
       </view>
 
       <view class="modal-body pay-body">
         <view class="module-preview">
-          <image class="preview-img" src="{{currentPayModule.bgImage}}" mode="aspectFill"></image>
+          <image class="preview-img" src="{{currentPayModule.bgImage}}" mode="aspectFill" lazy-load></image>
           <view class="preview-mask"></view>
-          <text class="preview-lock">锁</text>
+          <view class="preview-lock">
+            <view class="preview-lock-breath"></view>
+            <view class="preview-lock-glyph">
+              <view class="preview-lock-ring preview-lock-ring-outer"></view>
+              <view class="preview-lock-ring preview-lock-ring-inner"></view>
+              <view class="preview-lock-line preview-lock-line-v"></view>
+              <view class="preview-lock-line preview-lock-line-h"></view>
+              <view class="preview-lock-node"></view>
+            </view>
+          </view>
         </view>
         <text class="pay-desc">{{currentPayModule.desc}}</text>
+        <text class="pay-note">阵眼未启，需以灵石为引，方能步入内观。</text>
         <view class="price-box">
-          <text class="price-symbol">灵</text>
-          <text class="price-number">{{currentPayModule.price}} 灵石</text>
+          <text class="price-label">启阵所需</text>
+          <view class="price-value">
+            <text class="price-number">{{currentPayModule.price}}</text>
+            <text class="price-unit">灵石</text>
+          </view>
         </view>
       </view>
 
       <view class="modal-footer">
-        <button class="modal-btn cancel-btn ghost-btn" hover-class="ghost-btn-hover" bindtap="closePayModal">考虑一下</button>
-        <button class="modal-btn confirm-btn pay-btn ghost-btn" hover-class="ghost-btn-hover" bindtap="handlePayment">确认扣除</button>
+        <button class="modal-btn cancel-btn ghost-btn" hover-class="ghost-btn-hover" bindtap="closePayModal">暂且搁置</button>
+        <button class="modal-btn confirm-btn pay-btn ghost-btn" hover-class="ghost-btn-hover" bindtap="handlePayment">开启阵列</button>
       </view>
     </view>
   </view>
 </view>
 
-<canvas type="2d" id="posterCanvas" style="width: 375px; height: 667px; position: fixed; left: -9999px;"></canvas>
+<canvas wx:if="{{showPosterCanvas}}" type="2d" id="posterCanvas" style="width: 375px; height: 667px; position: fixed; left: -9999px;"></canvas>

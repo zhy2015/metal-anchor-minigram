@@ -3,8 +3,128 @@ const app = getApp();
 const DELETE_ACTION_WIDTH_RPX = 164;
 const SWIPE_OPEN_THRESHOLD_RPX = 82;
 const DELETE_TRIGGER_THRESHOLD_RPX = 128;
-const HEAVENLY_STEMS = ['甲', '乙', '丙', '丁', '戊', '己', '庚', '辛', '壬', '癸'];
-const EARTHLY_BRANCHES = ['子', '丑', '寅', '卯', '辰', '巳', '午', '未', '申', '酉', '戌', '亥'];
+const ELEMENT_SEQUENCE = ['water', 'wood', 'fire', 'earth', 'metal'];
+const ELEMENT_SINGLE_IMPRESSIONS = {
+  wood: '木气舒展',
+  fire: '火意渐明',
+  earth: '土厚气定',
+  metal: '金意清峻',
+  water: '水势潜行'
+};
+const ELEMENT_PAIR_IMPRESSIONS = {
+  'water-wood': '水旺木浮',
+  'wood-fire': '木盛火明',
+  'fire-earth': '火暖土厚',
+  'earth-metal': '土厚金藏',
+  'metal-water': '金清水静',
+  'water-fire': '水火既济',
+  'water-earth': '土润水宁',
+  'wood-earth': '木舒土稳',
+  'wood-metal': '木隐金鸣',
+  'fire-metal': '火炼金成'
+};
+
+function normalizeBirthKey(value = '') {
+  const match = String(value || '').match(/(\d{4})年(\d{1,2})月(\d{1,2})日(?:\s*(\d{1,2}))?/);
+  if (!match) return '';
+
+  const [, year, month, day, hour = '0'] = match;
+  return `${year}年${Number(month)}月${Number(day)}日${Number(hour)}`;
+}
+
+function getElementImpression(fiveElements = {}) {
+  const ordered = ELEMENT_SEQUENCE
+    .map((element) => [element, Number(fiveElements[element] || 0)])
+    .sort((a, b) => {
+      if (b[1] !== a[1]) return b[1] - a[1];
+      return ELEMENT_SEQUENCE.indexOf(a[0]) - ELEMENT_SEQUENCE.indexOf(b[0]);
+    });
+
+  if (!ordered.length || ordered[0][1] <= 0) {
+    return '气机待启';
+  }
+
+  const dominant = [ordered[0][0]];
+  for (let index = 1; index < ordered.length; index += 1) {
+    if (ordered[index][1] === ordered[0][1]) {
+      dominant.push(ordered[index][0]);
+    }
+    if (dominant.length === 2) {
+      break;
+    }
+  }
+
+  if (dominant.length === 1) {
+    const second = ordered.find(([element, count]) => element !== dominant[0] && count > 0);
+    if (second) {
+      const pairKey = [dominant[0], second[0]]
+        .sort((left, right) => ELEMENT_SEQUENCE.indexOf(left) - ELEMENT_SEQUENCE.indexOf(right))
+        .join('-');
+      if (ELEMENT_PAIR_IMPRESSIONS[pairKey]) {
+        return ELEMENT_PAIR_IMPRESSIONS[pairKey];
+      }
+    }
+    return ELEMENT_SINGLE_IMPRESSIONS[dominant[0]] || '气机待启';
+  }
+
+  const pairKey = dominant
+    .slice(0, 2)
+    .sort((left, right) => ELEMENT_SEQUENCE.indexOf(left) - ELEMENT_SEQUENCE.indexOf(right))
+    .join('-');
+
+  return ELEMENT_PAIR_IMPRESSIONS[pairKey] || '气机待启';
+}
+
+function resolveProfilePhraseFromHistory(birthInfo = '') {
+  const targetKey = normalizeBirthKey(birthInfo);
+  if (!targetKey) return '';
+
+  const history = wx.getStorageSync('history_records') || [];
+  const record = history.find((item) => (
+    item.module === '八字命理' &&
+    normalizeBirthKey(item?.input?.birthDate) === targetKey &&
+    item?.result?.chart_info
+  ));
+
+  if (!record) return '';
+
+  const chartInfo = record.result.chart_info || {};
+  return record.result.imprint_phrase || getElementImpression(chartInfo.five_elements);
+}
+
+function getSeasonElement(month) {
+  const monthNumber = Number(month);
+  if (monthNumber >= 2 && monthNumber <= 4) return 'wood';
+  if (monthNumber >= 5 && monthNumber <= 6) return 'fire';
+  if (monthNumber >= 7 && monthNumber <= 8) return 'earth';
+  if (monthNumber >= 9 && monthNumber <= 10) return 'metal';
+  return 'water';
+}
+
+function getHourElement(hour) {
+  const value = Number(hour);
+  if (value === 23 || value < 3) return 'water';
+  if (value < 7) return 'wood';
+  if (value < 11) return 'fire';
+  if (value < 15) return 'earth';
+  if (value < 19) return 'metal';
+  return 'water';
+}
+
+function buildProfileFallbackPhrase(month, hour) {
+  const seasonElement = getSeasonElement(month);
+  const hourElement = getHourElement(hour);
+
+  if (seasonElement === hourElement) {
+    return ELEMENT_SINGLE_IMPRESSIONS[seasonElement] || '气机待启';
+  }
+
+  const pairKey = [seasonElement, hourElement]
+    .sort((left, right) => ELEMENT_SEQUENCE.indexOf(left) - ELEMENT_SEQUENCE.indexOf(right))
+    .join('-');
+
+  return ELEMENT_PAIR_IMPRESSIONS[pairKey] || ELEMENT_SINGLE_IMPRESSIONS[seasonElement] || '气机待启';
+}
 
 function extractBirthMeta(value = '') {
   const text = String(value || '').trim();
@@ -14,21 +134,18 @@ function extractBirthMeta(value = '') {
     return {
       profileBirthDate: '',
       profileBirthTime: '',
-      profileMysticPattern: ''
+      profileDestinyPhrase: ''
     };
   }
 
   const [, year, month, day, time = ''] = match;
-  const digits = `${year}${month}${day}${time}`.replace(/\D/g, '');
-  const seed = digits.split('').reduce((sum, char, index) => sum + Number(char) * (index + 3), 0) || 17;
-  const profileMysticPattern = Array.from({ length: 8 }, (_, index) => (
-    `${HEAVENLY_STEMS[(seed + index * 3) % HEAVENLY_STEMS.length]}${EARTHLY_BRANCHES[(seed + index * 5) % EARTHLY_BRANCHES.length]}`
-  )).join('  ');
+  const hour = time ? time.split(':')[0] : '0';
+  const profileDestinyPhrase = resolveProfilePhraseFromHistory(text) || buildProfileFallbackPhrase(month, hour);
 
   return {
     profileBirthDate: `${year}.${String(Number(month)).padStart(2, '0')}.${String(Number(day)).padStart(2, '0')}`,
     profileBirthTime: time,
-    profileMysticPattern
+    profileDestinyPhrase
   };
 }
 
@@ -48,7 +165,7 @@ Page({
     birthDateStr: '',
     profileBirthDate: '',
     profileBirthTime: '',
-    profileMysticPattern: '',
+    profileDestinyPhrase: '',
     dateRange: [[], [], [], []],
     dateIndex: [0, 0, 0, 0],
     deleteActionWidth: 132
@@ -91,6 +208,7 @@ Page({
       userInfo,
       ...birthMeta
     });
+    this.refreshProfileImpression(userInfo);
 
     wx.request({
       url: `${app.globalData.baseUrl}/api/user/profile`,
@@ -110,6 +228,30 @@ Page({
       },
       fail: (err) => {
         console.error('Failed to fetch user profile:', err);
+      }
+    });
+  },
+
+  refreshProfileImpression(userInfo = this.data.userInfo) {
+    const birthInfo = userInfo && (userInfo.birthDateStr || userInfo.birthDate);
+    if (!birthInfo) return;
+
+    const fallbackPhrase = extractBirthMeta(birthInfo).profileDestinyPhrase;
+    if (!fallbackPhrase) return;
+
+    this.setData({ profileDestinyPhrase: fallbackPhrase });
+
+    wx.request({
+      url: `${app.globalData.baseUrl}/api/daily-anchor/imprint`,
+      method: 'POST',
+      header: app.buildHeaders(),
+      data: { birth_info: birthInfo },
+      success: (res) => {
+        if (res.statusCode === 200 && res.data?.success && res.data.result) {
+          this.setData({
+            profileDestinyPhrase: res.data.result.imprint_phrase || fallbackPhrase
+          });
+        }
       }
     });
   },
@@ -406,6 +548,7 @@ Page({
       showEditModal: false,
       ...extractBirthMeta(this.data.birthDateStr)
     });
+    this.refreshProfileImpression(userInfo);
 
     wx.showToast({
       title: '档案已保存',

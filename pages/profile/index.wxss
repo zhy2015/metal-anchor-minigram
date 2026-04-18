@@ -232,22 +232,85 @@
 .birth-meta-card {
   position: relative;
   margin-top: 14rpx;
-  padding: 18rpx 22rpx 16rpx;
+  padding: 20rpx 22rpx 18rpx;
   border-radius: 22rpx;
   overflow: hidden;
-  background: linear-gradient(135deg, rgba(44, 30, 18, 0.34), rgba(15, 18, 22, 0.22));
-  border: 1rpx solid rgba(185, 150, 103, 0.12);
+  background:
+    radial-gradient(circle at 18% 16%, rgba(242, 234, 219, 0.05), transparent 28%),
+    linear-gradient(135deg, rgba(44, 30, 18, 0.34), rgba(15, 18, 22, 0.22));
+  border: 1rpx solid rgba(185, 150, 103, 0.14);
+}
+
+.birth-meta-aura {
+  position: absolute;
+  right: -36rpx;
+  bottom: -42rpx;
+  width: 220rpx;
+  height: 220rpx;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(185, 150, 103, 0.14), rgba(185, 150, 103, 0));
+  filter: blur(20rpx);
+  opacity: 0.74;
+}
+
+.birth-meta-ripple {
+  position: absolute;
+  right: 18rpx;
+  bottom: -44rpx;
+  border-radius: 50%;
+  border: 1rpx solid rgba(198, 154, 102, 0.12);
+}
+
+.birth-meta-ripple.ripple-a {
+  width: 124rpx;
+  height: 124rpx;
+  animation: profileRipple 7.8s ease-in-out infinite;
+}
+
+.birth-meta-ripple.ripple-b {
+  width: 176rpx;
+  height: 176rpx;
+  opacity: 0.5;
+  animation: profileRipple 10.2s ease-in-out infinite reverse;
 }
 
 .birth-meta-script {
   position: absolute;
-  left: 20rpx;
-  right: 20rpx;
-  bottom: 8rpx;
-  font-size: 28rpx;
-  color: rgba(176, 128, 80, 0.12);
-  letter-spacing: 8rpx;
+  right: 18rpx;
+  bottom: 10rpx;
+  max-width: calc(100% - 40rpx);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-size: 42rpx;
+  color: rgba(193, 149, 96, 0.24);
+  letter-spacing: 6rpx;
+  text-align: right;
   white-space: nowrap;
+  font-family: 'STKaiti', 'Kaiti SC', 'Songti SC', STSong, serif;
+  text-shadow: 0 0 18rpx rgba(185, 150, 103, 0.08);
+  animation: profilePhraseBreath 6.2s ease-in-out infinite;
+}
+
+.birth-meta-omen-row {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  gap: 12rpx;
+  margin-bottom: 12rpx;
+}
+
+.birth-meta-omen-label {
+  font-size: 18rpx;
+  color: rgba(220, 196, 154, 0.58);
+  letter-spacing: 6rpx;
+}
+
+.birth-meta-omen-text {
+  font-size: 28rpx;
+  color: rgba(242, 234, 219, 0.86);
+  letter-spacing: 4rpx;
+  font-family: 'STKaiti', 'Kaiti SC', 'Songti SC', STSong, serif;
 }
 
 .birth-meta-line {
@@ -285,6 +348,30 @@
   font-size: 22rpx;
   line-height: 1.7;
   color: rgba(242, 234, 219, 0.54);
+}
+
+@keyframes profileRipple {
+  0%,
+  100% {
+    transform: scale(0.94);
+    opacity: 0.22;
+  }
+  50% {
+    transform: scale(1.05);
+    opacity: 0.48;
+  }
+}
+
+@keyframes profilePhraseBreath {
+  0%,
+  100% {
+    opacity: 0.2;
+    transform: translateY(0) scale(0.98);
+  }
+  50% {
+    opacity: 0.36;
+    transform: translateY(-2rpx) scale(1.01);
+  }
 }
 
 .edit-btn {

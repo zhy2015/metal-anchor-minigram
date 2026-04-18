@@ -67,7 +67,14 @@ module.exports = {
             <text class="tag-pill premium" wx:if="{{userProfile.promoter.is_promoter}}">Lv.{{userProfile.promoter.level}} 代理</text>
           </view>
           <view class="birth-meta-card" wx:if="{{profileBirthDate}}">
-            <text class="birth-meta-script">{{profileMysticPattern}}</text>
+            <view class="birth-meta-aura"></view>
+            <view class="birth-meta-ripple ripple-a"></view>
+            <view class="birth-meta-ripple ripple-b"></view>
+            <text class="birth-meta-script">{{profileDestinyPhrase}}</text>
+            <view class="birth-meta-omen-row" wx:if="{{profileDestinyPhrase}}">
+              <text class="birth-meta-omen-label">命理判词</text>
+              <text class="birth-meta-omen-text">{{profileDestinyPhrase}}</text>
+            </view>
             <view class="birth-meta-line">
               <text class="birth-meta-label">生辰</text>
               <text class="birth-meta-date">{{profileBirthDate}}</text>

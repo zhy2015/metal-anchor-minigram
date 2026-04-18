@@ -186,19 +186,51 @@ page {
 }
 
 .birth-imprint-foot {
-  margin-top: 22rpx;
-  min-height: 34rpx;
+  position: relative;
+  margin-top: 24rpx;
+  min-height: 76rpx;
+  display: flex;
+  align-items: flex-end;
+  justify-content: flex-end;
+  overflow: hidden;
 }
 
 .birth-imprint-script {
+  position: relative;
+  z-index: 1;
   display: block;
   max-width: 100%;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-  font-size: 22rpx;
-  color: rgba(176, 128, 80, 0.36);
-  letter-spacing: 8rpx;
+  font-size: 36rpx;
+  color: rgba(198, 154, 102, 0.32);
+  letter-spacing: 10rpx;
+  text-align: right;
+  font-family: 'STKaiti', 'Kaiti SC', 'Songti SC', STSong, serif;
+  text-shadow: 0 0 16rpx rgba(185, 150, 103, 0.08);
+  animation: imprintBreath 6.4s ease-in-out infinite;
+}
+
+.birth-imprint-ripple {
+  position: absolute;
+  right: 18rpx;
+  bottom: -30rpx;
+  border-radius: 50%;
+  border: 1rpx solid rgba(198, 154, 102, 0.12);
+}
+
+.birth-imprint-ripple.ripple-a {
+  width: 118rpx;
+  height: 118rpx;
+  animation: imprintRipple 7.6s ease-in-out infinite;
+}
+
+.birth-imprint-ripple.ripple-b {
+  width: 168rpx;
+  height: 168rpx;
+  opacity: 0.56;
+  animation: imprintRipple 9.6s ease-in-out infinite reverse;
 }
 
 .birth-imprint-tag {
@@ -246,22 +278,35 @@ page {
 }
 
 .preview-mark {
-  width: 20rpx;
-  height: 20rpx;
-  margin-top: 10rpx;
-  border-radius: 999rpx;
-  border: 1rpx solid rgba(212, 175, 55, 0.24);
+  position: relative;
+  width: 18rpx;
+  height: 28rpx;
+  margin-top: 8rpx;
   display: flex;
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
 }
 
-.preview-mark-core {
-  width: 6rpx;
-  height: 6rpx;
+.preview-mark-streak {
+  position: absolute;
+  width: 2rpx;
+  height: 24rpx;
   border-radius: 999rpx;
-  background: rgba(212, 175, 55, 0.5);
+  background: linear-gradient(180deg, rgba(212, 175, 55, 0), rgba(212, 175, 55, 0.88), rgba(212, 175, 55, 0.18));
+  box-shadow: 0 0 10rpx rgba(212, 175, 55, 0.16);
+}
+
+.preview-mark-diamond {
+  position: relative;
+  width: 10rpx;
+  height: 10rpx;
+  transform: rotate(45deg);
+  background: linear-gradient(135deg, rgba(212, 175, 55, 0.82), rgba(143, 102, 56, 0.72));
+  border: 1rpx solid rgba(236, 214, 182, 0.34);
+  box-shadow:
+    0 0 12rpx rgba(212, 175, 55, 0.16),
+    inset 0 0 4rpx rgba(255, 255, 255, 0.08);
 }
 
 .preview-copy {
@@ -380,10 +425,10 @@ page {
 
 .token-btn-cost {
   display: block;
-  margin-top: 22rpx;
-  font-size: 18rpx;
-  color: rgba(220, 196, 154, 0.56);
-  letter-spacing: 4rpx;
+  margin-top: 20rpx;
+  font-size: 16rpx;
+  color: rgba(220, 196, 154, 0.4);
+  letter-spacing: 5rpx;
 }
 
 .token-btn-hover .token-btn-core,
@@ -394,6 +439,30 @@ page {
 .token-btn-hover .token-btn-cost,
 .token-btn:active .token-btn-cost {
   color: rgba(242, 234, 219, 0.72);
+}
+
+@keyframes imprintBreath {
+  0%,
+  100% {
+    opacity: 0.22;
+    transform: translateY(0) scale(0.98);
+  }
+  50% {
+    opacity: 0.42;
+    transform: translateY(-2rpx) scale(1.02);
+  }
+}
+
+@keyframes imprintRipple {
+  0%,
+  100% {
+    transform: scale(0.94);
+    opacity: 0.22;
+  }
+  50% {
+    transform: scale(1.04);
+    opacity: 0.52;
+  }
 }
 
 .result-card {

@@ -27,8 +27,9 @@
           <text class="birth-date">{{birthDisplayDate}}</text>
           <text class="birth-time">{{birthDisplayTime}}</text>
           <view class="birth-imprint-foot">
-            <text class="birth-imprint-script" wx:if="{{birthImprintPattern}}">{{birthImprintPattern}}</text>
-            <text class="birth-imprint-tag" wx:else>{{birthImprintTag}}</text>
+            <view class="birth-imprint-ripple ripple-a"></view>
+            <view class="birth-imprint-ripple ripple-b"></view>
+            <text class="birth-imprint-script">{{birthImprintTag}}</text>
           </view>
         </view>
       </picker>
@@ -39,7 +40,8 @@
       <view class="preview-list">
         <view class="preview-item">
           <view class="preview-mark">
-            <view class="preview-mark-core"></view>
+            <view class="preview-mark-streak"></view>
+            <view class="preview-mark-diamond"></view>
           </view>
           <view class="preview-copy">
             <text class="preview-name">今日进退宜忌</text>
@@ -48,7 +50,8 @@
         </view>
         <view class="preview-item">
           <view class="preview-mark">
-            <view class="preview-mark-core"></view>
+            <view class="preview-mark-streak"></view>
+            <view class="preview-mark-diamond"></view>
           </view>
           <view class="preview-copy">
             <text class="preview-name">关键行动时机</text>
@@ -57,7 +60,8 @@
         </view>
         <view class="preview-item">
           <view class="preview-mark">
-            <view class="preview-mark-core"></view>
+            <view class="preview-mark-streak"></view>
+            <view class="preview-mark-diamond"></view>
           </view>
           <view class="preview-copy">
             <text class="preview-name">三域场景提点</text>

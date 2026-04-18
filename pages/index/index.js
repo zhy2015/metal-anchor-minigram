@@ -53,6 +53,7 @@ Page({
     showDetail: false,
     showBirthModal: false,
     showPayModal: false,
+    showPosterCanvas: false,
     currentPayModule: null,
     dateRange: [[], [], [], []],
     dateIndex: [0, 0, 0, 0],
@@ -244,6 +245,9 @@ Page({
 
         const initialEnergy = Number(this.data.displayEnergy || this.data.dailyData.energy_index || 0);
         const particleCount = this.getEnergyParticleCount(systemInfo);
+        const particles = this.createEnergyParticles(particleCount, width, height);
+        const innerParticles = particles.slice(0, INNER_LAYER_COUNT);
+        const outerParticles = particles.slice(INNER_LAYER_COUNT);
 
         this.energyScene = {
           canvas,
@@ -252,7 +256,9 @@ Page({
           height,
           dpr,
           particleCount,
-          particles: this.createEnergyParticles(particleCount, width, height),
+          particles,
+          innerParticles,
+          outerParticles,
           active: false,
           frameHandle: null,
           frameMode: 'timeout',
@@ -457,19 +463,27 @@ Page({
       clamp(0.08 * frameDelta, 0.04, 0.18)
     );
 
-    const { ctx, width, height, particles } = scene;
+    const {
+      ctx,
+      width,
+      height,
+      particles,
+      innerParticles,
+      outerParticles
+    } = scene;
     const field = this.buildEnergyField(scene, now);
 
     ctx.clearRect(0, 0, width, height);
     this.drawEnergyBackdrop(scene, now, field);
 
-    particles.forEach((particle) => {
+    for (let index = 0; index < particles.length; index += 1) {
+      const particle = particles[index];
       this.stepEnergyParticle(scene, particle, now, frameDelta, field);
-    });
+    }
 
     this.drawEnergyConstellation(
       scene,
-      particles.filter((particle) => particle.layer === 'outer'),
+      outerParticles,
       {
         fillStyle: `rgba(185, 150, 103, ${0.014 + field.energyRatio * 0.02})`,
         strokeStyle: `rgba(220, 196, 154, ${0.04 + field.energyRatio * 0.06})`,
@@ -480,7 +494,7 @@ Page({
     );
     this.drawEnergyConstellation(
       scene,
-      particles.filter((particle) => particle.layer === 'inner'),
+      innerParticles,
       {
         fillStyle: `rgba(242, 234, 219, ${0.026 + field.energyRatio * 0.034})`,
         strokeStyle: `rgba(255, 248, 238, ${0.08 + field.energyRatio * 0.1})`,
@@ -490,9 +504,12 @@ Page({
       }
     );
 
-    particles.forEach((particle) => {
+    for (let index = 0; index < particles.length; index += 1) {
+      const particle = particles[index];
       this.drawEnergyParticle(scene, particle, now, field);
-    });
+    }
+
+    this.applyEnergyEdgeFade(scene, field);
   },
 
   buildEnergyField(scene, now) {
@@ -631,13 +648,45 @@ Page({
     ctx.restore();
   },
 
+  applyEnergyEdgeFade(scene, field) {
+    const { ctx, width, height } = scene;
+    const { centerX, centerY, minSize, energyRatio } = field;
+
+    ctx.save();
+    ctx.globalCompositeOperation = 'destination-out';
+
+    const edgeFade = ctx.createRadialGradient(
+      centerX,
+      centerY,
+      minSize * 0.28,
+      centerX,
+      centerY,
+      minSize * 0.58
+    );
+    edgeFade.addColorStop(0, 'rgba(0, 0, 0, 0)');
+    edgeFade.addColorStop(0.58, 'rgba(0, 0, 0, 0)');
+    edgeFade.addColorStop(0.78, `rgba(0, 0, 0, ${0.14 + (1 - energyRatio) * 0.08})`);
+    edgeFade.addColorStop(0.92, `rgba(0, 0, 0, ${0.56 + (1 - energyRatio) * 0.12})`);
+    edgeFade.addColorStop(1, 'rgba(0, 0, 0, 0.96)');
+    ctx.fillStyle = edgeFade;
+    ctx.fillRect(0, 0, width, height);
+
+    const bottomFade = ctx.createLinearGradient(0, height * 0.62, 0, height);
+    bottomFade.addColorStop(0, 'rgba(0, 0, 0, 0)');
+    bottomFade.addColorStop(1, 'rgba(0, 0, 0, 0.22)');
+    ctx.fillStyle = bottomFade;
+    ctx.fillRect(0, 0, width, height);
+
+    ctx.restore();
+  },
+
   drawEnergyConstellation(scene, particles, style = {}) {
     if (!scene || particles.length < 3) {
       return;
     }
 
     const { ctx } = scene;
-    const ordered = [...particles].sort((left, right) => left.slotIndex - right.slotIndex);
+    const ordered = particles;
     const firstMidX = (ordered[0].x + ordered[1].x) * 0.5;
     const firstMidY = (ordered[0].y + ordered[1].y) * 0.5;
 
@@ -1017,7 +1066,7 @@ Page({
     const module = this.data.currentPayModule;
     if (!module) return;
 
-    wx.showLoading({ title: '正在校验灵石...' });
+    wx.showLoading({ title: '正在感应灵石...' });
 
     try {
       const res = await new Promise((resolve, reject) => {
@@ -1039,14 +1088,15 @@ Page({
         if (coinBalance < requiredCoins) {
           wx.showModal({
             title: '灵石不足',
-            content: `【${module.name}】需要 ${requiredCoins} 灵石，您当前余额为 ${coinBalance} 灵石，请先充值。`,
+            content: `《${module.name}》需注入 ${requiredCoins} 灵石，当前仅余 ${coinBalance} 灵石，请先补足。`,
+            confirmText: '知晓了',
             showCancel: false
           });
           this.setOverlayState({ showPayModal: false, currentPayModule: null });
           return;
         }
 
-        wx.showToast({ title: '校验通过，即将推演', icon: 'success' });
+        wx.showToast({ title: '阵列已启，即将入局', icon: 'success' });
         this.setOverlayState({ showPayModal: false, currentPayModule: null });
 
         setTimeout(() => {
@@ -1236,6 +1286,33 @@ Page({
     wx.navigateTo({ url: '/pages/relationship/index' });
   },
 
+  getPosterCanvasNode() {
+    const queryCanvas = (resolve, reject) => {
+      const query = wx.createSelectorQuery();
+      query.select('#posterCanvas').fields({ node: true, size: true }).exec((res) => {
+        const canvasInfo = res && res[0];
+
+        if (!canvasInfo || !canvasInfo.node) {
+          reject(new Error('Canvas not found'));
+          return;
+        }
+
+        resolve(canvasInfo.node);
+      });
+    };
+
+    return new Promise((resolve, reject) => {
+      if (this.data.showPosterCanvas) {
+        wx.nextTick(() => queryCanvas(resolve, reject));
+        return;
+      }
+
+      this.setData({ showPosterCanvas: true }, () => {
+        wx.nextTick(() => queryCanvas(resolve, reject));
+      });
+    });
+  },
+
   async generatePoster() {
     wx.showLoading({ title: '绘制能量中...' });
 
@@ -1243,13 +1320,7 @@ Page({
       const { PosterRenderer } = require('../../utils/poster-renderer');
       const { generatePosterData } = require('../../utils/poster-config');
 
-      const canvas = await new Promise((resolve) => {
-        const query = wx.createSelectorQuery();
-        query.select('#posterCanvas').fields({ node: true, size: true }).exec((res) => resolve(res[0].node));
-      });
-
-      if (!canvas) throw new Error('Canvas not found');
-
+      const canvas = await this.getPosterCanvasNode();
       const dpr = wx.getSystemInfoSync().pixelRatio;
       const renderer = new PosterRenderer(canvas, 375, 667, dpr);
       const qrcodePath = '/assets/qrcode.jpg';
@@ -1275,6 +1346,10 @@ Page({
       wx.hideLoading();
       if (!error.errMsg || !error.errMsg.includes('auth deny')) {
         wx.showToast({ title: '生成失败', icon: 'none' });
+      }
+    } finally {
+      if (this.data.showPosterCanvas) {
+        this.setData({ showPosterCanvas: false });
       }
     }
   },
