@@ -10,11 +10,11 @@ var getSummaryText = function(result) {
 var getDetailText = function(result) {
   if (!result) return '获取失败';
   if (typeof result === 'string') return result;
-  
+
   if (typeof result === 'object' && result.length !== undefined && result[0]) {
     return result[0].content || result[0].title || '';
   }
-  
+
   if (result.core_architecture && result.core_architecture.blueprint_summary) return result.core_architecture.blueprint_summary;
   if (result.overall_assessment) return result.overall_assessment;
   if (result.core_contradiction) return result.core_contradiction;
@@ -23,7 +23,7 @@ var getDetailText = function(result) {
   if (result.dynamics) return result.dynamics;
   if (result.analysis && result.analysis.content) return result.analysis.content;
   if (result.content) return result.content;
-  
+
   return '该推演结果不支持纯文本展示或获取失败';
 }
 module.exports = {
@@ -32,46 +32,62 @@ module.exports = {
 };
 </wxs>
 
-<view class="container">
-  <view class="header">
-    <view class="back-btn" bindtap="goBack">
-      <text class="back-arrow">←</text>
-    </view>
-    <text class="title">我的档案</text>
+<view class="container page-shell">
+  <view class="header-section">
+    <text class="page-kicker">过往轨迹</text>
+    <text class="title-text title-song">测算历史</text>
+    <text class="page-hint" wx:if="{{historyData.length > 0}}">左滑删除，点击回看</text>
   </view>
 
-  <scroll-view scroll-y class="history-list" wx:if="{{records.length > 0}}">
-    <block wx:for="{{records}}" wx:key="id">
-      <view class="record-card glass-effect" bindtap="viewDetail" data-id="{{item.id}}">
-        <view class="card-header">
-          <text class="module-name">{{item.module}}</text>
-          <text class="record-date">{{item.dateStr}}</text>
+  <scroll-view scroll-y class="history-list" wx:if="{{historyData.length > 0}}">
+    <block wx:for="{{historyData}}" wx:key="id">
+      <view class="record-swipe-shell">
+        <view class="swipe-action" catchtap="deleteHistory" data-id="{{item.id}}">
+          <text class="swipe-action-label">删除</text>
         </view>
-        <view class="card-summary">
-          <text class="summary-text">{{fmt.getSummaryText(item.result)}}</text>
+        <view class="record-swipe-track {{item.swipeTransition ? 'with-transition' : ''}}"
+              style="transform: translate3d({{item.swipeX || 0}}px, 0, 0);"
+              data-id="{{item.id}}"
+              bindtouchstart="onRecordTouchStart"
+              bindtouchmove="onRecordTouchMove"
+              bindtouchend="onRecordTouchEnd"
+              bindtouchcancel="onRecordTouchEnd"
+              bindtap="viewDetail">
+          <view class="record-card zen-card" data-id="{{item.id}}">
+            <view class="card-header">
+              <view class="module-info">
+                <text class="module-name">{{item.module}}</text>
+                <text class="record-date">{{item.dateStr}}</text>
+              </view>
+              <view class="card-marker"></view>
+            </view>
+            <view class="card-summary">
+              <text class="summary-text">{{fmt.getSummaryText(item.result)}}</text>
+            </view>
+          </view>
         </view>
       </view>
     </block>
   </scroll-view>
 
   <view class="empty-state" wx:else>
-    <text class="empty-icon">📂</text>
-    <text class="empty-text">暂无付费推演档案</text>
+    <text class="empty-icon title-song">空</text>
+    <text class="empty-text">暂无测算历史</text>
+    <text class="empty-subtext">完成一次推演后，这里会为你留存回看档案。</text>
   </view>
 
-  <!-- 详情弹窗 -->
   <view class="modal-container {{showDetailModal ? 'show' : ''}}">
     <view class="modal-mask" bindtap="closeDetailModal"></view>
-    <view class="modal-content glass-effect detail-modal">
+    <view class="modal-content detail-modal zen-card">
       <view class="modal-header">
-        <text class="modal-title">{{currentDetail.module}}</text>
+        <text class="modal-title title-song">{{currentDetail.module}}</text>
         <text class="modal-subtitle">{{currentDetail.dateStr}}</text>
       </view>
       <scroll-view scroll-y class="modal-body detail-body">
         <text class="detail-text" user-select>{{fmt.getDetailText(currentDetail.result)}}</text>
       </scroll-view>
       <view class="modal-footer">
-        <button class="modal-btn confirm-btn" bindtap="closeDetailModal">关闭</button>
+        <button class="modal-btn confirm-btn ghost-btn" hover-class="ghost-btn-hover" bindtap="closeDetailModal">关闭</button>
       </view>
     </view>
   </view>

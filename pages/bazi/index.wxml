@@ -1,4 +1,4 @@
-<view class="container">
+<view class="container page-shell">
   <view class="nav-bar">
     <view class="back-btn" bindtap="goBack">
       <text class="back-icon">←</text>
@@ -7,18 +7,18 @@
   </view>
 
   <view class="header">
-    <text class="title">生命说明书</text>
+    <text class="title title-song">生命说明书</text>
     <text class="subtitle">解码你的出厂设置与天赋蓝图</text>
   </view>
 
   <view class="tab-nav">
-    <view class="tab-btn active">出生信息</view>
+    <view class="tab-btn active title-song">出生信息</view>
   </view>
 
   <!-- Tab 1: 出生信息 -->
   <view class="tab-content">
-    <view class="card">
-      <view class="card-title">📅 出生时间</view>
+    <view class="card zen-card">
+      <view class="card-title title-song">出生时间</view>
       <picker mode="multiSelector" range="{{dateRange}}" bindchange="onDateChange" bindcolumnchange="onDateColumnChange" value="{{dateIndex}}">
         <view class="picker-display">
           <text>{{birthDateStr || '请选择出生年/月/日/时'}}</text>
@@ -36,7 +36,7 @@
          </radio-group>
       </view>
       
-      <view class="card-title" style="margin-top: 30rpx;">📍 出生地</view>
+      <view class="card-title title-song" style="margin-top: 30rpx;">出生地</view>
       <picker mode="region" bindchange="onRegionChange" value="{{region}}">
         <view class="picker-display">
           <text>{{birthPlace || '请选择出生省/市/区'}}</text>
@@ -44,13 +44,13 @@
       </picker>
     </view>
 
-    <view class="card">
-      <view class="card-title">📝 补充信息（选填）</view>
+    <view class="card zen-card">
+      <view class="card-title title-song">补充信息（选填）</view>
       <textarea class="textarea-field" maxlength="1000" placeholder="描述你的人生经历、当前困惑、想了解的方向..." model:value="{{lifeStory}}" />
       <view class="char-count">{{lifeStory.length || 0}}/1000</view>
     </view>
 
-    <button class="submit-btn {{loading ? 'is-loading' : ''}}" bindtap="analyzeBirthInfo">
+    <button class="submit-btn ghost-btn {{loading ? 'is-loading' : ''}}" hover-class="ghost-btn-hover" bindtap="analyzeBirthInfo">
         <block wx:if="{{loading}}">
             <view class="spinner"></view>
             <view class="btn-text-group">
@@ -73,7 +73,7 @@
       <!-- 1. Hero Header -->
       <view class="hero-header">
         <view class="hero-title-wrapper">
-          <text class="hero-title">{{analysisResult.title}}</text>
+          <text class="hero-title title-song">{{analysisResult.title}}</text>
         </view>
         <view class="tags-group">
           <view class="tag-pill" wx:for="{{analysisResult.core_tags}}" wx:key="index">{{item}}</view>
@@ -105,7 +105,7 @@
         </view>
 
         <!-- Card 1: 出厂设置 -->
-        <view class="glass-card" wx:if="{{analysisResult.core_architecture}}">
+          <view class="glass-card zen-card" wx:if="{{analysisResult.core_architecture}}">
           <view class="card-header">
             <text class="card-icon">🧬</text>
             <text class="card-label">核心架构</text>
@@ -125,7 +125,7 @@
         </view>
 
         <!-- Crossroads Decision -->
-        <view class="glass-card" wx:if="{{analysisResult.crossroads_decision}}">
+          <view class="glass-card zen-card" wx:if="{{analysisResult.crossroads_decision}}">
           <view class="card-header">
             <text class="card-icon">🧭</text>
             <text class="card-label">命运分叉口推演</text>
@@ -136,7 +136,7 @@
         </view>
 
         <!-- Runtime Insight -->
-        <view class="glass-card" wx:if="{{analysisResult.runtime_insight}}">
+          <view class="glass-card zen-card" wx:if="{{analysisResult.runtime_insight}}">
           <view class="card-header">
             <text class="card-icon">⚡</text>
             <text class="card-label">2026 流年运行时</text>
@@ -156,7 +156,7 @@
         </view>
         
         <!-- Action Resonance -->
-        <view class="glass-card" wx:if="{{analysisResult.action_resonance}}">
+          <view class="glass-card zen-card" wx:if="{{analysisResult.action_resonance}}">
           <view class="card-header">
             <text class="card-icon">⚓</text>
             <text class="card-label">行动共振</text>
@@ -213,7 +213,7 @@
 
       <!-- 5. Footer CTA -->
       <view class="footer-cta">
-        <button class="primary-btn" bindtap="saveResult">💾 保存生命蓝图</button>
+        <button class="primary-btn ghost-btn" hover-class="ghost-btn-hover" bindtap="saveResult">保存生命蓝图</button>
       </view>
 
     </view>

@@ -1,29 +1,181 @@
 import { getHistory } from '../../utils/history';
 
+const DELETE_ACTION_WIDTH_RPX = 164;
+const SWIPE_OPEN_THRESHOLD_RPX = 82;
+const DELETE_TRIGGER_THRESHOLD_RPX = 128;
+
 Page({
   data: {
-    records: [],
+    historyData: [],
     showDetailModal: false,
-    currentDetail: null
+    currentDetail: null,
+    deleteActionWidth: 132
   },
 
   onShow() {
+    this.ensureSwipeMetrics();
     this.loadHistory();
+  },
+
+  ensureSwipeMetrics() {
+    if (this.deleteActionWidthPx) return;
+
+    const systemInfo = wx.getSystemInfoSync();
+    const toPx = (rpx) => (systemInfo.windowWidth * rpx) / 750;
+
+    this.deleteActionWidthPx = toPx(DELETE_ACTION_WIDTH_RPX);
+    this.swipeOpenThresholdPx = toPx(SWIPE_OPEN_THRESHOLD_RPX);
+    this.deleteTriggerThresholdPx = toPx(DELETE_TRIGGER_THRESHOLD_RPX);
+
+    this.setData({
+      deleteActionWidth: this.deleteActionWidthPx
+    });
+  },
+
+  normalizeHistory(records) {
+    return (records || []).map((item) => ({
+      ...item,
+      swipeX: 0,
+      swipeOpen: false,
+      swipeTransition: true
+    }));
   },
 
   loadHistory() {
     const records = getHistory();
-    this.setData({ records });
+    records.sort((a, b) => new Date(b.created_at || b.id) - new Date(a.created_at || a.id));
+    this.setData({
+      historyData: this.normalizeHistory(records)
+    });
+  },
+
+  updateHistorySwipes(targetId, nextX) {
+    this.ensureSwipeMetrics();
+    const normalizedTargetId = String(targetId);
+    const limitedX = Math.max(-this.deleteActionWidthPx, Math.min(0, Number(nextX) || 0));
+    const historyData = this.data.historyData.map((item) => ({
+      ...item,
+      swipeX: String(item.id) === normalizedTargetId ? limitedX : 0,
+      swipeOpen: String(item.id) === normalizedTargetId ? limitedX <= -this.swipeOpenThresholdPx : false,
+      swipeTransition: true
+    }));
+
+    this.setData({ historyData });
+  },
+
+  onRecordTouchStart(e) {
+    this.ensureSwipeMetrics();
+    const id = String(e.currentTarget.dataset.id || '');
+    const touch = e.touches && e.touches[0];
+    if (!id || !touch) return;
+
+    const currentItem = this.data.historyData.find((item) => String(item.id) === id);
+    if (!currentItem) return;
+
+    this.activeSwipe = {
+      id,
+      startX: touch.pageX,
+      startY: touch.pageY,
+      initialX: currentItem.swipeX || 0,
+      mode: 'pending'
+    };
+
+    if (currentItem.swipeOpen) {
+      this.updateHistorySwipes(id, currentItem.swipeX || 0);
+      return;
+    }
+
+    const historyData = this.data.historyData.map((item) => ({
+      ...item,
+      swipeX: String(item.id) === id ? (item.swipeX || 0) : 0,
+      swipeOpen: String(item.id) === id ? !!item.swipeOpen : false,
+      swipeTransition: false
+    }));
+    this.setData({ historyData });
+  },
+
+  onRecordTouchMove(e) {
+    if (!this.activeSwipe) return;
+    const touch = e.touches && e.touches[0];
+    if (!touch) return;
+
+    const deltaX = touch.pageX - this.activeSwipe.startX;
+    const deltaY = touch.pageY - this.activeSwipe.startY;
+
+    if (this.activeSwipe.mode === 'pending') {
+      if (Math.abs(deltaX) < 8 && Math.abs(deltaY) < 8) {
+        return;
+      }
+
+      if (Math.abs(deltaX) > Math.abs(deltaY)) {
+        this.activeSwipe.mode = 'horizontal';
+      } else {
+        this.activeSwipe.mode = 'vertical';
+        return;
+      }
+    }
+
+    if (this.activeSwipe.mode !== 'horizontal') {
+      return;
+    }
+
+    const nextX = Math.max(
+      -this.deleteActionWidthPx,
+      Math.min(0, this.activeSwipe.initialX + deltaX)
+    );
+    const id = this.activeSwipe.id;
+
+    const historyData = this.data.historyData.map((item) => ({
+      ...item,
+      swipeX: String(item.id) === id ? nextX : 0,
+      swipeOpen: false,
+      swipeTransition: false
+    }));
+    this.setData({ historyData });
+  },
+
+  onRecordTouchEnd() {
+    if (!this.activeSwipe) return;
+
+    const { id, mode } = this.activeSwipe;
+    this.activeSwipe = null;
+
+    if (mode !== 'horizontal') {
+      this.setData({
+        historyData: this.data.historyData.map((item) => ({
+          ...item,
+          swipeTransition: true
+        }))
+      });
+      return;
+    }
+
+    const currentItem = this.data.historyData.find((item) => String(item.id) === id);
+    if (!currentItem) return;
+
+    if (currentItem.swipeX <= -this.deleteTriggerThresholdPx) {
+      this.updateHistorySwipes(id, 0);
+      this.requestDeleteHistory(id);
+      return;
+    }
+
+    const shouldOpen = currentItem.swipeX <= -this.swipeOpenThresholdPx;
+    this.updateHistorySwipes(id, shouldOpen ? -this.deleteActionWidthPx : 0);
   },
 
   viewDetail(e) {
-    const id = e.currentTarget.dataset.id;
-    const record = this.data.records.find(r => r.id === id);
+    const id = String(e.currentTarget.dataset.id || '');
+    const record = this.data.historyData.find((item) => String(item.id) === id);
     if (!record) return;
+    if (record.swipeOpen) {
+      this.updateHistorySwipes(id, 0);
+      return;
+    }
 
     const moduleMap = {
       '八字命理': '/pages/bazi/index',
       '生命说明书': '/pages/bazi/index',
+      '每日一算': '/pages/daily-anchor/index',
       '灵觉手相': '/pages/hand/index',
       '玄机面相': '/pages/face/index',
       '潜意识投射': '/pages/tarot/index',
@@ -37,12 +189,13 @@ Page({
       wx.navigateTo({
         url: `${path}?historyId=${id}`
       });
-    } else {
-      this.setData({
-        currentDetail: record,
-        showDetailModal: true
-      });
+      return;
     }
+
+    this.setData({
+      currentDetail: record,
+      showDetailModal: true
+    });
   },
 
   closeDetailModal() {
@@ -52,12 +205,38 @@ Page({
     });
   },
 
-  goBack() {
-    const pages = getCurrentPages();
-    if (pages.length > 1) {
-      wx.navigateBack({ delta: 1 });
-    } else {
-      wx.reLaunch({ url: '/pages/index/index' });
-    }
+  deleteHistory(e) {
+    const id = String(e.currentTarget.dataset.id || '');
+    if (!id) return;
+
+    this.requestDeleteHistory(id);
+  },
+
+  requestDeleteHistory(id) {
+    wx.showModal({
+      title: '确认删除',
+      content: '确定要删除这条测算历史吗？',
+      success: (res) => {
+        if (res.confirm) {
+          wx.showLoading({ title: '删除中...' });
+          this.removeHistoryFromList(id);
+          wx.hideLoading();
+        } else {
+          this.updateHistorySwipes(id, 0);
+        }
+      }
+    });
+  },
+
+  removeHistoryFromList(id) {
+    const normalizedId = String(id);
+    const newData = this.data.historyData.filter((item) => String(item.id) !== normalizedId);
+    this.setData({ historyData: newData });
+
+    const localHistory = wx.getStorageSync('history_records') || [];
+    const newLocalHistory = localHistory.filter((item) => String(item.id) !== normalizedId);
+    wx.setStorageSync('history_records', newLocalHistory);
+
+    wx.showToast({ title: '已删除', icon: 'success' });
   }
 });

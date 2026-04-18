@@ -1,21 +1,19 @@
-/* pages/decision/index.wxss */
 page {
-  background: #050505;
-  color: rgba(255, 255, 255, 0.9);
+  background: var(--bg-main);
+  color: var(--text-main);
   padding-bottom: calc(60rpx + env(safe-area-inset-bottom));
 }
 
 .container {
-  padding: 40rpx 32rpx;
+  padding: 40rpx 32rpx 80rpx;
   padding-top: 60rpx;
 }
 
-/* Nav Bar */
 .nav-bar {
   display: flex;
   align-items: center;
   margin-bottom: 40rpx;
-  padding-top: 40rpx; /* 为刘海屏预留 */
+  padding-top: 40rpx;
 }
 
 .back-btn {
@@ -23,47 +21,50 @@ page {
   align-items: center;
   gap: 8rpx;
   padding: 16rpx 32rpx;
-  background: rgba(255, 255, 255, 0.05);
-  border: 1rpx solid rgba(255, 255, 255, 0.1);
+  background: rgba(255, 255, 255, 0.03);
+  border: 1rpx solid var(--line-soft);
   border-radius: 100rpx;
-  color: rgba(255, 255, 255, 0.8);
+  color: var(--text-main);
   font-size: 28rpx;
-  transition: all 0.3s;
-}
-
-.back-btn:active {
-  background: rgba(255, 255, 255, 0.1);
-  transform: scale(0.95);
 }
 
 .back-icon {
   font-size: 32rpx;
-  margin-top: -4rpx;
+  color: var(--color-primary);
 }
 
 .header {
   text-align: center;
-  margin-bottom: 60rpx;
+  margin-bottom: 56rpx;
 }
 
 .title {
   display: block;
   font-size: 48rpx;
   font-weight: bold;
-  color: #6495ed;
+  color: var(--text-main);
   margin-bottom: 10rpx;
-  letter-spacing: 2rpx;
+  font-family: 'Songti SC', STSong, serif;
 }
 
 .subtitle {
   font-size: 24rpx;
-  color: rgba(255, 255, 255, 0.5);
+  color: var(--text-sub);
+}
+
+.intro-box,
+.card,
+.result-card,
+.gua-box,
+.insight-block {
+  background: var(--bg-card);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1rpx solid var(--line-soft);
+  border-radius: 24rpx;
 }
 
 .intro-box {
-  background: linear-gradient(145deg, rgba(100,149,237,0.1) 0%, rgba(147,112,219,0.05) 100%);
-  border: 1rpx solid rgba(100,149,237, 0.2);
-  border-radius: 24rpx;
   padding: 30rpx;
   margin-bottom: 40rpx;
   text-align: center;
@@ -71,62 +72,66 @@ page {
 
 .intro-text {
   font-size: 26rpx;
-  color: #aaa;
-  line-height: 1.6;
+  color: var(--text-sub);
+  line-height: 1.7;
 }
 
 .card {
-  background: rgba(255, 255, 255, 0.05);
-  border-radius: 24rpx;
-  padding: 40rpx;
+  padding: 40rpx 32rpx;
   margin-bottom: 30rpx;
-  border: 1rpx solid rgba(255, 255, 255, 0.1);
+}
+
+.card-title,
+.insight-title,
+.gua-name {
+  color: var(--color-primary);
+  font-family: 'Songti SC', STSong, serif;
 }
 
 .card-title {
-  color: #6495ed;
   font-size: 32rpx;
   font-weight: bold;
   margin-bottom: 20rpx;
 }
 
-.input-field {
+.input-field,
+.num-input {
   width: 100%;
   height: 88rpx;
-  background: rgba(0, 0, 0, 0.3);
-  border: 1rpx solid rgba(100, 149, 237, 0.2);
-  border-radius: 12rpx;
-  padding: 0 24rpx;
-  color: #fff;
+  background: rgba(15, 18, 20, 0.88);
+  border: 1rpx solid var(--line-soft);
+  border-radius: 16rpx;
+  color: var(--text-main);
   font-size: 28rpx;
   box-sizing: border-box;
 }
 
-/* Method Select */
-.method-select {
+.input-field {
+  padding: 0 24rpx;
+}
+
+.method-select,
+.number-inputs {
   display: flex;
   gap: 20rpx;
 }
 
 .method-item {
   flex: 1;
-  background: rgba(0, 0, 0, 0.3);
-  border: 1rpx solid rgba(100, 149, 237, 0.1);
-  border-radius: 16rpx;
+  background: rgba(255, 255, 255, 0.03);
+  border: 1rpx solid var(--line-soft);
+  border-radius: 18rpx;
   padding: 30rpx;
   display: flex;
   flex-direction: column;
   align-items: center;
-  transition: all 0.3s;
-  opacity: 0.6; /* 未选中状态暗下去 */
+  opacity: 0.72;
 }
 
 .method-item.active {
-  background: rgba(100, 149, 237, 0.15);
-  border: 2rpx solid #6495ed; /* 高亮边框 */
+  background: rgba(212, 175, 55, 0.08);
+  border-color: rgba(212, 175, 55, 0.28);
   opacity: 1;
-  transform: scale(1.02);
-  box-shadow: 0 0 15rpx rgba(100, 149, 237, 0.2);
 }
 
 .method-icon {
@@ -136,11 +141,12 @@ page {
 
 .method-name {
   font-size: 26rpx;
-  color: #aaa;
+  color: var(--text-sub);
+  font-family: 'Songti SC', STSong, serif;
 }
 
 .active .method-name {
-  color: #fff;
+  color: var(--color-primary);
   font-weight: bold;
 }
 
@@ -148,40 +154,25 @@ page {
   animation: fadeIn 0.3s ease-out;
 }
 
-/* Number Inputs */
-.number-inputs {
-  display: flex;
-  gap: 20rpx;
-}
-
 .num-input {
   flex: 1;
-  height: 88rpx;
-  background: rgba(0, 0, 0, 0.3);
-  border: 1rpx solid rgba(100, 149, 237, 0.2);
-  border-radius: 12rpx;
   text-align: center;
-  color: #fff;
   font-size: 32rpx;
 }
 
 .submit-btn {
   width: 100%;
-  background: linear-gradient(135deg, #6495ed 0%, #9370db 100%);
-  color: #fff;
+  background: rgba(15, 18, 20, 0.88);
+  color: var(--color-primary);
   font-weight: bold;
-  border-radius: 12rpx;
+  border-radius: 18rpx;
   margin-top: 40rpx;
-  letter-spacing: 2rpx;
+  border: 1rpx solid var(--line-soft);
 }
 
-/* Result */
 .result-card {
   margin-top: 40rpx;
-  padding: 40rpx;
-  background: rgba(0, 0, 0, 0.3);
-  border: 1rpx solid rgba(100, 149, 237, 0.3);
-  border-radius: 24rpx;
+  padding: 40rpx 32rpx;
   animation: fadeIn 0.5s ease;
 }
 
@@ -191,16 +182,13 @@ page {
 }
 
 .gua-box {
-  background: rgba(100, 149, 237, 0.1);
   padding: 30rpx;
-  border-radius: 16rpx;
   text-align: center;
 }
 
 .gua-name {
   font-size: 36rpx;
   font-weight: bold;
-  color: #6495ed;
   margin-bottom: 10rpx;
 }
 
@@ -208,47 +196,46 @@ page {
   font-size: 60rpx;
   line-height: 1;
   margin-bottom: 20rpx;
-  color: #fff;
+  color: var(--text-main);
+}
+
+.gua-desc,
+.arrow-down,
+.insight-content {
+  color: var(--text-main);
 }
 
 .gua-desc {
   font-size: 26rpx;
-  color: #ccc;
+  line-height: 1.7;
 }
 
 .arrow-down {
   text-align: center;
-  color: #666;
   font-size: 24rpx;
   margin: 20rpx 0;
+  color: var(--text-faint);
 }
 
 .bian {
-  background: rgba(147, 112, 219, 0.1);
-}
-
-.bian .gua-name {
-  color: #9370db;
+  border-color: rgba(91, 122, 124, 0.2);
 }
 
 .insight-block {
   margin-top: 40rpx;
-  background: rgba(100,149,237, 0.05);
-  border-left: 6rpx solid #6495ed;
-  padding: 20rpx 30rpx;
-  border-radius: 0 12rpx 12rpx 0;
+  padding: 24rpx 30rpx;
+  border-left: 4rpx solid var(--color-primary);
+  border-radius: 0 18rpx 18rpx 0;
 }
 
 .insight-title {
-  color: #6495ed;
   font-weight: bold;
   font-size: 28rpx;
   margin-bottom: 10rpx;
 }
 
 .insight-content {
-  color: #ccc;
   font-size: 26rpx;
-  line-height: 1.8;
+  line-height: 1.82;
   white-space: pre-wrap;
 }

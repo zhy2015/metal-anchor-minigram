@@ -10,11 +10,11 @@ var getSummaryText = function(result) {
 var getDetailText = function(result) {
   if (!result) return '获取失败';
   if (typeof result === 'string') return result;
-  
+
   if (typeof result === 'object' && result.length !== undefined && result[0]) {
     return result[0].content || result[0].title || '';
   }
-  
+
   if (result.core_architecture && result.core_architecture.blueprint_summary) return result.core_architecture.blueprint_summary;
   if (result.overall_assessment) return result.overall_assessment;
   if (result.core_contradiction) return result.core_contradiction;
@@ -23,7 +23,7 @@ var getDetailText = function(result) {
   if (result.dynamics) return result.dynamics;
   if (result.analysis && result.analysis.content) return result.analysis.content;
   if (result.content) return result.content;
-  
+
   return '该推演结果不支持纯文本展示或获取失败';
 }
 module.exports = {
@@ -32,121 +32,120 @@ module.exports = {
 };
 </wxs>
 
-<view class="container">
-  <view class="header-section">
-    <text class="title-text">我的档案</text>
+<view class="container page-shell">
+  <view class="ambient-field">
+    <view class="ambient-orb orb-a"></view>
+    <view class="ambient-orb orb-b"></view>
+    <view class="ambient-orb orb-c"></view>
+    <view class="ambient-particle particle-a"></view>
+    <view class="ambient-particle particle-b"></view>
+    <view class="ambient-particle particle-c"></view>
+    <view class="ambient-particle particle-d"></view>
   </view>
 
-  <!-- 个人基础信息区 -->
-  <view class="profile-card glass-effect">
+  <view class="header-section">
+    <text class="page-kicker">个人图谱</text>
+    <text class="title-text title-song">我的档案</text>
+  </view>
+
+  <view class="profile-card glass-effect zen-card">
+    <view class="profile-glow"></view>
     <view class="profile-header">
-      <view class="avatar-box">
-        <text class="avatar-icon">👤</text>
+      <view class="avatar-frame">
+        <view class="avatar-ring avatar-ring-outer"></view>
+        <view class="avatar-ring avatar-ring-inner"></view>
+        <view class="avatar-core">
+          <text class="avatar-icon">档</text>
+        </view>
       </view>
+
       <view class="info-box">
         <block wx:if="{{userInfo}}">
-          <text class="user-name">{{userInfo.name || '心智探索者'}}</text>
+          <text class="user-name title-song">{{userInfo.name || '心智探索者'}}</text>
           <view class="tags-row">
             <text class="tag-pill">{{userInfo.gender === 'male' ? '男' : '女'}}</text>
-            <text class="tag-pill" wx:if="{{userInfo.birthDateStr}}">{{userInfo.birthDateStr}}</text>
             <text class="tag-pill premium" wx:if="{{userProfile.promoter.is_promoter}}">Lv.{{userProfile.promoter.level}} 代理</text>
+          </view>
+          <view class="birth-meta-card" wx:if="{{profileBirthDate}}">
+            <text class="birth-meta-script">{{profileMysticPattern}}</text>
+            <view class="birth-meta-line">
+              <text class="birth-meta-label">生辰</text>
+              <text class="birth-meta-date">{{profileBirthDate}}</text>
+            </view>
+            <text class="birth-meta-time" wx:if="{{profileBirthTime}}">{{profileBirthTime}}</text>
           </view>
         </block>
         <block wx:else>
           <text class="user-name">未完善心智档案</text>
-          <text class="hint-text">请在首页点击头像完善信息</text>
+          <text class="hint-text">先补齐生辰，图谱才会亮起。</text>
         </block>
       </view>
-      <view class="edit-btn" bindtap="editProfile">
-        <text>编辑</text>
+
+      <view class="edit-btn ghost-btn" bindtap="editProfile">
+        <text>修整</text>
       </view>
     </view>
   </view>
 
-  <!-- 钱包与分销区 -->
-  <view class="wallet-section glass-effect">
+  <view class="wallet-section glass-effect zen-card">
     <view class="wallet-item">
+      <view class="wallet-crest">
+        <text class="wallet-crest-text">灵</text>
+      </view>
       <text class="wallet-label">灵石余额</text>
       <text class="wallet-value">{{userProfile.wallet.coin_balance || 0}}</text>
-      <text class="wallet-action">去充值</text>
+      <text class="wallet-action ghost-btn">获取灵力</text>
     </view>
     <view class="wallet-divider"></view>
     <view class="wallet-item">
-      <text class="wallet-label">可提现佣金</text>
-      <text class="wallet-value cash">¥ {{userProfile.wallet.cash_balance_yuan || '0.00'}}</text>
-      <text class="wallet-action">去提现</text>
+      <view class="wallet-crest">
+        <text class="wallet-crest-text">缘</text>
+      </view>
+      <text class="wallet-label">机缘结算</text>
+      <text class="wallet-value cash">¥ {{userProfile.wallet.cash_balance_yuan || 0}}</text>
+      <text class="wallet-action ghost-btn">去提现</text>
     </view>
     <view class="wallet-divider"></view>
     <view class="wallet-item promoter-entry" bindtap="goToPromoterCenter">
+      <view class="wallet-crest">
+        <text class="wallet-crest-text">引</text>
+      </view>
       <text class="wallet-label">推广中心</text>
-      <text class="wallet-value icon">🔗</text>
+      <text class="wallet-value promoter-value">入口</text>
       <text class="wallet-action">{{userProfile.promoter.is_promoter ? '查看收益' : '申请加入'}}</text>
     </view>
   </view>
 
-  <!-- 历史记录区 -->
-  <view class="history-section">
-    <text class="section-title">测算历史</text>
-    
-    <scroll-view scroll-y class="history-list" wx:if="{{historyData.length > 0}}">
-      <block wx:for="{{historyData}}" wx:key="id">
-        <view class="record-card glass-effect" bindtap="viewDetail" data-id="{{item.id}}">
-          <view class="card-header">
-            <view class="module-info">
-              <text class="module-name">{{item.module}}</text>
-              <text class="record-date">{{item.dateStr}}</text>
-            </view>
-            <view class="delete-btn" catchtap="deleteHistory" data-id="{{item.id}}">
-              <text>🗑️</text>
-            </view>
-          </view>
-          <view class="card-summary">
-            <text class="summary-text">{{fmt.getSummaryText(item.result)}}</text>
-          </view>
-        </view>
-      </block>
-    </scroll-view>
-
-    <view class="empty-state" wx:else>
-      <text class="empty-icon">📂</text>
-      <text class="empty-text">暂无付费推演档案</text>
-    </view>
-  </view>
-
-  <!-- 详情弹窗 -->
   <view class="modal-container {{showDetailModal ? 'show' : ''}}">
     <view class="modal-mask" bindtap="closeDetailModal"></view>
-    <view class="modal-content glass-effect detail-modal">
+    <view class="modal-content glass-effect detail-modal zen-card">
       <view class="modal-header">
-        <text class="modal-title">{{currentDetail.module}}</text>
+        <text class="modal-title title-song">{{currentDetail.module}}</text>
         <text class="modal-subtitle">{{currentDetail.dateStr}}</text>
       </view>
       <scroll-view scroll-y class="modal-body detail-body">
         <text class="detail-text" user-select>{{fmt.getDetailText(currentDetail.result)}}</text>
       </scroll-view>
       <view class="modal-footer">
-        <button class="modal-btn confirm-btn" bindtap="closeDetailModal">关闭</button>
+        <button class="modal-btn confirm-btn ghost-btn" hover-class="ghost-btn-hover" bindtap="closeDetailModal">关闭</button>
       </view>
     </view>
   </view>
 
-  <!-- Modal: 编辑档案 -->
   <view class="modal-container {{showEditModal ? 'show' : ''}}">
     <view class="modal-mask" bindtap="closeEditModal"></view>
-    <view class="modal-content glass-effect">
+    <view class="modal-content glass-effect zen-card">
       <view class="modal-header">
-        <text class="modal-title">完善心智档案</text>
+        <text class="modal-title title-song">完善心智档案</text>
         <text class="modal-subtitle">建立专属底层逻辑模型</text>
       </view>
 
       <view class="modal-body">
-        <!-- 姓名输入 -->
         <view class="input-group">
           <text class="input-label">姓名/称呼</text>
           <input class="input-field" placeholder="请输入你的名字" placeholder-class="input-placeholder" value="{{userName}}" bindinput="onNameInput" />
         </view>
 
-        <!-- 性别选择 -->
         <view class="input-group">
           <text class="input-label">生理性别</text>
           <view class="gender-radio-group">
@@ -159,7 +158,6 @@ module.exports = {
           </view>
         </view>
 
-        <!-- 出生时间选择 -->
         <view class="input-group">
           <text class="input-label">出生时间 (公历)</text>
           <picker mode="multiSelector" range="{{dateRange}}" bindchange="onBirthDateChange" bindcolumnchange="onBirthDateColumnChange" value="{{dateIndex}}">
@@ -172,8 +170,8 @@ module.exports = {
       </view>
 
       <view class="modal-footer">
-        <button class="modal-btn cancel-btn" bindtap="closeEditModal">取消</button>
-        <button class="modal-btn confirm-btn" bindtap="confirmEditInfo">保存档案</button>
+        <button class="modal-btn cancel-btn ghost-btn" hover-class="ghost-btn-hover" bindtap="closeEditModal">取消</button>
+        <button class="modal-btn confirm-btn ghost-btn" hover-class="ghost-btn-hover" bindtap="confirmEditInfo">保存档案</button>
       </view>
     </view>
   </view>

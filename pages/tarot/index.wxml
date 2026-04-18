@@ -1,4 +1,4 @@
-<view class="container">
+<view class="container page-shell">
   <view class="nav-bar">
     <view class="back-btn" bindtap="goBack">
       <text class="back-icon">←</text>
@@ -7,19 +7,19 @@
   </view>
 
   <view class="header">
-    <text class="title">潜意识投射</text>
+    <text class="title title-song">潜意识投射</text>
     <text class="subtitle">直面内心的镜像</text>
   </view>
 
-  <view class="intro-box">
+  <view class="intro-box zen-card">
     <text class="intro-text">闭上眼睛，深呼吸三次，在心中默念你想探索的问题。\n然后点击「抽牌」，让潜意识为你选出三张指引之牌。</text>
   </view>
 
-  <view class="card">
-    <view class="card-title">写下你的问题（可选）</view>
+  <view class="card zen-card">
+    <view class="card-title title-song">写下你的问题（可选）</view>
     <textarea class="textarea-field" placeholder="例如：我最近面临一个重要的职业选择，内心很纠结..." model:value="{{question}}" />
 
-    <view class="card-title" style="margin-top: 40rpx;">你的三张指引牌</view>
+    <view class="card-title title-song" style="margin-top: 40rpx;">你的三张指引牌</view>
     
     <view class="cards-display">
       <block wx:for="{{drawnCards}}" wx:key="index">
@@ -50,18 +50,18 @@
 
     <!-- 交互折叠按钮 -->
     <view class="action-area">
-      <button class="action-btn draw-btn" bindtap="drawAllCards" wx:if="{{!allRevealed}}">🔮 一键抽取三张牌</button>
-      
-      <block wx:else>
-        <button class="action-btn analyze-btn fade-in" bindtap="analyzeProjection" loading="{{loading}}" wx:if="{{!showResult}}">✨ 开始潜意识解读</button>
-        <button class="action-btn reset-btn fade-in" bindtap="resetCards" wx:else>🔄 重新洗牌</button>
-      </block>
+        <button class="action-btn draw-btn ghost-btn" hover-class="ghost-btn-hover" bindtap="drawAllCards" wx:if="{{!allRevealed}}">一键抽取三张牌</button>
+
+        <block wx:else>
+          <button class="action-btn analyze-btn fade-in ghost-btn" hover-class="ghost-btn-hover" bindtap="analyzeProjection" loading="{{loading}}" wx:if="{{!showResult}}">开始潜意识解读</button>
+          <button class="action-btn reset-btn fade-in ghost-btn" hover-class="ghost-btn-hover" bindtap="resetCards" wx:else>重新洗牌</button>
+        </block>
+      </view>
     </view>
-  </view>
 
   <!-- 解读结果 -->
-  <view class="result-card {{showResult ? 'show' : ''}}" wx:if="{{showResult}}">
-    <view class="result-title">🔮 解读报告</view>
+  <view class="result-card zen-card {{showResult ? 'show' : ''}}" wx:if="{{showResult}}">
+    <view class="result-title title-song">解读报告</view>
     
     <view class="insight-block" wx:for="{{analysisResult}}" wx:key="index">
       <view class="insight-title">{{item.title}}</view>

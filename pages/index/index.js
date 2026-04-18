@@ -1,37 +1,69 @@
-// pages/index/index.js
 const app = getApp();
+const ENERGY_CANVAS_MAX_DPR = 2;
+const ENERGY_FRAME_MS = 16;
+const ENERGY_TAU = Math.PI * 2;
+const INNER_LAYER_COUNT = 3;
+const OUTER_LAYER_COUNT = 6;
+const INNER_PULSE_MS = 4000;
+const OUTER_PULSE_MS = 6000;
+
+function clamp(value, min, max) {
+  return Math.max(min, Math.min(max, value));
+}
+
+function lerp(start, end, amount) {
+  return start + (end - start) * amount;
+}
+
+function pulseWave(now, duration, phase = 0) {
+  return (Math.sin((now / duration) * ENERGY_TAU + phase) + 1) * 0.5;
+}
+
+function buildLayerAnchorAngle(layer, index, count) {
+  const baseAngle = (ENERGY_TAU / Math.max(count, 1)) * index;
+
+  if (layer === 'inner') {
+    const offsets = [-0.32, 0.14, 0.38];
+    return baseAngle + (offsets[index] || 0);
+  }
+
+  const offsets = [-0.12, 0.05, 0.16, -0.08, 0.11, -0.06];
+  return baseAngle + (offsets[index] || 0);
+}
 
 Page({
   data: {
     currentDate: '',
     displayEnergy: 0,
-    userName: '', // 新增
-    userGender: '', // 新增
+    energyFieldState: 'diffuse',
+    energyGlowOpacity: 0.4,
+    energyFieldScale: 0.92,
+    showEnergyCanvas: true,
+    userName: '',
+    userGender: '',
     dailyData: {
       energy_index: 0,
       core_keyword: '加载中...',
       do_advice: '...',
       dont_advice: '...',
       lucky_anchor: '...',
-      narrative: '' // 新增 narrative 字段
+      narrative: ''
     },
     loading: false,
-    showDetail: false, // 控制 Bottom Sheet 显示
-    showBirthModal: false, // 控制生日设置弹窗
-    showPayModal: false, // 控制付费解锁弹窗
-    currentPayModule: null, // 当前要支付的模块信息
-    
-    // 日期选择器相关 (与 Bazi 模块保持一致)
-    dateRange: [[], [], [], []], 
+    showDetail: false,
+    showBirthModal: false,
+    showPayModal: false,
+    currentPayModule: null,
+    dateRange: [[], [], [], []],
     dateIndex: [0, 0, 0, 0],
     birthDateStr: '',
-    
     modules: [
       {
         id: 'bazi',
         name: '生命说明书',
         desc: '解码你的出厂设置与天赋蓝图',
-        bgImage: 'https://ly-1367377246.cos.ap-guangzhou.myqcloud.com/metal-anchor/bazi.jpeg',
+        bgImage: '/assets/ui-pack/module-bazi.png',
+        iconImage: '/assets/ui-pack/module-bazi.png',
         path: '/pages/bazi/index',
         isLarge: true,
         price: '19'
@@ -40,7 +72,8 @@ Page({
         id: 'hand',
         name: '灵觉手相',
         desc: '掌纹肌理的岁月密码',
-        bgImage: 'https://ly-1367377246.cos.ap-guangzhou.myqcloud.com/metal-anchor/HandAnalysis.jpg',
+        bgImage: '/assets/ui-pack/module-hand.png',
+        iconImage: '/assets/ui-pack/module-hand.png',
         path: '/pages/hand/index',
         isLarge: false,
         price: '19'
@@ -49,7 +82,8 @@ Page({
         id: 'face',
         name: '玄机面相',
         desc: '五官气色的隐秘启示',
-        bgImage: 'https://ly-1367377246.cos.ap-guangzhou.myqcloud.com/metal-anchor/FaceAnalysis.jpg',
+        bgImage: '/assets/ui-pack/module-face.png',
+        iconImage: '/assets/ui-pack/module-face.png',
         path: '/pages/face/index',
         isLarge: false,
         price: '19'
@@ -58,7 +92,8 @@ Page({
         id: 'tarot',
         name: '潜意识投射',
         desc: '直面内心的镜像',
-        bgImage: 'https://ly-1367377246.cos.ap-guangzhou.myqcloud.com/metal-anchor/tarot.jpg',
+        bgImage: '/assets/ui-pack/module-tarot.png',
+        iconImage: '/assets/ui-pack/module-tarot.png',
         path: '/pages/tarot/index',
         isLarge: false,
         price: '9'
@@ -67,7 +102,8 @@ Page({
         id: 'dream',
         name: '梦境解码器',
         desc: '解析潜意识信号',
-        bgImage: 'https://ly-1367377246.cos.ap-guangzhou.myqcloud.com/metal-anchor/dream.jpg',
+        bgImage: '/assets/ui-pack/module-dream.png',
+        iconImage: '/assets/ui-pack/module-dream.png',
         path: '/pages/dream/index',
         isLarge: false,
         price: '9'
@@ -76,7 +112,8 @@ Page({
         id: 'decision',
         name: '决策推演',
         desc: '时空态势感知',
-        bgImage: 'https://ly-1367377246.cos.ap-guangzhou.myqcloud.com/metal-anchor/decision.jpg',
+        bgImage: '/assets/ui-pack/module-decision.png',
+        iconImage: '/assets/ui-pack/module-decision.png',
         path: '/pages/decision/index',
         isLarge: false,
         price: '9'
@@ -85,10 +122,12 @@ Page({
         id: 'relationship',
         name: '亲密关系',
         desc: '双人磁场动力学',
-        bgImage: 'https://ly-1367377246.cos.ap-guangzhou.myqcloud.com/metal-anchor/relationship.jpg',
+        bgImage: '/assets/ui-pack/module-relationship.png',
+        iconImage: '/assets/ui-pack/module-relationship.png',
         path: '/pages/relationship/index',
         isLarge: false,
-        price: '9'
+        price: '9',
+        isRelationship: true
       }
     ]
   },
@@ -102,8 +141,41 @@ Page({
     this.fetchDailyAnchor();
   },
 
+  onReady() {
+    if (this.data.showEnergyCanvas) {
+      this.setupEnergyCanvas();
+    }
+  },
+
+  onShow() {
+    if (!this.data.showEnergyCanvas) {
+      return;
+    }
+
+    if (this.energyScene) {
+      this.resumeEnergyAnimation();
+      return;
+    }
+
+    this.setupEnergyCanvas();
+  },
+
+  onHide() {
+    this.pauseEnergyAnimation();
+  },
+
+  onUnload() {
+    this.pauseEnergyAnimation();
+    this.energyScene = null;
+    this.energySceneInitPromise = null;
+
+    if (this.timer) {
+      clearInterval(this.timer);
+      this.timer = null;
+    }
+  },
+
   handleInvite(inviterId) {
-    // 延迟一点执行，确保用户体系已经初始化 (真实场景应该是登录后执行)
     setTimeout(() => {
       wx.request({
         url: `${app.globalData.baseUrl}/api/user/bind_inviter`,
@@ -119,30 +191,657 @@ Page({
     }, 1500);
   },
 
-  // 初始化日期选择器数据
   initDateRange() {
     const years = [];
     const months = [];
     const days = [];
     const hours = [];
-    
     const currentYear = new Date().getFullYear();
+
     for (let i = currentYear; i >= 1900; i--) years.push(i + '年');
     for (let i = 1; i <= 12; i++) months.push(i + '月');
     for (let i = 1; i <= 31; i++) days.push(i + '日');
     for (let i = 0; i < 24; i++) hours.push(i + ':00');
-    
+
     this.setData({
       dateRange: [years, months, days, hours],
-      dateIndex: [30, 0, 0, 12] // 默认选中 1990左右
+      dateIndex: [30, 0, 0, 12]
     });
   },
 
-  // 弹窗逻辑
+  async setupEnergyCanvas() {
+    if (this.energyScene && this.energyScene.ctx) {
+      this.resumeEnergyAnimation();
+      return true;
+    }
+
+    if (this.energySceneInitPromise) {
+      return this.energySceneInitPromise;
+    }
+
+    this.energySceneInitPromise = new Promise((resolve) => {
+      const query = wx.createSelectorQuery();
+      query.select('#energyCanvas').fields({ node: true, size: true }).exec((res) => {
+        const canvasInfo = res && res[0];
+
+        if (!canvasInfo || !canvasInfo.node) {
+          console.warn('Energy canvas not found');
+          this.energySceneInitPromise = null;
+          resolve(false);
+          return;
+        }
+
+        const canvas = canvasInfo.node;
+        const ctx = canvas.getContext('2d');
+        const systemInfo = wx.getSystemInfoSync();
+        const dpr = Math.min(systemInfo.pixelRatio || 1, ENERGY_CANVAS_MAX_DPR);
+        const width = canvasInfo.width;
+        const height = canvasInfo.height;
+
+        canvas.width = width * dpr;
+        canvas.height = height * dpr;
+        ctx.scale(dpr, dpr);
+
+        const initialEnergy = Number(this.data.displayEnergy || this.data.dailyData.energy_index || 0);
+        const particleCount = this.getEnergyParticleCount(systemInfo);
+
+        this.energyScene = {
+          canvas,
+          ctx,
+          width,
+          height,
+          dpr,
+          particleCount,
+          particles: this.createEnergyParticles(particleCount, width, height),
+          active: false,
+          frameHandle: null,
+          frameMode: 'timeout',
+          lastFrameAt: 0,
+          currentEnergy: initialEnergy,
+          targetEnergy: initialEnergy
+        };
+
+        this.resumeEnergyAnimation();
+        this.energySceneInitPromise = null;
+        resolve(true);
+      });
+    });
+
+    return this.energySceneInitPromise;
+  },
+
+  getEnergyParticleCount(systemInfo = {}) {
+    void systemInfo;
+    return INNER_LAYER_COUNT + OUTER_LAYER_COUNT;
+  },
+
+  createEnergyParticles(count, width, height) {
+    void count;
+    const particles = [];
+    const layers = [
+      {
+        name: 'inner',
+        count: INNER_LAYER_COUNT,
+        pulseBase: INNER_PULSE_MS,
+        sizeMin: 4.8,
+        sizeJitter: 1.8,
+        haloMin: 4.8,
+        haloJitter: 1.7,
+        coreMin: 0.62,
+        coreJitter: 0.16,
+        driftMin: 4.2,
+        driftJitter: 4.2
+      },
+      {
+        name: 'outer',
+        count: OUTER_LAYER_COUNT,
+        pulseBase: OUTER_PULSE_MS,
+        sizeMin: 3.1,
+        sizeJitter: 1.1,
+        haloMin: 3.2,
+        haloJitter: 1.3,
+        coreMin: 0.36,
+        coreJitter: 0.18,
+        driftMin: 6.4,
+        driftJitter: 5.4
+      }
+    ];
+
+    layers.forEach((layer) => {
+      for (let index = 0; index < layer.count; index += 1) {
+        const isInner = layer.name === 'inner';
+        const particle = {
+          layer: layer.name,
+          slotIndex: index,
+          slotCount: layer.count,
+          x: 0,
+          y: 0,
+          vx: 0,
+          vy: 0,
+          size: layer.sizeMin + Math.random() * layer.sizeJitter,
+          coreAlpha: layer.coreMin + Math.random() * layer.coreJitter,
+          haloScale: layer.haloMin + Math.random() * layer.haloJitter,
+          brightness: isInner ? 0.84 + Math.random() * 0.18 : 0.58 + Math.random() * 0.2,
+          pulseDuration: layer.pulseBase * (0.9 + Math.random() * 0.2),
+          pulsePhase: Math.random() * ENERGY_TAU,
+          pulseDepth: isInner ? 0.82 + Math.random() * 0.22 : 0.56 + Math.random() * 0.18,
+          baseAngle: buildLayerAnchorAngle(layer.name, index, layer.count),
+          angleJitter: isInner ? 0.18 + Math.random() * 0.12 : 0.08 + Math.random() * 0.08,
+          angleDriftSpeed: isInner ? 0.00018 + Math.random() * 0.00008 : 0.00012 + Math.random() * 0.00006,
+          angleDriftPhase: Math.random() * ENERGY_TAU,
+          radiusBias: isInner ? 0.92 + Math.random() * 0.18 : 0.9 + Math.random() * 0.14,
+          ellipseX: isInner ? 0.92 + Math.random() * 0.16 : 0.94 + Math.random() * 0.12,
+          ellipseY: isInner ? 0.88 + Math.random() * 0.14 : 0.9 + Math.random() * 0.1,
+          driftRange: layer.driftMin + Math.random() * layer.driftJitter,
+          driftPhaseX: Math.random() * ENERGY_TAU,
+          driftPhaseY: Math.random() * ENERGY_TAU,
+          driftSpeedX: isInner ? 0.00028 + Math.random() * 0.0001 : 0.0002 + Math.random() * 0.00008,
+          driftSpeedY: isInner ? 0.00024 + Math.random() * 0.00008 : 0.00017 + Math.random() * 0.00008,
+          swirlPhase: Math.random() * ENERGY_TAU,
+          swirlMix: 0.52 + Math.random() * 0.42
+        };
+
+        this.resetEnergyParticle(particle, width, height);
+        particles.push(particle);
+      }
+    });
+
+    return particles;
+  },
+
+  resetEnergyParticle(particle, width, height) {
+    const centerX = width * 0.5;
+    const centerY = height * 0.52;
+    const baseRadius = particle.layer === 'inner'
+      ? Math.min(width, height) * 0.31
+      : Math.min(width, height) * 0.39;
+
+    particle.x = centerX + Math.cos(particle.baseAngle) * baseRadius * particle.ellipseX;
+    particle.y = centerY + Math.sin(particle.baseAngle) * baseRadius * particle.ellipseY;
+    particle.vx = 0;
+    particle.vy = 0;
+  },
+
+  resumeEnergyAnimation() {
+    if (!this.energyScene) {
+      return;
+    }
+
+    if (this.energyScene.active) {
+      return;
+    }
+
+    this.energyScene.active = true;
+    this.energyScene.lastFrameAt = 0;
+    this.scheduleEnergyFrame();
+  },
+
+  pauseEnergyAnimation() {
+    if (!this.energyScene) {
+      return;
+    }
+
+    this.energyScene.active = false;
+    this.cancelEnergyFrame();
+  },
+
+  scheduleEnergyFrame() {
+    const scene = this.energyScene;
+
+    if (!scene || !scene.active || scene.frameHandle) {
+      return;
+    }
+
+    const tick = (now) => {
+      const latestScene = this.energyScene;
+
+      if (!latestScene) {
+        return;
+      }
+
+      latestScene.frameHandle = null;
+
+      if (!latestScene.active) {
+        return;
+      }
+
+      this.renderEnergyScene(typeof now === 'number' ? now : Date.now());
+      this.scheduleEnergyFrame();
+    };
+
+    if (scene.canvas && typeof scene.canvas.requestAnimationFrame === 'function') {
+      scene.frameMode = 'raf';
+      scene.frameHandle = scene.canvas.requestAnimationFrame(tick);
+      return;
+    }
+
+    scene.frameMode = 'timeout';
+    scene.frameHandle = setTimeout(() => tick(Date.now()), ENERGY_FRAME_MS);
+  },
+
+  cancelEnergyFrame() {
+    const scene = this.energyScene;
+
+    if (!scene || !scene.frameHandle) {
+      return;
+    }
+
+    if (
+      scene.frameMode === 'raf' &&
+      scene.canvas &&
+      typeof scene.canvas.cancelAnimationFrame === 'function'
+    ) {
+      scene.canvas.cancelAnimationFrame(scene.frameHandle);
+    } else {
+      clearTimeout(scene.frameHandle);
+    }
+
+    scene.frameHandle = null;
+  },
+
+  renderEnergyScene(now) {
+    const scene = this.energyScene;
+
+    if (!scene) {
+      return;
+    }
+
+    const frameDelta = scene.lastFrameAt
+      ? clamp((now - scene.lastFrameAt) / 16.67, 0.75, 1.8)
+      : 1;
+
+    scene.lastFrameAt = now;
+    scene.currentEnergy = lerp(
+      scene.currentEnergy,
+      scene.targetEnergy,
+      clamp(0.08 * frameDelta, 0.04, 0.18)
+    );
+
+    const { ctx, width, height, particles } = scene;
+    const field = this.buildEnergyField(scene, now);
+
+    ctx.clearRect(0, 0, width, height);
+    this.drawEnergyBackdrop(scene, now, field);
+
+    particles.forEach((particle) => {
+      this.stepEnergyParticle(scene, particle, now, frameDelta, field);
+    });
+
+    this.drawEnergyConstellation(
+      scene,
+      particles.filter((particle) => particle.layer === 'outer'),
+      {
+        fillStyle: `rgba(185, 150, 103, ${0.014 + field.energyRatio * 0.02})`,
+        strokeStyle: `rgba(220, 196, 154, ${0.04 + field.energyRatio * 0.06})`,
+        lineWidth: Math.max(0.9, field.minSize * 0.004),
+        shadowBlur: field.minSize * 0.05,
+        shadowColor: `rgba(220, 196, 154, ${0.08 + field.energyRatio * 0.04})`
+      }
+    );
+    this.drawEnergyConstellation(
+      scene,
+      particles.filter((particle) => particle.layer === 'inner'),
+      {
+        fillStyle: `rgba(242, 234, 219, ${0.026 + field.energyRatio * 0.034})`,
+        strokeStyle: `rgba(255, 248, 238, ${0.08 + field.energyRatio * 0.1})`,
+        lineWidth: Math.max(1.1, field.minSize * 0.005),
+        shadowBlur: field.minSize * 0.08,
+        shadowColor: `rgba(255, 247, 236, ${0.12 + field.energyRatio * 0.08})`
+      }
+    );
+
+    particles.forEach((particle) => {
+      this.drawEnergyParticle(scene, particle, now, field);
+    });
+  },
+
+  buildEnergyField(scene, now) {
+    const { width, height, currentEnergy } = scene;
+    const minSize = Math.min(width, height);
+    const energyRatio = clamp(currentEnergy / 100, 0, 1);
+    const centerX = width * 0.5;
+    const centerY = height * 0.52;
+    const sharedDriftX = Math.sin(now * 0.00009 + 0.6) * lerp(minSize * 0.026, minSize * 0.012, energyRatio);
+    const sharedDriftY = Math.cos(now * 0.00007 + 1.2) * lerp(minSize * 0.022, minSize * 0.011, energyRatio);
+
+    return {
+      minSize,
+      energyRatio,
+      centerX,
+      centerY,
+      coreLimit: minSize * 0.245,
+      outerLimit: minSize * 0.46,
+      inner: {
+        centerX: centerX + sharedDriftX * 0.42 + Math.cos(now * 0.00017 + 0.4) * minSize * 0.01,
+        centerY: centerY + sharedDriftY * 0.42 + Math.sin(now * 0.00015 + 1.9) * minSize * 0.008,
+        rotation: -now * 0.000045 + Math.sin(now * 0.00013 + 1.2) * 0.18,
+        baseRadius: lerp(minSize * 0.34, minSize * 0.29, energyRatio),
+        scatter: lerp(minSize * 0.038, minSize * 0.018, energyRatio),
+        breathAmplitude: lerp(minSize * 0.012, minSize * 0.032, energyRatio),
+        glowBoost: lerp(0.92, 1.48, energyRatio),
+        looseness: lerp(1.18, 0.78, energyRatio)
+      },
+      outer: {
+        centerX: centerX + sharedDriftX * 0.9 + Math.cos(now * 0.00006 + 1.7) * minSize * 0.015,
+        centerY: centerY + sharedDriftY * 0.9 + Math.sin(now * 0.00008 + 2.1) * minSize * 0.012,
+        rotation: now * 0.000072 + Math.sin(now * 0.00011 + 0.4) * 0.16,
+        baseRadius: lerp(minSize * 0.42, minSize * 0.35, energyRatio),
+        scatter: lerp(minSize * 0.052, minSize * 0.024, energyRatio),
+        breathAmplitude: lerp(minSize * 0.01, minSize * 0.024, energyRatio),
+        glowBoost: lerp(0.78, 1.12, energyRatio),
+        looseness: lerp(1.28, 0.88, energyRatio)
+      }
+    };
+  },
+
+  drawEnergyBackdrop(scene, now, field) {
+    const { ctx, width, height } = scene;
+    const { energyRatio, centerX, centerY, inner, outer, minSize } = field;
+
+    const fieldGlow = ctx.createRadialGradient(
+      width * 0.44,
+      height * 0.42,
+      0,
+      width * 0.5,
+      height * 0.52,
+      width * 0.5
+    );
+    fieldGlow.addColorStop(0, `rgba(242, 234, 219, ${0.04 + energyRatio * 0.08})`);
+    fieldGlow.addColorStop(0.4, `rgba(185, 150, 103, ${0.08 + energyRatio * 0.09})`);
+    fieldGlow.addColorStop(1, 'rgba(8, 12, 15, 0)');
+    ctx.fillStyle = fieldGlow;
+    ctx.fillRect(0, 0, width, height);
+
+    const undercurrent = ctx.createLinearGradient(
+      width * 0.12,
+      height * 0.76,
+      width * 0.88,
+      height * 0.24
+    );
+    undercurrent.addColorStop(0, 'rgba(12, 18, 22, 0)');
+    undercurrent.addColorStop(0.42, `rgba(74, 92, 102, ${0.04 + energyRatio * 0.04})`);
+    undercurrent.addColorStop(1, 'rgba(12, 18, 22, 0)');
+    ctx.fillStyle = undercurrent;
+    ctx.fillRect(0, 0, width, height);
+
+    ctx.save();
+    ctx.translate(outer.centerX, outer.centerY);
+    ctx.rotate(outer.rotation * 0.38);
+    ctx.scale(1.1, 0.78);
+    const outerAura = ctx.createRadialGradient(
+      0,
+      0,
+      outer.baseRadius * 0.18,
+      0,
+      0,
+      outer.baseRadius * 1.28
+    );
+    outerAura.addColorStop(0, `rgba(220, 196, 154, ${0.06 + energyRatio * 0.04})`);
+    outerAura.addColorStop(0.5, `rgba(185, 150, 103, ${0.08 + energyRatio * 0.08})`);
+    outerAura.addColorStop(1, 'rgba(185, 150, 103, 0)');
+    ctx.fillStyle = outerAura;
+    ctx.beginPath();
+    ctx.arc(0, 0, outer.baseRadius * 1.28, 0, ENERGY_TAU);
+    ctx.fill();
+    ctx.restore();
+
+    ctx.save();
+    ctx.translate(inner.centerX, inner.centerY);
+    ctx.rotate(inner.rotation * -0.52);
+    ctx.scale(1.02, 0.84);
+    const innerAura = ctx.createRadialGradient(
+      0,
+      0,
+      inner.baseRadius * 0.14,
+      0,
+      0,
+      inner.baseRadius * 1.18
+    );
+    innerAura.addColorStop(0, `rgba(255, 248, 238, ${0.08 + energyRatio * 0.08})`);
+    innerAura.addColorStop(0.48, `rgba(242, 234, 219, ${0.08 + energyRatio * 0.12})`);
+    innerAura.addColorStop(1, 'rgba(242, 234, 219, 0)');
+    ctx.fillStyle = innerAura;
+    ctx.beginPath();
+    ctx.arc(0, 0, inner.baseRadius * 1.18, 0, ENERGY_TAU);
+    ctx.fill();
+    ctx.restore();
+
+    const centerVeil = ctx.createRadialGradient(
+      centerX,
+      centerY,
+      minSize * 0.04,
+      centerX,
+      centerY,
+      minSize * 0.24
+    );
+    centerVeil.addColorStop(0, `rgba(255, 250, 242, ${0.06 + energyRatio * 0.08})`);
+    centerVeil.addColorStop(1, 'rgba(255, 250, 242, 0)');
+    ctx.fillStyle = centerVeil;
+    ctx.fillRect(0, 0, width, height);
+
+    ctx.save();
+    ctx.translate(centerX, centerY);
+    ctx.rotate(Math.sin(now * 0.00006 + 0.8) * 0.18);
+    const veil = ctx.createLinearGradient(-minSize * 0.32, 0, minSize * 0.32, 0);
+    veil.addColorStop(0, 'rgba(242, 234, 219, 0)');
+    veil.addColorStop(0.46, `rgba(242, 234, 219, ${0.02 + energyRatio * 0.04})`);
+    veil.addColorStop(1, 'rgba(242, 234, 219, 0)');
+    ctx.fillStyle = veil;
+    ctx.fillRect(-minSize * 0.34, -minSize * 0.24, minSize * 0.68, minSize * 0.48);
+    ctx.restore();
+  },
+
+  drawEnergyConstellation(scene, particles, style = {}) {
+    if (!scene || particles.length < 3) {
+      return;
+    }
+
+    const { ctx } = scene;
+    const ordered = [...particles].sort((left, right) => left.slotIndex - right.slotIndex);
+    const firstMidX = (ordered[0].x + ordered[1].x) * 0.5;
+    const firstMidY = (ordered[0].y + ordered[1].y) * 0.5;
+
+    ctx.save();
+    ctx.beginPath();
+    ctx.moveTo(firstMidX, firstMidY);
+
+    for (let index = 1; index <= ordered.length; index += 1) {
+      const current = ordered[index % ordered.length];
+      const next = ordered[(index + 1) % ordered.length];
+      const midX = (current.x + next.x) * 0.5;
+      const midY = (current.y + next.y) * 0.5;
+      ctx.quadraticCurveTo(current.x, current.y, midX, midY);
+    }
+
+    ctx.closePath();
+
+    if (style.fillStyle) {
+      ctx.fillStyle = style.fillStyle;
+      ctx.fill();
+    }
+
+    ctx.lineWidth = style.lineWidth || 1;
+    ctx.strokeStyle = style.strokeStyle || 'rgba(255, 255, 255, 0.08)';
+    ctx.shadowBlur = style.shadowBlur || 0;
+    ctx.shadowColor = style.shadowColor || style.strokeStyle || 'rgba(255, 255, 255, 0)';
+    ctx.stroke();
+    ctx.restore();
+  },
+
+  stepEnergyParticle(scene, particle, now, frameDelta, field) {
+    const layerField = field[particle.layer];
+    const pulse = pulseWave(now, particle.pulseDuration, particle.pulsePhase);
+    const pulseSwing = (pulse - 0.5) * 2;
+    const angleDrift = Math.sin(now * particle.angleDriftSpeed + particle.angleDriftPhase) * particle.angleJitter;
+    const swirlOffset = Math.cos(now * particle.driftSpeedX + particle.swirlPhase)
+      * layerField.scatter
+      * 0.34
+      * particle.swirlMix;
+    const driftX = Math.cos(now * particle.driftSpeedX + particle.driftPhaseX)
+      * particle.driftRange
+      * layerField.looseness;
+    const driftY = Math.sin(now * particle.driftSpeedY + particle.driftPhaseY)
+      * particle.driftRange
+      * layerField.looseness;
+    const angle = particle.baseAngle + layerField.rotation + angleDrift;
+    const radius = layerField.baseRadius * particle.radiusBias
+      + pulseSwing * layerField.breathAmplitude * particle.pulseDepth
+      + Math.sin(now * particle.driftSpeedY + particle.swirlPhase) * layerField.scatter * 0.32;
+
+    let targetX = layerField.centerX
+      + Math.cos(angle) * radius * particle.ellipseX
+      + Math.cos(angle + Math.PI / 2) * swirlOffset
+      + driftX;
+    let targetY = layerField.centerY
+      + Math.sin(angle) * radius * particle.ellipseY
+      + Math.sin(angle + Math.PI / 2) * swirlOffset * 0.84
+      + driftY;
+
+    const dx = targetX - field.centerX;
+    const dy = targetY - field.centerY;
+    const distance = Math.sqrt(dx * dx + dy * dy) || 1;
+
+    if (distance < field.coreLimit) {
+      const scale = field.coreLimit / distance;
+      targetX = field.centerX + dx * scale;
+      targetY = field.centerY + dy * scale;
+    } else if (distance > field.outerLimit) {
+      const scale = field.outerLimit / distance;
+      targetX = field.centerX + dx * scale;
+      targetY = field.centerY + dy * scale;
+    }
+
+    const spring = particle.layer === 'inner' ? 0.14 : 0.11;
+    const drag = particle.layer === 'inner' ? 0.74 : 0.76;
+    particle.vx = particle.vx * drag + (targetX - particle.x) * spring * frameDelta;
+    particle.vy = particle.vy * drag + (targetY - particle.y) * spring * frameDelta;
+
+    particle.x += particle.vx;
+    particle.y += particle.vy;
+
+    const currentDx = particle.x - field.centerX;
+    const currentDy = particle.y - field.centerY;
+    const currentDistance = Math.sqrt(currentDx * currentDx + currentDy * currentDy) || 1;
+
+    if (currentDistance < field.coreLimit) {
+      const scale = field.coreLimit / currentDistance;
+      particle.x = field.centerX + currentDx * scale;
+      particle.y = field.centerY + currentDy * scale;
+      particle.vx *= 0.4;
+      particle.vy *= 0.4;
+    } else if (currentDistance > field.outerLimit) {
+      const scale = field.outerLimit / currentDistance;
+      particle.x = field.centerX + currentDx * scale;
+      particle.y = field.centerY + currentDy * scale;
+      particle.vx *= 0.55;
+      particle.vy *= 0.55;
+    }
+  },
+
+  drawEnergyParticle(scene, particle, now, field) {
+    const { ctx } = scene;
+    const energyRatio = field.energyRatio;
+    const layerField = field[particle.layer];
+    const isInner = particle.layer === 'inner';
+    const pulse = pulseWave(now, particle.pulseDuration, particle.pulsePhase);
+    const shimmer = pulseWave(now, particle.pulseDuration * 1.68, particle.angleDriftPhase);
+    const glowRadius = particle.size
+      * (
+        particle.haloScale
+        + layerField.glowBoost
+        + pulse * (isInner ? 1.24 : 0.74)
+        + shimmer * 0.32
+      );
+    const glowAlpha = clamp(
+      (
+        (isInner ? 0.18 : 0.1)
+        + energyRatio * (isInner ? 0.22 : 0.12)
+        + pulse * (isInner ? 0.1 : 0.06)
+      ) * particle.coreAlpha * particle.brightness,
+      isInner ? 0.2 : 0.12,
+      isInner ? 0.72 : 0.46
+    );
+    const halo = ctx.createRadialGradient(
+      particle.x,
+      particle.y,
+      0,
+      particle.x,
+      particle.y,
+      glowRadius
+    );
+
+    if (isInner) {
+      halo.addColorStop(0, `rgba(255, 251, 245, ${glowAlpha})`);
+      halo.addColorStop(0.24, `rgba(250, 242, 231, ${glowAlpha * 0.88})`);
+      halo.addColorStop(0.62, `rgba(235, 214, 185, ${glowAlpha * 0.34})`);
+      halo.addColorStop(1, 'rgba(233, 212, 177, 0)');
+    } else {
+      halo.addColorStop(0, `rgba(255, 248, 239, ${glowAlpha})`);
+      halo.addColorStop(0.38, `rgba(236, 214, 182, ${glowAlpha * 0.44})`);
+      halo.addColorStop(1, 'rgba(227, 200, 162, 0)');
+    }
+
+    ctx.save();
+    ctx.fillStyle = halo;
+    ctx.shadowBlur = glowRadius * (isInner ? 0.34 : 0.2);
+    ctx.shadowColor = isInner
+      ? `rgba(255, 247, 236, ${glowAlpha * 0.66})`
+      : `rgba(236, 214, 182, ${glowAlpha * 0.36})`;
+    ctx.beginPath();
+    ctx.arc(particle.x, particle.y, glowRadius, 0, ENERGY_TAU);
+    ctx.fill();
+    ctx.restore();
+
+    const coreRadius = particle.size * (isInner ? 1.04 : 0.94) + pulse * (isInner ? 0.92 : 0.46);
+    const core = ctx.createRadialGradient(
+      particle.x,
+      particle.y,
+      0,
+      particle.x,
+      particle.y,
+      coreRadius
+    );
+    const coreAlpha = clamp(
+      (isInner ? 0.76 : 0.46) + pulse * 0.08 + shimmer * 0.06,
+      isInner ? 0.68 : 0.38,
+      isInner ? 0.96 : 0.78
+    ) * particle.brightness;
+
+    core.addColorStop(0, `rgba(255, 253, 248, ${coreAlpha})`);
+    core.addColorStop(0.68, `rgba(255, 244, 226, ${coreAlpha * 0.66})`);
+    core.addColorStop(1, 'rgba(255, 244, 226, 0)');
+
+    ctx.fillStyle = core;
+    ctx.beginPath();
+    ctx.arc(particle.x, particle.y, coreRadius, 0, ENERGY_TAU);
+    ctx.fill();
+  },
+
+  applyEnergyVisuals(energy) {
+    const normalized = Math.max(0, Math.min(Number(energy) || 0, 100));
+    let energyFieldState = 'diffuse';
+
+    if (normalized >= 75) {
+      energyFieldState = 'focused';
+    } else if (normalized >= 45) {
+      energyFieldState = 'balanced';
+    }
+
+    this.setData({
+      displayEnergy: normalized,
+      energyFieldState,
+      energyGlowOpacity: (0.26 + normalized * 0.0062).toFixed(2),
+      energyFieldScale: (0.9 + normalized * 0.0012).toFixed(2)
+    });
+
+    if (this.energyScene) {
+      this.energyScene.targetEnergy = normalized;
+    }
+  },
+
   openBirthModal() {
-    // 回显已有的信息
     const userInfo = wx.getStorageSync('user_basic_info') || {};
-    this.setData({ 
+    this.setOverlayState({
       showBirthModal: true,
       userName: userInfo.name || '',
       userGender: userInfo.gender || ''
@@ -153,7 +852,15 @@ Page({
   },
 
   closeBirthModal() {
-    this.setData({ showBirthModal: false });
+    this.setOverlayState({ showBirthModal: false });
+  },
+
+  handleHeroTap() {
+    if (this.data.dailyData.core_keyword === '待激活') {
+      this.openBirthModal();
+      return;
+    }
+    this.openDailyDetail();
   },
 
   onNameInput(e) {
@@ -165,14 +872,11 @@ Page({
   },
 
   onBirthDateChange(e) {
-    const val = e.detail.value;
-    this.setData({ dateIndex: val });
+    this.setData({ dateIndex: e.detail.value });
     this.updateBirthDateStr();
   },
 
-  onBirthDateColumnChange(e) {
-    // 简化处理
-  },
+  onBirthDateColumnChange() {},
 
   updateBirthDateStr() {
     const [y, m, d, h] = this.data.dateIndex;
@@ -180,10 +884,9 @@ Page({
     const month = this.data.dateRange[1][m];
     const day = this.data.dateRange[2][d];
     const hour = this.data.dateRange[3][h];
-    const dateStr = `${year}${month}${day} ${hour}`;
-    
+
     this.setData({
-      birthDateStr: dateStr
+      birthDateStr: `${year}${month}${day} ${hour}`
     });
   },
 
@@ -194,32 +897,26 @@ Page({
     if (!this.data.userGender) {
       return wx.showToast({ title: '请选择性别', icon: 'none' });
     }
-
     if (!this.data.birthDateStr) {
       this.updateBirthDateStr();
     }
-    
+
     const dateStr = this.data.birthDateStr;
-    
-    // 1. 组装用户信息并保存到本地缓存
     const userInfo = {
       name: this.data.userName,
       gender: this.data.userGender,
-      birthDate: dateStr
+      birthDate: dateStr,
+      birthDateStr: dateStr
     };
+
     wx.setStorageSync('user_basic_info', userInfo);
-    // 兼容老版本的逻辑
     wx.setStorageSync('user_birth_info', dateStr);
-    
-    // 2. 关闭弹窗
+
     this.closeBirthModal();
-    
-    // 3. 刷新数据
     wx.showToast({ title: '档案建立中...', icon: 'loading' });
     this.fetchDailyAnchor();
   },
 
-  // 更新日期显示
   updateDate(date) {
     const month = date.getMonth() + 1;
     const day = date.getDate();
@@ -228,19 +925,20 @@ Page({
     });
   },
 
-  // 日期选择器回调
   onDateChange(e) {
-    const selectedDateStr = e.detail.value; // YYYY-MM-DD
+    const selectedDateStr = e.detail.value;
     const selectedDate = new Date(selectedDateStr);
-    
+
     this.updateDate(selectedDate);
-    // 这里可以传入 selectedDateStr 重新请求数据
     this.fetchDailyAnchor(selectedDateStr);
   },
 
-  // 打开详情弹窗
   openDailyDetail() {
-    this.setData({ showDetail: true });
+    this.setOverlayState({ showDetail: true });
+  },
+
+  closeDailyDetail() {
+    this.setOverlayState({ showDetail: false });
   },
 
   goToDailyFortune() {
@@ -263,31 +961,30 @@ Page({
   },
 
   goToHistory() {
-    wx.navigateTo({ url: '/pages/history/index' });
+    wx.switchTab({ url: '/pages/history/index' });
   },
 
-  // 关闭详情弹窗
-  closeDailyDetail() {
-    this.setData({ showDetail: false });
-  },
-
-  // 模块跳转
   navigateToModule(e) {
-    // 微信小程序中 bindtap 绑定的元素，如果在子元素上点击，e.currentTarget.dataset 才能获取到绑定的 data-
-    // 如果子元素没有绑定，会向上冒泡。为了安全，如果获取不到可以从 e.target.dataset 中获取
     let dataset = e.currentTarget.dataset;
     if (!dataset.path) {
       dataset = e.target.dataset;
     }
 
     const { path, name, id } = dataset;
-    
     if (!path) {
-       console.error('No path found in dataset', e);
-       return;
+      console.error('No path found in dataset', e);
+      return;
     }
-    
-    // 检查是否已经完善了基本信息
+
+    if (path === 'wip' || path.includes('wip')) {
+      wx.showToast({
+        title: '还在完善，敬请期待',
+        icon: 'none',
+        duration: 2000
+      });
+      return;
+    }
+
     const userInfo = wx.getStorageSync('user_basic_info');
     if (!userInfo || !userInfo.name || !userInfo.birthDate) {
       wx.showModal({
@@ -303,20 +1000,17 @@ Page({
       return;
     }
 
-    // 每次进入模块都需要付费解锁
-    const moduleInfo = this.data.modules.find(m => m.id === id);
+    const moduleInfo = this.data.modules.find((module) => module.id === id);
     if (moduleInfo) {
-      this.setData({
+      this.setOverlayState({
         showPayModal: true,
         currentPayModule: moduleInfo
       });
     }
-    return;
   },
 
-  // 支付逻辑
   closePayModal() {
-    this.setData({ showPayModal: false, currentPayModule: null });
+    this.setOverlayState({ showPayModal: false, currentPayModule: null });
   },
 
   async handlePayment() {
@@ -326,7 +1020,6 @@ Page({
     wx.showLoading({ title: '正在校验灵石...' });
 
     try {
-      // 从后端获取用户资产信息
       const res = await new Promise((resolve, reject) => {
         wx.request({
           url: `${app.globalData.baseUrl}/api/user/profile`,
@@ -341,7 +1034,7 @@ Page({
 
       if (res.statusCode === 200 && res.data.success) {
         const coinBalance = res.data.data.wallet.coin_balance || 0;
-        const requiredCoins = parseInt(module.price);
+        const requiredCoins = parseInt(module.price, 10);
 
         if (coinBalance < requiredCoins) {
           wx.showModal({
@@ -349,18 +1042,13 @@ Page({
             content: `【${module.name}】需要 ${requiredCoins} 灵石，您当前余额为 ${coinBalance} 灵石，请先充值。`,
             showCancel: false
           });
-          this.setData({ showPayModal: false });
+          this.setOverlayState({ showPayModal: false, currentPayModule: null });
           return;
         }
 
-        // 余额充足，允许跳转。实际扣除在后端生成测算结果时发生
         wx.showToast({ title: '校验通过，即将推演', icon: 'success' });
-        
-        this.setData({ 
-          showPayModal: false 
-        });
+        this.setOverlayState({ showPayModal: false, currentPayModule: null });
 
-        // 跳转到对应模块
         setTimeout(() => {
           wx.navigateTo({
             url: module.path,
@@ -385,20 +1073,17 @@ Page({
 
   async fetchDailyAnchor(targetDateStr = null) {
     this.setData({ loading: true });
-    
+
     let birthInfo = wx.getStorageSync('user_birth_info');
-    let userInfo = wx.getStorageSync('user_basic_info');
-    
-    // 防御性编程：确保 birthInfo 是字符串，防止脏数据导致 422 错误
+    const userInfo = wx.getStorageSync('user_basic_info');
+
     if (typeof birthInfo !== 'string') {
       console.warn('Invalid birthInfo type:', typeof birthInfo);
       birthInfo = '';
       wx.removeStorageSync('user_birth_info');
     }
-    
-    // 如果没有出生信息，显示引导状态，不请求 API
+
     if (!birthInfo || !userInfo) {
-      console.log('No birth info found, skipping API request');
       this.setData({
         dailyData: {
           energy_index: 0,
@@ -408,35 +1093,31 @@ Page({
           lucky_anchor: '点击去设置',
           narrative: '你需要先在首页完善【心智档案】（包含姓名、性别和出生时间），才能解锁专属的每日能量指引。'
         },
-        displayEnergy: 0,
         loading: false
       });
+      this.applyEnergyVisuals(0);
       return;
     }
 
-    // 构造请求日期
     let clientDate = targetDateStr;
     if (!clientDate) {
       const now = new Date();
-      clientDate = `${now.getFullYear()}-${(now.getMonth() + 1).toString().padStart(2, '0')}-${now.getDate().toString().padStart(2, '0')}`;
+      clientDate = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
     }
 
-    // 1. 检查本地缓存
     const cacheKey = `daily_anchor_${clientDate}`;
     const cachedData = wx.getStorageSync(cacheKey);
-    
+
     if (cachedData) {
-      console.log('Using cached daily anchor data');
       this.setData({
         dailyData: cachedData,
         loading: false
       });
-      this.animateValue(0, cachedData.energy_index, 1000); // 缓存数据动画快一点
+      this.animateValue(0, cachedData.energy_index, 1000);
       return;
     }
 
     try {
-      // 调用后端 API
       const res = await new Promise((resolve, reject) => {
         wx.request({
           url: `${app.globalData.baseUrl}/api/daily-anchor`,
@@ -453,19 +1134,12 @@ Page({
 
       if (res.statusCode === 200 && res.data.success) {
         const result = res.data.result;
-        // 确保 narrative 存在
         if (!result.narrative) {
-           result.narrative = "今日星象显示，你的潜意识正在试图与表意识对话。建议保持开放心态，记录下任何突如其来的灵感。避免在情绪波动时做重大决定。";
+          result.narrative = '今日星象显示，你的潜意识正在试图与表意识对话。建议保持开放心态，记录下任何突如其来的灵感。避免在情绪波动时做重大决定。';
         }
-        
-        // 2. 写入缓存 (有效期至次日0点)
+
         wx.setStorageSync(cacheKey, result);
-        
-        this.setData({
-          dailyData: result
-        });
-        
-        // 启动数字滚动动画
+        this.setData({ dailyData: result });
         this.animateValue(0, result.energy_index, 1500);
       } else if (res.statusCode === 429) {
         wx.showToast({
@@ -476,7 +1150,6 @@ Page({
       } else {
         this.useMockData();
       }
-
     } catch (error) {
       console.error('Fetch daily anchor failed:', error);
       this.useMockData();
@@ -500,54 +1173,49 @@ Page({
     this.animateValue(0, targetEnergy, 1500);
   },
 
-  animateValue(start, end, duration) {
-    let startTimestamp = null;
-    const step = (timestamp) => {
-      if (!startTimestamp) startTimestamp = timestamp;
-      const progress = Math.min((timestamp - startTimestamp) / duration, 1);
-      
-      // easeOutQuart
-      const ease = 1 - Math.pow(1 - progress, 4);
-      
-      const currentVal = Math.floor(progress * (end - start) + start);
-      
-      this.setData({
-        displayEnergy: currentVal
-      });
-      
-      if (progress < 1) {
-        // 小程序中 requestAnimationFrame 是全局函数，不需要 this
-        this.animationFrameId = this.animate(this, step); 
-        // 修正: 小程序标准 API 是 canvas.requestAnimationFrame (2.9.0+) 
-        // 但在 Page 实例中，推荐使用 this.animate (Keyframe Animation) 
-        // 或者直接使用全局的 requestAnimationFrame (部分基础库支持)
-        // 最稳妥的方式是使用 setTimeout 模拟或 skyline 下的 worklet
-        
-        // 这里为了兼容性，我们改回最简单的 setTimeout 模拟 rAF
-        // 或者使用小程序的交互动画接口
-        
-        // 重新实现：使用 Timer
-      }
+  setOverlayState(patch = {}) {
+    const overlayKeys = ['showDetail', 'showBirthModal', 'showPayModal'];
+    const nextOverlayVisible = overlayKeys.some((key) => (
+      Object.prototype.hasOwnProperty.call(patch, key) ? patch[key] : this.data[key]
+    ));
+    const nextData = {
+      ...patch,
+      showEnergyCanvas: !nextOverlayVisible
     };
-    
-    // 重新实现：简易版
+
+    if (nextOverlayVisible) {
+      this.pauseEnergyAnimation();
+      this.energyScene = null;
+      this.energySceneInitPromise = null;
+      this.setData(nextData);
+      return;
+    }
+
+    this.setData(nextData, () => {
+      this.setupEnergyCanvas();
+    });
+  },
+
+  animateValue(start, end, duration) {
+    void start;
+    void duration;
     this.simpleAnimate(start, end, duration);
   },
 
   simpleAnimate(start, end, duration) {
-    // 移除频繁的 setData 调用，防止微信小程序出现闪屏和白屏（渲染层通信拥堵导致崩溃）
+    void start;
+    void duration;
     if (this.timer) {
       clearInterval(this.timer);
       this.timer = null;
     }
-    this.setData({ displayEnergy: end });
+    this.applyEnergyVisuals(end);
   },
 
-  // 导航函数
   navToDaily() {
     wx.navigateTo({ url: '/pages/daily-anchor/index' });
   },
-  
+
   navToBazi() {
     wx.navigateTo({ url: '/pages/bazi/index' });
   },
@@ -563,69 +1231,50 @@ Page({
   navToDecision() {
     wx.navigateTo({ url: '/pages/decision/index' });
   },
-  
+
   navToRelationship() {
     wx.navigateTo({ url: '/pages/relationship/index' });
   },
 
-  // 生成海报
   async generatePoster() {
     wx.showLoading({ title: '绘制能量中...' });
-    
+
     try {
-      // 修正：使用相对路径引用工具类
       const { PosterRenderer } = require('../../utils/poster-renderer');
       const { generatePosterData } = require('../../utils/poster-config');
 
-      // 1. 获取 Canvas 节点
       const canvas = await new Promise((resolve) => {
         const query = wx.createSelectorQuery();
-        query.select('#posterCanvas')
-          .fields({ node: true, size: true })
-          .exec((res) => resolve(res[0].node));
+        query.select('#posterCanvas').fields({ node: true, size: true }).exec((res) => resolve(res[0].node));
       });
 
       if (!canvas) throw new Error('Canvas not found');
 
-      // 2. 初始化渲染器
       const dpr = wx.getSystemInfoSync().pixelRatio;
-      // 海报设计尺寸 750x1334 (9:16)
-      // 实际渲染尺寸设为 375x667 (逻辑像素)，内部会自动乘 dpr
       const renderer = new PosterRenderer(canvas, 375, 667, dpr);
-
-      // 3. 生成配置
-      // 小程序码路径 (本地路径)
-      const qrcodePath = '/assets/qrcode.jpg'; 
+      const qrcodePath = '/assets/qrcode.jpg';
       const palette = generatePosterData(this.data.dailyData, qrcodePath, this.data.currentDate);
 
-      // 4. 绘制
       await renderer.draw(palette);
 
-      // 5. 生成临时文件 (canvasToTempFilePath)
-      // 需要在 draw 完成后等待一小段时间或确保绘制完成，Canvas 2D 应该是同步的(绘制指令)但 drawImage 是异步的(await 已处理)
-      
-      // 注意：canvas 2d 导出需要传 canvas 实例
       const tempFilePath = await new Promise((resolve, reject) => {
         wx.canvasToTempFilePath({
-          canvas, // Canvas 2D 必须传这个
-          destWidth: 750, // 输出高分辨率
+          canvas,
+          destWidth: 750,
           destHeight: 1334,
           success: (res) => resolve(res.tempFilePath),
           fail: (err) => reject(err)
         });
       });
 
-      // 6. 保存到相册
       await this.saveToAlbum(tempFilePath);
-
       wx.hideLoading();
       wx.showToast({ title: '已保存到相册', icon: 'success' });
-
     } catch (error) {
       console.error('Poster generation failed:', error);
       wx.hideLoading();
       if (!error.errMsg || !error.errMsg.includes('auth deny')) {
-         wx.showToast({ title: '生成失败', icon: 'none' });
+        wx.showToast({ title: '生成失败', icon: 'none' });
       }
     }
   },
@@ -634,7 +1283,6 @@ Page({
     try {
       await wx.saveImageToPhotosAlbum({ filePath });
     } catch (error) {
-      // 处理权限拒绝
       if (error.errMsg.includes('auth deny') || error.errMsg.includes('auth denied')) {
         wx.showModal({
           title: '提示',
@@ -656,7 +1304,7 @@ Page({
     return {
       title: '来测算你的专属心智档案',
       path: `/pages/index/index?inviter_id=${inviterId}`,
-      imageUrl: '/assets/share-poster.jpg' // 可选
+      imageUrl: '/assets/share-poster.jpg'
     };
   }
 });

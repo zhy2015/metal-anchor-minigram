@@ -1,12 +1,36 @@
 import { addHistory } from '../../utils/history';
 
 const app = getApp();
+const ELEMENT_SEQUENCE = ['water', 'wood', 'fire', 'earth', 'metal'];
+const ELEMENT_SINGLE_IMPRESSIONS = {
+  wood: '木气舒展',
+  fire: '火意渐明',
+  earth: '土厚气定',
+  metal: '金意清峻',
+  water: '水势潜行'
+};
+const ELEMENT_PAIR_IMPRESSIONS = {
+  'water-wood': '水旺木浮',
+  'wood-fire': '木盛火明',
+  'fire-earth': '火暖土厚',
+  'earth-metal': '土厚金藏',
+  'metal-water': '金清水静',
+  'water-fire': '水火既济',
+  'water-earth': '土润水宁',
+  'wood-earth': '木舒土稳',
+  'wood-metal': '木隐金鸣',
+  'fire-metal': '火炼金成'
+};
 
 Page({
   data: {
     dateTimeArray: [],
     dateTime: [],
     birthDisplayText: '',
+    birthDisplayDate: '',
+    birthDisplayTime: '',
+    birthImprintPattern: '',
+    birthImprintTag: '气机待启',
     loading: false,
     showResult: false,
     fortuneClass: 'fortune-neutral',
@@ -15,7 +39,7 @@ Page({
       day_pillars: '',
       fortune_level: '',
       energy_index: 0,
-      core_theme: '',
+      core_theme: '水旺木浮',
       summary: '',
       suitable_actions: [],
       caution_actions: [],
@@ -31,6 +55,7 @@ Page({
   onLoad(options) {
     this.initDateTimePicker();
     this.restoreBirthInfo();
+    this.refreshBirthImprint();
 
     if (options && options.historyId) {
       const history = wx.getStorageSync('history_records') || [];
@@ -91,6 +116,7 @@ Page({
     this.setData({ dateTime: e.detail.value });
     wx.setStorageSync('user_birth_info', e.detail.value);
     this.updateBirthDisplay(e.detail.value);
+    this.refreshBirthImprint();
   },
 
   changeDateTimeColumn(e) {
@@ -101,29 +127,192 @@ Page({
     this.updateBirthDisplay(dateTime);
   },
 
-  updateBirthDisplay(dateTime, dateTimeArray) {
-    const ranges = dateTimeArray || this.data.dateTimeArray;
-    if (!ranges.length || !dateTime || dateTime.length !== 5) return;
+  getBirthParts(dateTime = this.data.dateTime, dateTimeArray = this.data.dateTimeArray) {
+    if (!dateTimeArray.length || !dateTime || dateTime.length !== 5) return null;
 
-    const year = ranges[0][dateTime[0]].replace('年', '');
-    const month = ranges[1][dateTime[1]].replace('月', '');
-    const day = ranges[2][dateTime[2]].replace('日', '');
-    const hour = ranges[3][dateTime[3]].replace('时', '');
-    const minute = ranges[4][dateTime[4]].replace('分', '');
+    return {
+      year: dateTimeArray[0][dateTime[0]].replace('年', ''),
+      month: dateTimeArray[1][dateTime[1]].replace('月', ''),
+      day: dateTimeArray[2][dateTime[2]].replace('日', ''),
+      hour: dateTimeArray[3][dateTime[3]].replace('时', ''),
+      minute: dateTimeArray[4][dateTime[4]].replace('分', '')
+    };
+  },
+
+  getShichenLabel(hour) {
+    const value = Number(hour);
+    if (value === 23 || value < 1) return '子时';
+    if (value < 3) return '丑时';
+    if (value < 5) return '寅时';
+    if (value < 7) return '卯时';
+    if (value < 9) return '辰时';
+    if (value < 11) return '巳时';
+    if (value < 13) return '午时';
+    if (value < 15) return '未时';
+    if (value < 17) return '申时';
+    if (value < 19) return '酉时';
+    if (value < 21) return '戌时';
+    return '亥时';
+  },
+
+  buildBirthFallbackTag(month, hour) {
+    const monthNumber = Number(month);
+    let seasonTag = '冬水潜行';
+    if (monthNumber >= 2 && monthNumber <= 4) seasonTag = '春木初舒';
+    if (monthNumber >= 5 && monthNumber <= 7) seasonTag = '夏火渐明';
+    if (monthNumber >= 8 && monthNumber <= 10) seasonTag = '秋金入序';
+    return `${seasonTag} · ${this.getShichenLabel(hour)}入命`;
+  },
+
+  normalizeBirthKey(value = '') {
+    const match = String(value || '').match(/(\d{4})年(\d{1,2})月(\d{1,2})日\s*(\d{1,2})/);
+    if (!match) return '';
+
+    const [, year, month, day, hour] = match;
+    return `${year}年${Number(month)}月${Number(day)}日 ${Number(hour)}`;
+  },
+
+  formatImprintPattern(fullChart = '') {
+    return String(fullChart || '').trim().split(/\s+/).filter(Boolean).slice(0, 4).join('  ');
+  },
+
+  getElementImpression(fiveElements = {}) {
+    const ordered = ELEMENT_SEQUENCE
+      .map((element) => [element, Number(fiveElements[element] || 0)])
+      .sort((a, b) => {
+        if (b[1] !== a[1]) return b[1] - a[1];
+        return ELEMENT_SEQUENCE.indexOf(a[0]) - ELEMENT_SEQUENCE.indexOf(b[0]);
+      });
+
+    if (!ordered.length || ordered[0][1] <= 0) {
+      return '气机待启';
+    }
+
+    const dominant = [ordered[0][0]];
+    for (let index = 1; index < ordered.length; index += 1) {
+      if (ordered[index][1] === ordered[0][1]) {
+        dominant.push(ordered[index][0]);
+      }
+      if (dominant.length === 2) {
+        break;
+      }
+    }
+
+    if (dominant.length === 1) {
+      const second = ordered.find(([element, count]) => element !== dominant[0] && count > 0);
+      if (second) {
+        const pairKey = [dominant[0], second[0]]
+          .sort((left, right) => ELEMENT_SEQUENCE.indexOf(left) - ELEMENT_SEQUENCE.indexOf(right))
+          .join('-');
+        if (ELEMENT_PAIR_IMPRESSIONS[pairKey]) {
+          return ELEMENT_PAIR_IMPRESSIONS[pairKey];
+        }
+      }
+      return ELEMENT_SINGLE_IMPRESSIONS[dominant[0]] || '气机待启';
+    }
+
+    const pairKey = dominant
+      .slice(0, 2)
+      .sort((left, right) => ELEMENT_SEQUENCE.indexOf(left) - ELEMENT_SEQUENCE.indexOf(right))
+      .join('-');
+
+    return ELEMENT_PAIR_IMPRESSIONS[pairKey] || '气机待启';
+  },
+
+  resolveBirthImprintFromHistory(birthInfo) {
+    const targetKey = this.normalizeBirthKey(birthInfo);
+    if (!targetKey) return null;
+
+    const history = wx.getStorageSync('history_records') || [];
+    const record = history.find((item) => (
+      item.module === '八字命理' &&
+      this.normalizeBirthKey(item?.input?.birthDate) === targetKey &&
+      item?.result?.chart_info
+    ));
+
+    if (!record) return null;
+
+    const chartInfo = record.result.chart_info || {};
+    const fullChart = chartInfo.full_chart || [
+      chartInfo.year_pillar,
+      chartInfo.month_pillar,
+      chartInfo.day_pillar,
+      chartInfo.hour_pillar
+    ].filter(Boolean).join(' ');
+
+    if (!fullChart) return null;
+
+    return {
+      birthImprintPattern: this.formatImprintPattern(fullChart),
+      birthImprintTag: this.getElementImpression(chartInfo.five_elements)
+    };
+  },
+
+  refreshBirthImprint() {
+    const birthInfo = this.buildBirthInfo();
+    const birthParts = this.getBirthParts();
+    if (!birthInfo || !birthParts) return;
+
+    const fallbackImprint = {
+      birthImprintPattern: '',
+      birthImprintTag: this.buildBirthFallbackTag(birthParts.month, birthParts.hour)
+    };
+    const historyImprint = this.resolveBirthImprintFromHistory(birthInfo);
+
+    this.setData(historyImprint || fallbackImprint);
+
+    this.imprintRequestId = (this.imprintRequestId || 0) + 1;
+    const requestId = this.imprintRequestId;
+
+    wx.request({
+      url: `${app.globalData.baseUrl}/api/daily-anchor/imprint`,
+      method: 'POST',
+      header: app.buildHeaders(),
+      data: { birth_info: birthInfo },
+      success: (res) => {
+        if (requestId !== this.imprintRequestId) return;
+
+        if (res.statusCode === 200 && res.data?.success && res.data.result) {
+          this.setData({
+            birthImprintPattern: this.formatImprintPattern(res.data.result.full_chart),
+            birthImprintTag: res.data.result.imprint_phrase || fallbackImprint.birthImprintTag
+          });
+          return;
+        }
+
+        if (!historyImprint) {
+          this.setData(fallbackImprint);
+        }
+      },
+      fail: () => {
+        if (requestId !== this.imprintRequestId) return;
+        if (!historyImprint) {
+          this.setData(fallbackImprint);
+        }
+      }
+    });
+  },
+
+  updateBirthDisplay(dateTime, dateTimeArray) {
+    const birthParts = this.getBirthParts(dateTime, dateTimeArray);
+    if (!birthParts) return;
+
+    const { year, month, day, hour, minute } = birthParts;
+    const timeText = `${String(hour).padStart(2, '0')}:${String(minute).padStart(2, '0')}`;
 
     this.setData({
-      birthDisplayText: `${year}年${month}月${day}日  ${String(hour).padStart(2, '0')}:${String(minute).padStart(2, '0')}`
+      birthDisplayText: `${year}年${month}月${day}日  ${timeText}`,
+      birthDisplayDate: `${year}.${String(Number(month)).padStart(2, '0')}.${String(Number(day)).padStart(2, '0')}`,
+      birthDisplayTime: `${timeText} · ${this.getShichenLabel(hour)}`
     });
   },
 
   buildBirthInfo() {
-    const { dateTimeArray, dateTime } = this.data;
-    const year = dateTimeArray[0][dateTime[0]].replace('年', '');
-    const month = dateTimeArray[1][dateTime[1]].replace('月', '');
-    const day = dateTimeArray[2][dateTime[2]].replace('日', '');
-    const hour = dateTimeArray[3][dateTime[3]].replace('时', '');
-    const minute = dateTimeArray[4][dateTime[4]].replace('分', '');
-    return `${year}年${month}月${day}日 ${hour}:${minute}`;
+    const birthParts = this.getBirthParts();
+    if (!birthParts) return '';
+
+    const { year, month, day, hour, minute } = birthParts;
+    return `${year}年${month}月${day}日 ${String(hour).padStart(2, '0')}:${String(minute).padStart(2, '0')}`;
   },
 
   normalizeResult(result = {}) {
@@ -182,7 +371,7 @@ Page({
       if (res.statusCode === 402) {
         wx.showModal({
           title: '灵石不足',
-          content: res.data.detail || '每日一算深化版需要 9 灵石，请先充值。',
+          content: res.data.detail || '深化测算需 9 灵石，请先充值。',
           showCancel: false
         });
       } else {

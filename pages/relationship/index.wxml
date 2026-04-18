@@ -1,4 +1,4 @@
-<view class="container">
+<view class="container page-shell">
   <view class="nav-bar">
     <view class="back-btn" bindtap="goBack">
       <text class="back-icon">←</text>
@@ -7,17 +7,17 @@
   </view>
 
   <view class="header">
-    <text class="title">亲密关系动力学</text>
+    <text class="title title-song">亲密关系动力学</text>
     <text class="subtitle">深度剖析冲突点与情感需求</text>
   </view>
 
-  <view class="intro-box">
+  <view class="intro-box zen-card">
     <text class="intro-text">探索你与 TA 的能量纠缠。\n无论是恋人、合作伙伴还是竞争对手，合盘将揭示你们的关系本质。</text>
   </view>
 
   <view class="form-container">
     <!-- 你的信息 -->
-    <view class="person-card mine">
+    <view class="person-card mine zen-card">
       <view class="card-header">
         <text class="avatar">👤</text>
         <text class="label">你的信息</text>
@@ -31,7 +31,7 @@
     <view class="link-icon">⚡</view>
 
     <!-- 对方信息 -->
-    <view class="person-card other">
+    <view class="person-card other zen-card">
       <view class="card-header">
         <text class="avatar">👥</text>
         <text class="label">对方信息</text>
@@ -43,10 +43,10 @@
     </view>
   </view>
 
-  <button class="submit-btn" bindtap="analyzeRelationship" loading="{{loading}}">💞 解析关系磁场</button>
+  <button class="submit-btn ghost-btn" hover-class="ghost-btn-hover" bindtap="analyzeRelationship" loading="{{loading}}">解析关系磁场</button>
 
   <!-- 结果展示 -->
-  <view class="result-card {{showResult ? 'show' : ''}}" wx:if="{{showResult}}">
+  <view class="result-card zen-card {{showResult ? 'show' : ''}}" wx:if="{{showResult}}">
     <view class="score-circle">
       <view class="score-val">{{result.score}}</view>
       <view class="score-label">契合度</view>
@@ -59,12 +59,12 @@
     </view>
 
     <view class="insight-block">
-      <view class="insight-title">💡 关系动力学</view>
+      <view class="insight-title title-song">关系动力学</view>
       <text class="insight-content" user-select>{{result.dynamics}}</text>
     </view>
     
     <view class="insight-block challenge">
-      <view class="insight-title">⚠️ 潜在挑战</view>
+      <view class="insight-title title-song">潜在挑战</view>
       <text class="insight-content" user-select>{{result.challenges}}</text>
     </view>
   </view>

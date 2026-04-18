@@ -1,4 +1,4 @@
-<view class="container">
+<view class="container page-shell">
   <view class="nav-bar">
     <view class="back-btn" bindtap="goBack">
       <text class="back-icon">←</text>
@@ -7,60 +7,82 @@
   </view>
 
   <view class="header">
-    <view class="title">每日一算</view>
-    <view class="price-tag">深化版日签</view>
+    <view class="title title-song">每日一算</view>
+    <view class="price-tag">流日深解</view>
   </view>
 
-  <view class="card input-card">
-    <view class="card-title">测算参数</view>
+  <view class="card input-card zen-card">
+    <view class="card-title title-song">命盘起点</view>
     <view class="form-group">
-      <view class="label-row">
-        <view class="label">出生时间（取自个人档案，可点击修改）</view>
-      </view>
       <picker mode="multiSelector" range="{{dateTimeArray}}" value="{{dateTime}}" bindchange="changeDateTime" bindcolumnchange="changeDateTimeColumn">
-        <view class="picker-view picker-row">
-          <text class="picker-value">{{birthDisplayText}}</text>
-          <text class="picker-arrow">›</text>
+        <view class="picker-view zen-panel birth-imprint-panel">
+          <view class="birth-imprint-glow"></view>
+          <view class="birth-imprint-head">
+            <text class="birth-imprint-kicker">命理印记</text>
+            <view class="birth-imprint-edit">
+              <view class="birth-imprint-edit-dot"></view>
+              <text class="birth-imprint-edit-arrow">›</text>
+            </view>
+          </view>
+          <text class="birth-date">{{birthDisplayDate}}</text>
+          <text class="birth-time">{{birthDisplayTime}}</text>
+          <view class="birth-imprint-foot">
+            <text class="birth-imprint-script" wx:if="{{birthImprintPattern}}">{{birthImprintPattern}}</text>
+            <text class="birth-imprint-tag" wx:else>{{birthImprintTag}}</text>
+          </view>
         </view>
       </picker>
     </view>
 
-    <view class="tip-box">结合您的本命八字与今日星象节律，为您推演今日专属的行事宜忌与运势指南。</view>
-
-    <view class="preview-card">
-      <view class="preview-title">本次测算包含</view>
+    <view class="preview-card zen-panel">
+      <view class="preview-title title-song">深算所见</view>
       <view class="preview-list">
         <view class="preview-item">
-          <text class="preview-icon">✦</text>
+          <view class="preview-mark">
+            <view class="preview-mark-core"></view>
+          </view>
           <view class="preview-copy">
-            <text class="preview-name">今日核心宜忌</text>
-            <text class="preview-desc">给出今天适合推进与最好回避的动作</text>
+            <text class="preview-name">今日进退宜忌</text>
+            <text class="preview-desc">进与缓，一眼看清</text>
           </view>
         </view>
         <view class="preview-item">
-          <text class="preview-icon">✦</text>
+          <view class="preview-mark">
+            <view class="preview-mark-core"></view>
+          </view>
           <view class="preview-copy">
-            <text class="preview-name">最佳行动时段</text>
-            <text class="preview-desc">告诉你什么时候更适合做关键决定</text>
+            <text class="preview-name">关键行动时机</text>
+            <text class="preview-desc">何时发力，更为顺手</text>
           </view>
         </view>
         <view class="preview-item">
-          <text class="preview-icon">✦</text>
+          <view class="preview-mark">
+            <view class="preview-mark-core"></view>
+          </view>
           <view class="preview-copy">
-            <text class="preview-name">工作关系财务提醒</text>
-            <text class="preview-desc">拆到具体场景，今天怎么过更顺</text>
+            <text class="preview-name">三域场景提点</text>
+            <text class="preview-desc">工作、关系、财务同观</text>
           </view>
         </view>
       </view>
     </view>
 
-    <button class="primary-btn {{loading ? 'loading' : ''}}" bindtap="analyzeDaily" disabled="{{loading}}">
-      {{loading ? '推演中...' : '开启今日深化测算（消耗 9 灵石）'}}
-    </button>
+    <view class="token-action">
+      <button class="token-btn {{loading ? 'loading' : ''}}" hover-class="token-btn-hover" bindtap="analyzeDaily" disabled="{{loading}}">
+        <view class="token-btn-aura token-btn-aura-a"></view>
+        <view class="token-btn-aura token-btn-aura-b"></view>
+        <view class="token-btn-core">
+          <view class="token-btn-ring token-btn-ring-outer"></view>
+          <view class="token-btn-ring token-btn-ring-inner"></view>
+          <text class="token-btn-title title-song">{{loading ? '推演中' : '开启深算'}}</text>
+        </view>
+        <text class="token-btn-cost" wx:if="{{!loading}}">消耗 9 灵石</text>
+      </button>
+    </view>
   </view>
 
-  <view class="card result-card {{showResult ? 'show' : ''}} {{fortuneClass}}">
-    <view class="card-title">今日结果</view>
+  <view class="card result-card zen-card {{showResult ? 'show' : ''}} {{fortuneClass}}">
+    <view class="card-title title-song">今日结果</view>
 
     <view class="calendar-hero">
       <view class="hero-date">
@@ -69,13 +91,13 @@
         <text class="hero-lunar">{{result.lunar_label}}</text>
       </view>
       <view class="hero-side">
-      <view class="fortune-pill {{fortuneClass}}">{{result.fortune_level}}</view>
+        <view class="fortune-pill {{fortuneClass}}">{{result.fortune_level}}</view>
         <view class="hero-pillar-title">日柱</view>
         <view class="hero-pillar">{{result.day_pillars}}</view>
       </view>
     </view>
 
-    <view class="energy-box">
+    <view class="energy-box zen-panel">
       <view class="energy-row">
         <text class="energy-label">今日能量值</text>
         <text class="energy-text">{{result.energy_index}}%</text>
@@ -89,33 +111,39 @@
       <view class="theme-label">今日主轴</view>
       <view class="keyword-quote">
         <text class="quote-mark">“</text>
-        <text class="keyword-box">{{result.core_theme}}</text>
+        <text class="keyword-box term-highlight">{{result.core_theme}}</text>
         <text class="quote-mark">”</text>
       </view>
     </view>
 
-    <view class="insight-section">
+    <view class="insight-section zen-panel">
       <view class="insight-label">今日总论</view>
       <view class="insight-content">{{result.summary}}</view>
     </view>
 
     <view class="advice-grid almanac-grid">
-      <view class="advice-box do almanac-box">
-        <view class="advice-header">今日宜</view>
+      <view class="advice-box do almanac-box zen-panel">
+        <view class="advice-header-row">
+          <view class="advice-dot do-dot"></view>
+          <view class="advice-header">今日宜</view>
+        </view>
         <block wx:for="{{result.suitable_actions}}" wx:key="*this">
           <view class="advice-line">{{item}}</view>
         </block>
       </view>
-      <view class="advice-box dont almanac-box">
-        <view class="advice-header">今日忌</view>
+      <view class="advice-box dont almanac-box zen-panel">
+        <view class="advice-header-row">
+          <view class="advice-dot dont-dot"></view>
+          <view class="advice-header">今日忌</view>
+        </view>
         <block wx:for="{{result.caution_actions}}" wx:key="*this">
           <view class="advice-line">{{item}}</view>
         </block>
       </view>
     </view>
 
-    <view class="focus-card">
-      <view class="focus-title">分场景建议</view>
+    <view class="focus-card zen-panel">
+      <view class="focus-title title-song">分场景建议</view>
       <view class="focus-item">
         <text class="focus-label">工作</text>
         <text class="focus-text">{{result.work_focus}}</text>
@@ -135,16 +163,14 @@
     </view>
 
     <view class="bottom-grid">
-      <view class="mini-card">
+      <view class="mini-card zen-panel">
         <view class="mini-label">最佳时段</view>
         <view class="mini-value">{{result.best_window}}</view>
       </view>
-      <view class="mini-card">
+      <view class="mini-card zen-panel">
         <view class="mini-label">幸运锚点</view>
         <view class="mini-value">{{result.lucky_anchor}}</view>
       </view>
     </view>
-
-    <view class="closing-note">这份结果偏向“今天怎么过更顺”的个人历签，而不是长期命运判断。</view>
   </view>
 </view>

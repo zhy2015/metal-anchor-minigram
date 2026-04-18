@@ -1,34 +1,36 @@
 <!-- pages/promoter/index.wxml -->
-<view class="container">
+<view class="container page-shell">
   <view class="header-section">
-    <text class="title-text">合伙人中心</text>
+    <text class="title-text title-song">合伙人中心</text>
+    <text class="header-copy">查看邀请关系、佣金沉淀与解冻进度</text>
   </view>
 
   <!-- 收益概览卡片 -->
-  <view class="dashboard-card glass-effect">
+  <view class="dashboard-card glass-effect zen-card">
+    <text class="dashboard-kicker">收益总览</text>
     <view class="total-earned">
       <text class="label">累计总收益 (元)</text>
-      <text class="amount">¥ {{dashboardData.wallet.total_earned_yuan || '0.00'}}</text>
+      <text class="amount">¥ {{dashboardData.wallet.total_earned_yuan || 0}}</text>
     </view>
     <view class="wallet-stats">
       <view class="stat-item">
         <text class="label">可提现佣金</text>
-        <text class="value">¥ {{dashboardData.wallet.cash_balance_yuan || '0.00'}}</text>
+        <text class="value">¥ {{dashboardData.wallet.cash_balance_yuan || 0}}</text>
       </view>
       <view class="stat-divider"></view>
       <view class="stat-item">
         <text class="label">待解冻佣金(T+7)</text>
-        <text class="value">¥ {{dashboardData.wallet.frozen_cash_yuan || '0.00'}}</text>
+        <text class="value">¥ {{dashboardData.wallet.frozen_cash_yuan || 0}}</text>
       </view>
     </view>
     <view class="action-row">
-      <button class="btn-primary" bindtap="onWithdraw">去提现</button>
-      <button class="btn-secondary" open-type="share">分享邀请海报</button>
+      <button class="btn-primary ghost-btn" hover-class="ghost-btn-hover" bindtap="onWithdraw">去提现</button>
+      <button class="btn-secondary ghost-btn" hover-class="ghost-btn-hover" open-type="share">分享邀请海报</button>
     </view>
   </view>
 
   <!-- 选项卡切换 -->
-  <view class="tabs glass-effect">
+  <view class="tabs glass-effect zen-card">
     <view class="tab {{currentTab === 'referrals' ? 'active' : ''}}" bindtap="switchTab" data-tab="referrals">我的邀请</view>
     <view class="tab {{currentTab === 'commissions' ? 'active' : ''}}" bindtap="switchTab" data-tab="commissions">收益明细</view>
   </view>
@@ -36,9 +38,11 @@
   <!-- 邀请列表 -->
   <view class="list-container" wx:if="{{currentTab === 'referrals'}}">
     <block wx:if="{{dashboardData.referrals && dashboardData.referrals.length > 0}}">
-      <view class="list-item glass-effect" wx:for="{{dashboardData.referrals}}" wx:key="invited_id">
+      <view class="list-item glass-effect zen-card" wx:for="{{dashboardData.referrals}}" wx:key="invited_id">
         <view class="user-info">
-          <image class="avatar" src="{{item.avatar_url || '/assets/default-avatar.png'}}"></image>
+          <view class="avatar placeholder-avatar">
+            <text class="avatar-char">引</text>
+          </view>
           <view class="details">
             <text class="nickname">{{item.nickname || '神秘用户'}}</text>
             <text class="time">注册时间: {{item.created_at_fmt}}</text>
@@ -57,7 +61,7 @@
   <!-- 收益明细列表 -->
   <view class="list-container" wx:if="{{currentTab === 'commissions'}}">
     <block wx:if="{{dashboardData.commissions && dashboardData.commissions.length > 0}}">
-      <view class="list-item glass-effect" wx:for="{{dashboardData.commissions}}" wx:key="created_at">
+      <view class="list-item glass-effect zen-card" wx:for="{{dashboardData.commissions}}" wx:key="created_at">
         <view class="details">
           <text class="title">{{item.type === 1 ? '佣金冻结入账' : (item.type === 2 ? '佣金解冻' : '提现')}}</text>
           <text class="time">{{item.created_at_fmt}}</text>

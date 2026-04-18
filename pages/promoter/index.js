@@ -22,9 +22,9 @@ Page({
           
           // 分转元处理
           if (data.wallet) {
-            data.wallet.cash_balance_yuan = (data.wallet.cash_balance / 100).toFixed(2);
-            data.wallet.frozen_cash_yuan = (data.wallet.frozen_cash / 100).toFixed(2);
-            data.wallet.total_earned_yuan = (data.wallet.total_earned / 100).toFixed(2);
+            data.wallet.cash_balance_yuan = Math.trunc((data.wallet.cash_balance || 0) / 100);
+            data.wallet.frozen_cash_yuan = Math.trunc((data.wallet.frozen_cash || 0) / 100);
+            data.wallet.total_earned_yuan = Math.trunc((data.wallet.total_earned || 0) / 100);
           }
           
           // 格式化时间与分转元
@@ -38,7 +38,7 @@ Page({
           if (data.commissions) {
             data.commissions = data.commissions.map(item => ({
               ...item,
-              amount_yuan: (item.amount / 100).toFixed(2),
+              amount_yuan: Math.trunc((item.amount || 0) / 100),
               created_at_fmt: this.formatTime(item.created_at)
             }));
           }

@@ -1,0 +1,108 @@
+page {
+  --bg-main: #0d1215;
+  --bg-card: rgba(17, 22, 26, 0.74);
+  --bg-card-strong: rgba(21, 27, 31, 0.9);
+  --color-primary: #b99667;
+  --color-primary-soft: rgba(185, 150, 103, 0.16);
+  --color-soft-gold: #dcc49a;
+  --color-ivory: #f2eadb;
+  --color-accent: #6f6457;
+  --color-milk-glow: rgba(242, 234, 219, 0.74);
+  --text-main: #ebe3d5;
+  --text-sub: rgba(235, 227, 213, 0.58);
+  --text-faint: rgba(235, 227, 213, 0.3);
+  --line-soft: rgba(185, 150, 103, 0.2);
+  --line-faint: rgba(242, 234, 219, 0.08);
+  --radius-xl: 32rpx;
+  --radius-lg: 24rpx;
+  --radius-md: 18rpx;
+  --space-1: 8rpx;
+  --space-2: 16rpx;
+  --space-3: 24rpx;
+  --space-4: 32rpx;
+  --space-5: 40rpx;
+  background: var(--bg-main);
+  color: var(--text-main);
+  letter-spacing: 0.05em;
+}
+
+view,
+text,
+button,
+input,
+textarea,
+picker,
+scroll-view,
+movable-area,
+movable-view {
+  box-sizing: border-box;
+}
+
+.page-shell {
+  min-height: 100vh;
+  background:
+    radial-gradient(circle at 18% 8%, rgba(242, 234, 219, 0.05), transparent 24%),
+    radial-gradient(circle at 82% 12%, rgba(185, 150, 103, 0.12), transparent 26%),
+    radial-gradient(circle at 50% 32%, rgba(185, 150, 103, 0.04), transparent 42%),
+    var(--bg-main);
+  color: var(--text-main);
+}
+
+.zen-card {
+  position: relative;
+  background: linear-gradient(180deg, rgba(18, 24, 28, 0.96) 0%, rgba(11, 16, 20, 0.96) 100%);
+  border: 1rpx solid rgba(242, 234, 219, 0.05);
+  box-shadow:
+    inset 0 1rpx 0 rgba(255, 255, 255, 0.04),
+    0 12rpx 30rpx rgba(0, 0, 0, 0.28);
+}
+
+.zen-card::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 28rpx;
+  right: 28rpx;
+  height: 1rpx;
+  background: linear-gradient(90deg, transparent, rgba(220, 196, 154, 0.42), transparent);
+  z-index: 10;
+}
+
+.zen-panel {
+  background: var(--bg-card-strong);
+  border: 1rpx solid var(--line-faint);
+  border-radius: var(--radius-md);
+}
+
+.title-song {
+  font-family: 'Songti SC', STSong, serif;
+  letter-spacing: 2rpx;
+}
+
+.ghost-btn,
+.ghost-btn::after {
+  border-radius: 999rpx;
+}
+
+.ghost-btn {
+  background: rgba(14, 19, 23, 0.92);
+  border: 1rpx solid var(--line-soft);
+  color: var(--color-soft-gold);
+  font-weight: 700;
+}
+
+.ghost-btn-hover {
+  background: rgba(185, 150, 103, 0.12);
+}
+
+.term-highlight {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 10rpx 20rpx;
+  border-radius: 999rpx;
+  background: rgba(185, 150, 103, 0.08);
+  border: 1rpx solid rgba(220, 196, 154, 0.2);
+  color: var(--color-soft-gold);
+  font-weight: 700;
+}
