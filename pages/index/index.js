@@ -961,9 +961,18 @@ Page({
     wx.setStorageSync('user_basic_info', userInfo);
     wx.setStorageSync('user_birth_info', dateStr);
 
-    this.closeBirthModal();
-    wx.showToast({ title: '档案建立中...', icon: 'loading' });
-    this.fetchDailyAnchor();
+    wx.showLoading({ title: '档案建立中...' });
+    wx.request({
+      url: `${app.globalData.baseUrl}/api/user/upsert_profile`,
+      method: 'POST',
+      header: app.buildHeaders(),
+      data: { nickname: this.data.userName },
+      complete: () => {
+        wx.hideLoading();
+        this.closeBirthModal();
+        this.fetchDailyAnchor();
+      }
+    });
   },
 
   updateDate(date) {

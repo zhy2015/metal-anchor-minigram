@@ -94,7 +94,7 @@ module.exports = {
     </view>
   </view>
 
-  <view class="wallet-section glass-effect zen-card">
+  <view class="wallet-section glass-effect zen-card" wx:if="{{hasProfile}}">
     <view class="wallet-item" bindtap="goToRecharge">
       <view class="wallet-crest">
         <text class="wallet-crest-text">灵</text>
@@ -120,6 +120,53 @@ module.exports = {
       <text class="wallet-label">推广中心</text>
       <text class="wallet-value promoter-value">入口</text>
       <text class="wallet-action">{{userProfile.promoter.is_promoter ? '查看收益' : '申请加入'}}</text>
+    </view>
+  </view>
+
+  <view class="history-section">
+    <view class="history-head">
+      <view>
+        <text class="section-kicker">档案回响</text>
+        <text class="section-title">测算历史</text>
+      </view>
+      <text class="history-hint">{{historyData.length > 0 ? '左滑可删除' : '暂无记录'}}</text>
+    </view>
+
+    <scroll-view scroll-y class="history-list" wx:if="{{historyData.length > 0}}">
+      <block wx:for="{{historyData}}" wx:key="id">
+        <view class="record-swipe-shell">
+          <view class="swipe-action" catchtap="deleteHistory" data-id="{{item.id}}">
+            <text class="swipe-action-label">删除</text>
+          </view>
+          <view
+            class="record-swipe-track {{item.swipeTransition ? 'with-transition' : ''}}"
+            style="transform: translateX({{item.swipeX || 0}}px);"
+            data-id="{{item.id}}"
+            bindtouchstart="onRecordTouchStart"
+            bindtouchmove="onRecordTouchMove"
+            bindtouchend="onRecordTouchEnd"
+            bindtap="viewDetail"
+          >
+            <view class="record-card glass-effect zen-card">
+              <view class="card-header">
+                <view class="module-info">
+                  <text class="module-name">{{item.module}}</text>
+                  <text class="record-date">{{item.dateStr}}</text>
+                </view>
+                <view class="card-marker"></view>
+              </view>
+              <view class="card-summary">
+                <text class="summary-text">{{fmt.getSummaryText(item.result)}}</text>
+              </view>
+            </view>
+          </view>
+        </view>
+      </block>
+    </scroll-view>
+
+    <view class="empty-state" wx:else>
+      <view class="empty-icon">档</view>
+      <text class="empty-text">暂无可查看的测算档案</text>
     </view>
   </view>
 

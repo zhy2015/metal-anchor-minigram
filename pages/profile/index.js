@@ -152,8 +152,15 @@ function extractBirthMeta(value = '') {
 Page({
   data: {
     userInfo: null,
+    hasProfile: false,
     userProfile: {
-      wallet: { coin_balance: 0, cash_balance: 0, frozen_cash: 0 },
+      wallet: {
+        coin_balance: 0,
+        cash_balance: 0,
+        frozen_cash: 0,
+        cash_balance_yuan: '0.00',
+        frozen_cash_yuan: '0.00'
+      },
       promoter: { is_promoter: false, level: 0 }
     },
     historyData: [],
@@ -200,15 +207,84 @@ Page({
     }));
   },
 
+  buildHistoryDateStr(value) {
+    const date = new Date(value || '');
+    if (Number.isNaN(date.getTime())) {
+      return '';
+    }
+    return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
+  },
+
+  decorateHistoryRecords(records = [], source = 'local') {
+    return (records || []).map((item) => ({
+      ...item,
+      source: item.source || source,
+      dateStr: item.dateStr || this.buildHistoryDateStr(item.created_at || item.create_time || item.id)
+    }));
+  },
+
+  loadHistoryRecords() {
+    const localHistory = this.decorateHistoryRecords(wx.getStorageSync('history_records') || [], 'local');
+    this.setData({
+      historyData: this.normalizeHistory(localHistory)
+    });
+
+    wx.request({
+      url: `${app.globalData.baseUrl}/api/history`,
+      method: 'GET',
+      header: app.buildHeaders(),
+      success: (res) => {
+        if (!res.data || !res.data.success || !Array.isArray(res.data.data)) {
+          return;
+        }
+
+        const cloudHistory = this.decorateHistoryRecords(res.data.data, 'cloud');
+        const cloudIds = new Set(cloudHistory.map((item) => String(item.id)));
+        const localOnlyHistory = localHistory.filter((item) => !cloudIds.has(String(item.id)));
+        const mergedHistory = [...cloudHistory, ...localOnlyHistory].sort((left, right) => {
+          const leftTime = new Date(left.created_at || left.dateStr || left.id).getTime();
+          const rightTime = new Date(right.created_at || right.dateStr || right.id).getTime();
+          return (Number.isNaN(rightTime) ? 0 : rightTime) - (Number.isNaN(leftTime) ? 0 : leftTime);
+        });
+
+        this.setData({
+          historyData: this.normalizeHistory(mergedHistory)
+        });
+        wx.setStorageSync('history_records', mergedHistory.map(({ swipeX, swipeOpen, swipeTransition, ...item }) => item));
+      },
+      fail: (err) => {
+        console.warn('Failed to fetch cloud history:', err);
+      }
+    });
+  },
+
   loadData() {
     const userInfo = wx.getStorageSync('user_basic_info');
-    const birthMeta = extractBirthMeta(userInfo && (userInfo.birthDateStr || userInfo.birthDate));
+    const birthInfo = userInfo && (userInfo.birthDateStr || userInfo.birthDate);
+    const birthMeta = extractBirthMeta(birthInfo);
+    const hasProfile = !!(userInfo && userInfo.name && birthInfo);
 
     this.setData({
       userInfo,
+      hasProfile,
+      userProfile: hasProfile ? this.data.userProfile : {
+        wallet: {
+          coin_balance: 0,
+          cash_balance: 0,
+          frozen_cash: 0,
+          cash_balance_yuan: '0.00',
+          frozen_cash_yuan: '0.00'
+        },
+        promoter: { is_promoter: false, level: 0, total_invited: 0 }
+      },
       ...birthMeta
     });
     this.refreshProfileImpression(userInfo);
+    this.loadHistoryRecords();
+
+    if (!hasProfile) {
+      return;
+    }
 
     wx.request({
       url: `${app.globalData.baseUrl}/api/user/profile`,
@@ -218,8 +294,8 @@ Page({
         if (res.data && res.data.success) {
           const profile = res.data.data;
           if (profile.wallet) {
-            profile.wallet.cash_balance_yuan = Math.trunc((profile.wallet.cash_balance || 0) / 100);
-            profile.wallet.frozen_cash_yuan = Math.trunc((profile.wallet.frozen_cash || 0) / 100);
+            profile.wallet.cash_balance_yuan = ((profile.wallet.cash_balance || 0) / 100).toFixed(2);
+            profile.wallet.frozen_cash_yuan = ((profile.wallet.frozen_cash || 0) / 100).toFixed(2);
           }
           this.setData({
             userProfile: profile
@@ -443,17 +519,45 @@ Page({
   },
 
   requestDeleteHistory(id) {
+    const normalizedId = String(id);
+    const record = this.data.historyData.find((item) => String(item.id) === normalizedId);
+
     wx.showModal({
       title: '确认删除',
       content: '确定要删除这条心智档案吗？',
       success: (res) => {
         if (res.confirm) {
           wx.showLoading({ title: '删除中...' });
-          this.removeHistoryFromList(id);
+
+          if (record && record.source === 'cloud') {
+            wx.request({
+              url: `${app.globalData.baseUrl}/api/history/${encodeURIComponent(normalizedId)}`,
+              method: 'DELETE',
+              header: app.buildHeaders(),
+              success: (apiRes) => {
+                if (apiRes.statusCode === 200 && apiRes.data && apiRes.data.success) {
+                  this.removeHistoryFromList(normalizedId);
+                  return;
+                }
+                wx.showToast({ title: '删除失败，请稍后重试', icon: 'none' });
+              },
+              fail: () => {
+                wx.showToast({ title: '删除失败，请稍后重试', icon: 'none' });
+              },
+              complete: () => {
+                wx.hideLoading();
+                this.updateHistorySwipes(normalizedId, 0);
+              }
+            });
+            return;
+          }
+
+          this.removeHistoryFromList(normalizedId);
           wx.hideLoading();
-        } else {
-          this.updateHistorySwipes(id, 0);
+          return;
         }
+
+        this.updateHistorySwipes(normalizedId, 0);
       }
     });
   },
@@ -547,16 +651,28 @@ Page({
     wx.setStorageSync('user_basic_info', userInfo);
     wx.setStorageSync('user_birth_info', this.data.birthDateStr);
 
-    this.setData({
-      userInfo,
-      showEditModal: false,
-      ...extractBirthMeta(this.data.birthDateStr)
-    });
-    this.refreshProfileImpression(userInfo);
+    wx.showLoading({ title: '保存中...' });
+    wx.request({
+      url: `${app.globalData.baseUrl}/api/user/upsert_profile`,
+      method: 'POST',
+      header: app.buildHeaders(),
+      data: { nickname: this.data.userName },
+      complete: () => {
+        wx.hideLoading();
+        this.setData({
+          userInfo,
+          hasProfile: true,
+          showEditModal: false,
+          ...extractBirthMeta(this.data.birthDateStr)
+        });
+        this.refreshProfileImpression(userInfo);
+        this.loadData();
 
-    wx.showToast({
-      title: '档案已保存',
-      icon: 'success'
+        wx.showToast({
+          title: '档案已保存',
+          icon: 'success'
+        });
+      }
     });
   }
 });

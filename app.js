@@ -1,7 +1,7 @@
 App({
   onLaunch() {
     this.globalData.baseUrl = this.resolveBaseUrl();
-    this.globalData.userId = wx.getStorageSync('user_id') || null;
+    this.globalData.userId = Number(wx.getStorageSync('user_id')) || null;
     this.globalData.authToken = wx.getStorageSync('auth_token') || '';
     this.loginPromise = this.ensureLoggedIn().catch((error) => {
       console.error('Mini program login failed:', error);
@@ -58,13 +58,21 @@ App({
   },
 
   ensureLocalUserId() {
-    const cachedUserId = Number(wx.getStorageSync('user_id')) || (this.isLocalDevtools() ? 1 : 0);
-    if (!cachedUserId) {
+    const cachedUserId = Number(wx.getStorageSync('user_id')) || 0;
+    if (cachedUserId > 0) {
+      wx.setStorageSync('user_id', cachedUserId);
+      this.globalData.userId = cachedUserId;
+      return cachedUserId;
+    }
+
+    if (!this.isLocalDevtools()) {
       return null;
     }
-    wx.setStorageSync('user_id', cachedUserId);
-    this.globalData.userId = cachedUserId;
-    return cachedUserId;
+
+    const generatedUserId = Date.now();
+    wx.setStorageSync('user_id', generatedUserId);
+    this.globalData.userId = generatedUserId;
+    return generatedUserId;
   },
 
   getUserId() {
