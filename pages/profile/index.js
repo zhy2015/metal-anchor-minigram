@@ -256,6 +256,10 @@ Page({
     });
   },
 
+  goToRecharge() {
+    wx.navigateTo({ url: '/pages/recharge/index' });
+  },
+
   goToPromoterCenter() {
     if (!this.data.userProfile) return;
     if (this.data.userProfile.promoter.is_promoter) {

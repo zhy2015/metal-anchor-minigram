@@ -95,7 +95,7 @@ module.exports = {
   </view>
 
   <view class="wallet-section glass-effect zen-card">
-    <view class="wallet-item">
+    <view class="wallet-item" bindtap="goToRecharge">
       <view class="wallet-crest">
         <text class="wallet-crest-text">灵</text>
       </view>

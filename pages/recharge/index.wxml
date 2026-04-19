@@ -1,0 +1,63 @@
+<view class="page-shell">
+  <view class="ambient-layer">
+    <view class="orb orb-a"></view>
+    <view class="orb orb-b"></view>
+    <view class="grid"></view>
+  </view>
+
+  <view class="nav-bar">
+    <view class="nav-back" bindtap="goBack">返回</view>
+    <text class="nav-title">灵石充值</text>
+    <view class="nav-spacer"></view>
+  </view>
+
+  <view class="hero-card">
+    <text class="hero-kicker">Recharge</text>
+    <text class="hero-title">为灵感续能</text>
+    <text class="hero-desc">支付成功后，灵石会自动到账当前账号。</text>
+
+    <view class="balance-panel">
+      <text class="balance-label">当前灵石</text>
+      <text class="balance-value">{{userProfile.wallet.coin_balance || 0}}</text>
+    </view>
+  </view>
+
+  <view wx:if="{{loading}}" class="state-card">
+    <text class="state-text">正在加载充值档位...</text>
+  </view>
+
+  <block wx:else>
+    <view class="product-list">
+      <view
+        wx:for="{{products}}"
+        wx:key="product_id"
+        class="product-card {{selectedProductId === item.product_id ? 'product-card--active' : ''}}"
+        bindtap="selectProduct"
+        data-product-id="{{item.product_id}}"
+      >
+        <view class="product-top">
+          <text class="product-name">{{item.name}}</text>
+          <text class="product-price">￥{{item.display_price}}</text>
+        </view>
+        <text class="product-coins">{{item.coins}} 灵石</text>
+        <text class="product-hint">{{selectedProductId === item.product_id ? '已选中，准备支付' : '点击选择此档位'}}</text>
+      </view>
+    </view>
+
+    <view class="tips-card">
+      <text class="tips-title">充值说明</text>
+      <text class="tips-item">1. 充值金额以后端商品配置为准，前端不直接传金额。</text>
+      <text class="tips-item">2. 支付成功后若余额未立即变化，系统会自动进行到账确认。</text>
+      <text class="tips-item">3. 若订单回调延迟，可稍后在个人中心查看灵石余额。</text>
+    </view>
+
+    <button
+      class="pay-button"
+      loading="{{paying}}"
+      disabled="{{paying || !selectedProductId}}"
+      bindtap="handleRecharge"
+    >
+      {{paying ? '支付处理中...' : '立即充值'}}
+    </button>
+  </block>
+</view>

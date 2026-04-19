@@ -1089,8 +1089,13 @@ Page({
           wx.showModal({
             title: '灵石不足',
             content: `《${module.name}》需注入 ${requiredCoins} 灵石，当前仅余 ${coinBalance} 灵石，请先补足。`,
-            confirmText: '知晓了',
-            showCancel: false
+            confirmText: '去充值',
+            cancelText: '再看看',
+            success: (modalRes) => {
+              if (modalRes.confirm) {
+                wx.navigateTo({ url: '/pages/recharge/index' });
+              }
+            }
           });
           this.setOverlayState({ showPayModal: false, currentPayModule: null });
           return;

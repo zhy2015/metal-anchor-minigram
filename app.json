@@ -11,7 +11,8 @@
     "pages/dream/index",
     "pages/decision/index",
     "pages/relationship/index",
-    "pages/promoter/index"
+    "pages/promoter/index",
+    "pages/recharge/index"
   ],
   "window": {
     "backgroundTextStyle": "light",

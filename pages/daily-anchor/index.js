@@ -372,7 +372,13 @@ Page({
         wx.showModal({
           title: '灵石不足',
           content: res.data.detail || '深化测算需 9 灵石，请先充值。',
-          showCancel: false
+          confirmText: '去充值',
+          cancelText: '再看看',
+          success: (modalRes) => {
+            if (modalRes.confirm) {
+              wx.navigateTo({ url: '/pages/recharge/index' });
+            }
+          }
         });
       } else {
         wx.showToast({

@@ -1,0 +1,234 @@
+.page-shell {
+  position: relative;
+  min-height: 100vh;
+  padding: 44rpx 32rpx 80rpx;
+  background:
+    radial-gradient(circle at top left, rgba(214, 178, 96, 0.18), transparent 38%),
+    radial-gradient(circle at 85% 12%, rgba(150, 98, 40, 0.22), transparent 28%),
+    linear-gradient(180deg, #101417 0%, #181d20 42%, #0d1012 100%);
+  box-sizing: border-box;
+  color: #f5ecda;
+}
+
+.ambient-layer {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.orb {
+  position: absolute;
+  border-radius: 999rpx;
+  filter: blur(24rpx);
+  opacity: 0.28;
+}
+
+.orb-a {
+  top: 120rpx;
+  left: -90rpx;
+  width: 260rpx;
+  height: 260rpx;
+  background: #a76b2f;
+}
+
+.orb-b {
+  top: 420rpx;
+  right: -80rpx;
+  width: 220rpx;
+  height: 220rpx;
+  background: #d7aa5d;
+}
+
+.grid {
+  position: absolute;
+  inset: 0;
+  opacity: 0.08;
+  background-image:
+    linear-gradient(rgba(255, 240, 214, 0.12) 1rpx, transparent 1rpx),
+    linear-gradient(90deg, rgba(255, 240, 214, 0.12) 1rpx, transparent 1rpx);
+  background-size: 44rpx 44rpx;
+}
+
+.nav-bar {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 28rpx;
+}
+
+.nav-back,
+.nav-spacer {
+  width: 120rpx;
+  font-size: 26rpx;
+  color: rgba(245, 236, 218, 0.72);
+}
+
+.nav-title {
+  font-size: 34rpx;
+  font-weight: 600;
+  letter-spacing: 6rpx;
+}
+
+.hero-card,
+.tips-card,
+.state-card,
+.product-card {
+  position: relative;
+  z-index: 1;
+  border: 1rpx solid rgba(255, 229, 182, 0.14);
+  border-radius: 28rpx;
+  background: rgba(15, 19, 22, 0.8);
+  box-shadow: 0 20rpx 44rpx rgba(0, 0, 0, 0.24);
+  backdrop-filter: blur(14rpx);
+}
+
+.hero-card {
+  padding: 36rpx 32rpx;
+  margin-bottom: 28rpx;
+}
+
+.hero-kicker {
+  font-size: 22rpx;
+  letter-spacing: 8rpx;
+  text-transform: uppercase;
+  color: rgba(230, 195, 92, 0.72);
+}
+
+.hero-title {
+  display: block;
+  margin-top: 14rpx;
+  font-size: 52rpx;
+  font-weight: 600;
+  color: #fff7e6;
+}
+
+.hero-desc {
+  display: block;
+  margin-top: 16rpx;
+  font-size: 26rpx;
+  line-height: 1.7;
+  color: rgba(245, 236, 218, 0.78);
+}
+
+.balance-panel {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  margin-top: 30rpx;
+  padding: 28rpx;
+  border-radius: 22rpx;
+  background: linear-gradient(135deg, rgba(214, 178, 96, 0.16), rgba(255, 244, 219, 0.04));
+}
+
+.balance-label {
+  font-size: 24rpx;
+  color: rgba(245, 236, 218, 0.7);
+}
+
+.balance-value {
+  font-size: 64rpx;
+  font-weight: 700;
+  color: #ffd992;
+}
+
+.state-card {
+  padding: 40rpx 28rpx;
+  text-align: center;
+}
+
+.state-text {
+  font-size: 28rpx;
+  color: rgba(245, 236, 218, 0.72);
+}
+
+.product-list {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 20rpx;
+}
+
+.product-card {
+  padding: 28rpx;
+}
+
+.product-card--active {
+  border-color: rgba(255, 217, 146, 0.76);
+  box-shadow: 0 0 0 2rpx rgba(255, 217, 146, 0.14), 0 22rpx 48rpx rgba(0, 0, 0, 0.28);
+  background: linear-gradient(135deg, rgba(46, 35, 19, 0.9), rgba(19, 24, 28, 0.92));
+}
+
+.product-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.product-name {
+  font-size: 34rpx;
+  font-weight: 600;
+  color: #fff4dd;
+}
+
+.product-price {
+  font-size: 32rpx;
+  font-weight: 700;
+  color: #ffd992;
+}
+
+.product-coins {
+  display: block;
+  margin-top: 18rpx;
+  font-size: 42rpx;
+  font-weight: 700;
+  color: #ffffff;
+}
+
+.product-hint {
+  display: block;
+  margin-top: 10rpx;
+  font-size: 24rpx;
+  color: rgba(245, 236, 218, 0.66);
+}
+
+.tips-card {
+  z-index: 1;
+  margin-top: 28rpx;
+  padding: 30rpx 28rpx;
+}
+
+.tips-title {
+  display: block;
+  margin-bottom: 16rpx;
+  font-size: 28rpx;
+  font-weight: 600;
+  color: #fff4dd;
+}
+
+.tips-item {
+  display: block;
+  font-size: 24rpx;
+  line-height: 1.8;
+  color: rgba(245, 236, 218, 0.74);
+}
+
+.pay-button {
+  position: relative;
+  z-index: 1;
+  margin-top: 32rpx;
+  border: none;
+  border-radius: 999rpx;
+  background: linear-gradient(135deg, #f1cc7d, #c58536);
+  color: #1c1610;
+  font-size: 30rpx;
+  font-weight: 700;
+  box-shadow: 0 20rpx 36rpx rgba(197, 133, 54, 0.28);
+}
+
+.pay-button[disabled] {
+  opacity: 0.62;
+}

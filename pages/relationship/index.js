@@ -86,7 +86,13 @@ Page({
              wx.showModal({
                 title: '灵石不足',
                 content: res.data.detail || '灵石余额不足，请先充值。',
-                showCancel: false
+                confirmText: '去充值',
+                cancelText: '再看看',
+                success: (modalRes) => {
+                  if (modalRes.confirm) {
+                    wx.navigateTo({ url: '/pages/recharge/index' });
+                  }
+                }
              });
           } else {
              wx.showToast({ title: res.data.message || res.data.detail || '推演失败，请重试', icon: 'none' });
