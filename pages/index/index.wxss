@@ -11,7 +11,7 @@ page {
   box-sizing: border-box;
   background-image:
     linear-gradient(rgba(13, 18, 21, 0.62), rgba(13, 18, 21, 0.82)),
-    url('/assets/ui-pack/home-bg.png');
+    url('https://ly-1367377246.cos.ap-guangzhou.myqcloud.com/metal-anchor/y20260420/home-bg.png');
   background-size: cover;
   background-position: center top;
   background-repeat: no-repeat;

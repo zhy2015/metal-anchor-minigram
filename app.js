@@ -1,3 +1,7 @@
+const LOCAL_DEVTOOLS_BASE_URL = 'http://127.0.0.1:30001';
+const TUNNEL_BASE_URL = 'https://levy-mpegs-bones-immunology.trycloudflare.com';
+const PROD_BASE_URL = 'https://metal-anchor.site';
+
 App({
   onLaunch() {
     this.globalData.baseUrl = this.resolveBaseUrl();
@@ -31,9 +35,6 @@ App({
       return storedOverride;
     }
 
-    const devBaseUrl = 'http://127.0.0.1:30001';
-    const prodBaseUrl = 'https://metal-anchor.site';
-
     try {
       const accountInfo = wx.getAccountInfoSync && wx.getAccountInfoSync();
       const envVersion = accountInfo && accountInfo.miniProgram
@@ -41,13 +42,13 @@ App({
         : 'develop';
 
       if (envVersion === 'release' || envVersion === 'trial') {
-        return prodBaseUrl;
+        return PROD_BASE_URL;
       }
     } catch (error) {
       console.warn('getAccountInfoSync failed:', error);
     }
 
-    return this.isLocalDevtools() ? devBaseUrl : prodBaseUrl;
+    return this.isLocalDevtools() ? LOCAL_DEVTOOLS_BASE_URL : TUNNEL_BASE_URL;
   },
 
   clearAuthState() {
@@ -170,7 +171,8 @@ App({
     userId: null,
     authToken: '',
     baseUrl: '',
-    devBaseUrl: 'http://127.0.0.1:30001',
-    prodBaseUrl: 'https://metal-anchor.site'
+    devBaseUrl: LOCAL_DEVTOOLS_BASE_URL,
+    tunnelBaseUrl: TUNNEL_BASE_URL,
+    prodBaseUrl: PROD_BASE_URL
   }
 });

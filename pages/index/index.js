@@ -6,6 +6,7 @@ const INNER_LAYER_COUNT = 3;
 const OUTER_LAYER_COUNT = 6;
 const INNER_PULSE_MS = 4000;
 const OUTER_PULSE_MS = 6000;
+const REMOTE_ASSET_BASE = 'https://ly-1367377246.cos.ap-guangzhou.myqcloud.com/metal-anchor/y20260420';
 
 function clamp(value, min, max) {
   return Math.max(min, Math.min(max, value));
@@ -63,8 +64,8 @@ Page({
         id: 'bazi',
         name: '生命说明书',
         desc: '解码你的出厂设置与天赋蓝图',
-        bgImage: '/assets/ui-pack/module-bazi.png',
-        iconImage: '/assets/ui-pack/module-bazi.png',
+        bgImage: `${REMOTE_ASSET_BASE}/module-bazi.png`,
+        iconImage: `${REMOTE_ASSET_BASE}/module-bazi.png`,
         path: '/pages/bazi/index',
         isLarge: true,
         price: '19'
@@ -73,8 +74,8 @@ Page({
         id: 'hand',
         name: '灵觉手相',
         desc: '掌纹肌理的岁月密码',
-        bgImage: '/assets/ui-pack/module-hand.png',
-        iconImage: '/assets/ui-pack/module-hand.png',
+        bgImage: `${REMOTE_ASSET_BASE}/module-hand.png`,
+        iconImage: `${REMOTE_ASSET_BASE}/module-hand.png`,
         path: '/pages/hand/index',
         isLarge: false,
         price: '19'
@@ -83,8 +84,8 @@ Page({
         id: 'face',
         name: '玄机面相',
         desc: '五官气色的隐秘启示',
-        bgImage: '/assets/ui-pack/module-face.png',
-        iconImage: '/assets/ui-pack/module-face.png',
+        bgImage: `${REMOTE_ASSET_BASE}/module-face.png`,
+        iconImage: `${REMOTE_ASSET_BASE}/module-face.png`,
         path: '/pages/face/index',
         isLarge: false,
         price: '19'
@@ -93,8 +94,8 @@ Page({
         id: 'tarot',
         name: '潜意识投射',
         desc: '直面内心的镜像',
-        bgImage: '/assets/ui-pack/module-tarot.png',
-        iconImage: '/assets/ui-pack/module-tarot.png',
+        bgImage: `${REMOTE_ASSET_BASE}/module-tarot.png`,
+        iconImage: `${REMOTE_ASSET_BASE}/module-tarot.png`,
         path: '/pages/tarot/index',
         isLarge: false,
         price: '9'
@@ -103,8 +104,8 @@ Page({
         id: 'dream',
         name: '梦境解码器',
         desc: '解析潜意识信号',
-        bgImage: '/assets/ui-pack/module-dream.png',
-        iconImage: '/assets/ui-pack/module-dream.png',
+        bgImage: `${REMOTE_ASSET_BASE}/module-dream.png`,
+        iconImage: `${REMOTE_ASSET_BASE}/module-dream.png`,
         path: '/pages/dream/index',
         isLarge: false,
         price: '9'
@@ -113,8 +114,8 @@ Page({
         id: 'decision',
         name: '决策推演',
         desc: '时空态势感知',
-        bgImage: '/assets/ui-pack/module-decision.png',
-        iconImage: '/assets/ui-pack/module-decision.png',
+        bgImage: `${REMOTE_ASSET_BASE}/module-decision.png`,
+        iconImage: `${REMOTE_ASSET_BASE}/module-decision.png`,
         path: '/pages/decision/index',
         isLarge: false,
         price: '9'
@@ -123,8 +124,8 @@ Page({
         id: 'relationship',
         name: '亲密关系',
         desc: '双人磁场动力学',
-        bgImage: '/assets/ui-pack/module-relationship.png',
-        iconImage: '/assets/ui-pack/module-relationship.png',
+        bgImage: `${REMOTE_ASSET_BASE}/module-relationship.png`,
+        iconImage: `${REMOTE_ASSET_BASE}/module-relationship.png`,
         path: '/pages/relationship/index',
         isLarge: false,
         price: '9',
