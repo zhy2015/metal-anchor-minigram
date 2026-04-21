@@ -1,54 +1,119 @@
 <view class="page-shell">
   <view class="ambient-layer">
-    <view class="orb orb-a"></view>
-    <view class="orb orb-b"></view>
-    <view class="grid"></view>
+    <view class="ambient-glow ambient-glow--left"></view>
+    <view class="ambient-glow ambient-glow--right"></view>
+    <view class="ambient-grid"></view>
+    <view class="ambient-ring ambient-ring--one"></view>
+    <view class="ambient-ring ambient-ring--two"></view>
   </view>
 
   <view class="nav-bar">
     <view class="nav-back" bindtap="goBack">返回</view>
-    <text class="nav-title">灵石充值</text>
+    <text class="nav-title">聚灵阵</text>
     <view class="nav-spacer"></view>
   </view>
 
   <view class="hero-card">
-    <text class="hero-kicker">Recharge</text>
-    <text class="hero-title">为灵感续能</text>
-    <text class="hero-desc">支付成功后，灵石会自动到账当前账号。</text>
+    <text class="hero-kicker">Ritual Recharge</text>
+    <text class="hero-title">纳福结缘</text>
+    <text class="hero-desc">这里不是收银台，而是一场把念头安放妥帖的能量补给仪式。</text>
 
     <view class="balance-panel">
-      <text class="balance-label">当前灵石</text>
-      <text class="balance-value">{{userProfile.wallet.coin_balance || 0}}</text>
+      <view class="balance-copy">
+        <text class="balance-label">当前灵力</text>
+        <text class="balance-caption">支付成功后，灵石会自动回到当前账号。</text>
+      </view>
+      <text class="balance-value">{{displayBalance}}</text>
+    </view>
+
+    <view wx:if="{{selectedProduct}}" class="selected-panel">
+      <view class="selected-head">
+        <text class="selected-label">本次结缘</text>
+        <text class="selected-badge {{selectedProduct.featured ? 'selected-badge--featured' : ''}}">{{selectedProduct.badge}}</text>
+      </view>
+      <text class="selected-name">{{selectedProduct.name}}</text>
+      <text class="selected-desc">{{selectedProduct.description}}</text>
+
+      <view class="selected-metrics">
+        <view class="metric-item">
+          <text class="metric-label">基础灵石</text>
+          <text class="metric-value">{{selectedProduct.base_coins}}</text>
+        </view>
+        <view class="metric-item {{selectedProduct.bonus_coins > 0 ? 'metric-item--bonus' : ''}}">
+          <text class="metric-label">额外福缘</text>
+          <text class="metric-value">{{selectedProduct.bonus_coins}}</text>
+        </view>
+        <view class="metric-item metric-item--total">
+          <text class="metric-label">共得灵石</text>
+          <text class="metric-value">{{selectedProduct.total_coins}}</text>
+        </view>
+      </view>
     </view>
   </view>
 
   <view wx:if="{{loading}}" class="state-card">
-    <text class="state-text">正在加载充值档位...</text>
+    <text class="state-text">正在为你铺开今日可选的结缘档位...</text>
   </view>
+
+  <block wx:elif="{{!products.length}}">
+    <view class="state-card">
+      <text class="state-text">暂时没有可用档位，请稍后再试。</text>
+    </view>
+  </block>
 
   <block wx:else>
     <view class="product-list">
       <view
         wx:for="{{products}}"
         wx:key="product_id"
-        class="product-card {{selectedProductId === item.product_id ? 'product-card--active' : ''}}"
+        class="product-card {{selectedProductId === item.product_id ? 'product-card--active' : ''}} {{item.featured ? 'product-card--featured' : ''}} {{item.dev_only ? 'product-card--debug' : ''}}"
         bindtap="selectProduct"
         data-product-id="{{item.product_id}}"
       >
-        <view class="product-top">
-          <text class="product-name">{{item.name}}</text>
-          <text class="product-price">￥{{item.display_price}}</text>
+        <view class="product-head">
+          <view class="product-copy">
+            <view class="product-badges">
+              <text class="product-badge">{{item.badge}}</text>
+              <text wx:if="{{item.featured}}" class="product-featured">主推</text>
+              <text wx:if="{{item.dev_only}}" class="product-featured product-featured--debug">调试</text>
+            </view>
+            <text class="product-name">{{item.name}}</text>
+            <text class="product-desc">{{item.description}}</text>
+          </view>
+
+          <view class="product-price-wrap">
+            <text class="product-price">¥{{item.display_price}}</text>
+            <text class="product-price-hint">{{item.dev_only ? '开发联调' : '一次纳福'}}</text>
+          </view>
         </view>
-        <text class="product-coins">{{item.coins}} 灵石</text>
-        <text class="product-hint">{{selectedProductId === item.product_id ? '已选中，准备支付' : '点击选择此档位'}}</text>
+
+        <view class="product-energy-row">
+          <view class="energy-pill">
+            <text class="energy-pill__label">基础</text>
+            <text class="energy-pill__value">{{item.base_coins}}</text>
+          </view>
+          <view class="energy-pill energy-pill--bonus">
+            <text class="energy-pill__label">赠送</text>
+            <text class="energy-pill__value">+{{item.bonus_coins}}</text>
+          </view>
+          <view class="energy-pill energy-pill--total">
+            <text class="energy-pill__label">到账</text>
+            <text class="energy-pill__value">{{item.total_coins}}</text>
+          </view>
+        </view>
+
+        <text class="product-hint">
+          {{selectedProductId === item.product_id ? '已选中此档，轻触下方即可完成纳福。' : (item.featured ? '以 888 的吉意为锚点，最适合长期沉浸体验。' : '轻触选中这一档，让灵力顺势入阵。')}}
+        </text>
       </view>
     </view>
 
     <view class="tips-card">
-      <text class="tips-title">充值说明</text>
-      <text class="tips-item">1. 充值金额以后端商品配置为准，前端不直接传金额。</text>
-      <text class="tips-item">2. 支付成功后若余额未立即变化，系统会自动进行到账确认。</text>
-      <text class="tips-item">3. 若订单回调延迟，可稍后在个人中心查看灵石余额。</text>
+      <text class="tips-title">结缘说明</text>
+      <text class="tips-item">1. 档位金额以后端配置为准，前端不会直接传金额。</text>
+      <text class="tips-item">2. 支付密码输完后，页面会先稳住你，再继续确认灵石到账结果。</text>
+      <text class="tips-item">3. 若微信回调略有延迟，可稍后在“我的档案”中查看灵石余额。</text>
+      <text wx:if="{{showDebugProducts}}" class="tips-item">4. 开发环境会额外展示 0.01 元试缘档，仅用于联调支付链路。</text>
     </view>
 
     <button
@@ -57,7 +122,30 @@
       disabled="{{paying || !selectedProductId}}"
       bindtap="handleRecharge"
     >
-      {{paying ? '支付处理中...' : '立即充值'}}
+      {{paying ? '灵力回路中...' : '开启纳福仪式'}}
     </button>
   </block>
+
+  <view wx:if="{{ritualVisible}}" class="ritual-mask">
+    <view class="ritual-wave ritual-wave--one"></view>
+    <view class="ritual-wave ritual-wave--two"></view>
+    <view class="ritual-card">
+      <text class="ritual-kicker">{{ritualKicker}}</text>
+      <text class="ritual-title">{{ritualTitle}}</text>
+      <text class="ritual-subtitle">{{ritualSubtitle}}</text>
+
+      <view wx:if="{{ritualPhase === 'confirming'}}" class="ritual-loader">
+        <view class="ritual-loader__core"></view>
+        <view class="ritual-loader__ring ritual-loader__ring--one"></view>
+        <view class="ritual-loader__ring ritual-loader__ring--two"></view>
+      </view>
+
+      <view wx:else class="ritual-success">
+        <text class="ritual-primary">成功纳福 {{ritualPrimaryCoins}} 灵石</text>
+        <text wx:if="{{ritualBonusCoins > 0}}" class="ritual-bonus">天降福缘，额外获赠 {{ritualBonusCoins}} 灵石</text>
+        <text class="ritual-balance">当前灵力 {{displayBalance}}</text>
+        <text class="ritual-return">{{autoReturnText}}</text>
+      </view>
+    </view>
+  </view>
 </view>

@@ -13,6 +13,7 @@ const tarotData = [
 ];
 
 import { addHistory } from '../../utils/history';
+const { handleRechargeReturn, navigateToRecharge } = require('../../utils/pay');
 
 Page({
   data: {
@@ -49,6 +50,10 @@ Page({
         });
       }
     }
+  },
+
+  onShow() {
+    handleRechargeReturn();
   },
 
   // 重置状态
@@ -187,7 +192,14 @@ Page({
                 cancelText: '再看看',
                 success: (modalRes) => {
                   if (modalRes.confirm) {
-                    wx.navigateTo({ url: '/pages/recharge/index' });
+                    navigateToRecharge({
+                      entry: 'tarot_insufficient',
+                      moduleId: 'tarot',
+                      moduleName: '潜意识投射'
+                    }).catch((error) => {
+                      console.error('Failed to navigate to recharge page:', error);
+                      wx.showToast({ title: '打开聚灵阵失败', icon: 'none' });
+                    });
                   }
                 }
              });

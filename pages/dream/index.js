@@ -1,5 +1,6 @@
 // pages/dream/index.js
 import { addHistory } from '../../utils/history';
+const { handleRechargeReturn, navigateToRecharge } = require('../../utils/pay');
 
 Page({
   data: {
@@ -21,6 +22,10 @@ Page({
         });
       }
     }
+  },
+
+  onShow() {
+    handleRechargeReturn();
   },
 
   // 开始解析
@@ -62,7 +67,14 @@ Page({
                 cancelText: '再看看',
                 success: (modalRes) => {
                   if (modalRes.confirm) {
-                    wx.navigateTo({ url: '/pages/recharge/index' });
+                    navigateToRecharge({
+                      entry: 'dream_insufficient',
+                      moduleId: 'dream',
+                      moduleName: '梦境解码器'
+                    }).catch((error) => {
+                      console.error('Failed to navigate to recharge page:', error);
+                      wx.showToast({ title: '打开聚灵阵失败', icon: 'none' });
+                    });
                   }
                 }
              });

@@ -1,4 +1,5 @@
 const app = getApp();
+const { handleRechargeReturn, navigateToRecharge } = require('../../utils/pay');
 
 const DELETE_ACTION_WIDTH_RPX = 164;
 const SWIPE_OPEN_THRESHOLD_RPX = 82;
@@ -183,6 +184,7 @@ Page({
     ).catch((error) => {
       console.warn('Profile page login bootstrap failed:', error);
     });
+    handleRechargeReturn({ successText: '灵石已到账' });
     this.loadData();
     this.initDateRange();
   },
@@ -341,7 +343,12 @@ Page({
   },
 
   goToRecharge() {
-    wx.navigateTo({ url: '/pages/recharge/index' });
+    navigateToRecharge({
+      entry: 'profile_wallet'
+    }).catch((error) => {
+      console.error('Failed to navigate to recharge page:', error);
+      wx.showToast({ title: '打开聚灵阵失败', icon: 'none' });
+    });
   },
 
   goToPromoterCenter() {

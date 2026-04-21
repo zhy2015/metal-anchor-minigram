@@ -1,5 +1,6 @@
 // pages/relationship/index.js
 import { addHistory } from '../../utils/history';
+const { handleRechargeReturn, navigateToRecharge } = require('../../utils/pay');
 
 Page({
   data: {
@@ -25,6 +26,10 @@ Page({
         });
       }
     }
+  },
+
+  onShow() {
+    handleRechargeReturn();
   },
 
   onMyDateChange(e) {
@@ -90,7 +95,14 @@ Page({
                 cancelText: '再看看',
                 success: (modalRes) => {
                   if (modalRes.confirm) {
-                    wx.navigateTo({ url: '/pages/recharge/index' });
+                    navigateToRecharge({
+                      entry: 'relationship_insufficient',
+                      moduleId: 'relationship',
+                      moduleName: '亲密关系'
+                    }).catch((error) => {
+                      console.error('Failed to navigate to recharge page:', error);
+                      wx.showToast({ title: '打开聚灵阵失败', icon: 'none' });
+                    });
                   }
                 }
              });

@@ -1,6 +1,7 @@
 // pages/face/index.js
 const app = getApp();
 import { addHistory } from '../../utils/history';
+const { handleRechargeReturn, navigateToRecharge } = require('../../utils/pay');
 
 Page({
   data: {
@@ -31,6 +32,10 @@ Page({
         });
       }
     }
+  },
+
+  onShow() {
+    handleRechargeReturn();
   },
 
   chooseImage() {
@@ -105,7 +110,14 @@ Page({
               cancelText: '再看看',
               success: (modalRes) => {
                 if (modalRes.confirm) {
-                  wx.navigateTo({ url: '/pages/recharge/index' });
+                  navigateToRecharge({
+                    entry: 'face_insufficient',
+                    moduleId: 'face',
+                    moduleName: '玄机面相'
+                  }).catch((error) => {
+                    console.error('Failed to navigate to recharge page:', error);
+                    wx.showToast({ title: '打开聚灵阵失败', icon: 'none' });
+                  });
                 }
               }
            });

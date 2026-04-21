@@ -1,4 +1,5 @@
 import { addHistory } from '../../utils/history';
+const { handleRechargeReturn, navigateToRecharge } = require('../../utils/pay');
 
 const app = getApp();
 const ELEMENT_SEQUENCE = ['water', 'wood', 'fire', 'earth', 'metal'];
@@ -68,6 +69,10 @@ Page({
         });
       }
     }
+  },
+
+  onShow() {
+    handleRechargeReturn();
   },
 
   initDateTimePicker() {
@@ -376,7 +381,14 @@ Page({
           cancelText: '再看看',
           success: (modalRes) => {
             if (modalRes.confirm) {
-              wx.navigateTo({ url: '/pages/recharge/index' });
+              navigateToRecharge({
+                entry: 'daily_anchor_insufficient',
+                moduleId: 'daily-anchor',
+                moduleName: '每日一签'
+              }).catch((error) => {
+                console.error('Failed to navigate to recharge page:', error);
+                wx.showToast({ title: '打开聚灵阵失败', icon: 'none' });
+              });
             }
           }
         });

@@ -1,4 +1,5 @@
 const app = getApp();
+const { consumeRechargeSuccess, navigateToRecharge } = require('../../utils/pay');
 const ENERGY_CANVAS_MAX_DPR = 2;
 const ENERGY_FRAME_MS = 16;
 const ENERGY_TAU = Math.PI * 2;
@@ -155,6 +156,26 @@ Page({
   },
 
   onShow() {
+    const rechargePayload = consumeRechargeSuccess('/pages/index/index');
+    if (rechargePayload) {
+      const targetModule = this.data.modules.find(
+        (item) => item.id === rechargePayload.moduleId
+      ) || null;
+
+      wx.showToast({
+        title: '灵石已归位，可立即开启推演',
+        icon: 'none',
+        duration: 1800
+      });
+
+      if (targetModule && rechargePayload.reopenPayModal) {
+        this.setOverlayState({
+          showPayModal: true,
+          currentPayModule: targetModule
+        });
+      }
+    }
+
     if (!this.data.showEnergyCanvas) {
       return;
     }
@@ -1108,7 +1129,18 @@ Page({
             cancelText: '再看看',
             success: (modalRes) => {
               if (modalRes.confirm) {
-                wx.navigateTo({ url: '/pages/recharge/index' });
+                navigateToRecharge({
+                  entry: 'index_pay_modal',
+                  moduleId: module.id,
+                  moduleName: module.name,
+                  reopenPayModal: true
+                }).catch((error) => {
+                  console.error('Failed to navigate to recharge page:', error);
+                  wx.showToast({
+                    title: '打开聚灵阵失败',
+                    icon: 'none'
+                  });
+                });
               }
             }
           });

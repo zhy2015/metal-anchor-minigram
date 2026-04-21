@@ -1,6 +1,7 @@
 // pages/bazi/index.js
 const app = getApp();
 import { addHistory } from '../../utils/history';
+const { handleRechargeReturn, navigateToRecharge } = require('../../utils/pay');
 
 Page({
   data: {
@@ -47,6 +48,10 @@ Page({
         }
       }
     }
+  },
+
+  onShow() {
+    handleRechargeReturn();
   },
 
   // 初始化日期选择器数据
@@ -178,12 +183,19 @@ Page({
               content: res.data.detail || '灵石余额不足，请先充值。',
               confirmText: '去充值',
               cancelText: '再看看',
-              success: (modalRes) => {
-                if (modalRes.confirm) {
-                  wx.navigateTo({ url: '/pages/recharge/index' });
+                success: (modalRes) => {
+                  if (modalRes.confirm) {
+                    navigateToRecharge({
+                      entry: 'bazi_insufficient',
+                      moduleId: 'bazi',
+                      moduleName: '生命说明书'
+                    }).catch((error) => {
+                      console.error('Failed to navigate to recharge page:', error);
+                      wx.showToast({ title: '打开聚灵阵失败', icon: 'none' });
+                    });
+                  }
                 }
-              }
-           });
+             });
         } else {
            wx.showToast({ title: res.data.message || res.data.detail || '分析失败，请重试', icon: 'none' });
         }

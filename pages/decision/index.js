@@ -1,5 +1,6 @@
 // pages/decision/index.js
 import { addHistory } from '../../utils/history';
+const { handleRechargeReturn, navigateToRecharge } = require('../../utils/pay');
 
 const BAGUA = {
   1: { name: '乾', element: '金' },
@@ -48,6 +49,10 @@ Page({
         });
       }
     }
+  },
+
+  onShow() {
+    handleRechargeReturn();
   },
 
   selectMethod(e) {
@@ -169,7 +174,14 @@ Page({
                 cancelText: '再看看',
                 success: (modalRes) => {
                   if (modalRes.confirm) {
-                    wx.navigateTo({ url: '/pages/recharge/index' });
+                    navigateToRecharge({
+                      entry: 'decision_insufficient',
+                      moduleId: 'decision',
+                      moduleName: '决策推演'
+                    }).catch((error) => {
+                      console.error('Failed to navigate to recharge page:', error);
+                      wx.showToast({ title: '打开聚灵阵失败', icon: 'none' });
+                    });
                   }
                 }
              });
