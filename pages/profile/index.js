@@ -2,7 +2,6 @@ const app = getApp();
 
 const DELETE_ACTION_WIDTH_RPX = 164;
 const SWIPE_OPEN_THRESHOLD_RPX = 82;
-const DELETE_TRIGGER_THRESHOLD_RPX = 128;
 const ELEMENT_SEQUENCE = ['water', 'wood', 'fire', 'earth', 'metal'];
 const ELEMENT_SINGLE_IMPRESSIONS = {
   wood: '木气舒展',
@@ -178,7 +177,12 @@ Page({
     deleteActionWidth: 132
   },
 
-  onShow() {
+  async onShow() {
+    await Promise.resolve(
+      app.loginPromise || (typeof app.ensureLoggedIn === 'function' ? app.ensureLoggedIn() : null)
+    ).catch((error) => {
+      console.warn('Profile page login bootstrap failed:', error);
+    });
     this.loadData();
     this.initDateRange();
   },
@@ -191,7 +195,6 @@ Page({
 
     this.deleteActionWidthPx = toPx(DELETE_ACTION_WIDTH_RPX);
     this.swipeOpenThresholdPx = toPx(SWIPE_OPEN_THRESHOLD_RPX);
-    this.deleteTriggerThresholdPx = toPx(DELETE_TRIGGER_THRESHOLD_RPX);
 
     this.setData({
       deleteActionWidth: this.deleteActionWidthPx
@@ -240,7 +243,12 @@ Page({
 
         const cloudHistory = this.decorateHistoryRecords(res.data.data, 'cloud');
         const cloudIds = new Set(cloudHistory.map((item) => String(item.id)));
-        const localOnlyHistory = localHistory.filter((item) => !cloudIds.has(String(item.id)));
+        const localOnlyHistory = localHistory
+          .filter((item) => !cloudIds.has(String(item.id)))
+          .map((item) => ({
+            ...item,
+            source: 'local'
+          }));
         const mergedHistory = [...cloudHistory, ...localOnlyHistory].sort((left, right) => {
           const leftTime = new Date(left.created_at || left.dateStr || left.id).getTime();
           const rightTime = new Date(right.created_at || right.dateStr || right.id).getTime();
@@ -459,12 +467,6 @@ Page({
     const currentItem = this.data.historyData.find((item) => String(item.id) === id);
     if (!currentItem) return;
 
-    if (currentItem.swipeX <= -this.deleteTriggerThresholdPx) {
-      this.updateHistorySwipes(id, 0);
-      this.requestDeleteHistory(id);
-      return;
-    }
-
     const shouldOpen = currentItem.swipeX <= -this.swipeOpenThresholdPx;
     this.updateHistorySwipes(id, shouldOpen ? -this.deleteActionWidthPx : 0);
   },
@@ -536,6 +538,10 @@ Page({
               header: app.buildHeaders(),
               success: (apiRes) => {
                 if (apiRes.statusCode === 200 && apiRes.data && apiRes.data.success) {
+                  this.removeHistoryFromList(normalizedId);
+                  return;
+                }
+                if (apiRes.statusCode === 404) {
                   this.removeHistoryFromList(normalizedId);
                   return;
                 }

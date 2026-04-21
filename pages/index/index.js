@@ -134,12 +134,17 @@ Page({
     ]
   },
 
-  onLoad(options) {
+  async onLoad(options) {
+    this.initDateRange();
+    this.updateDate(new Date());
+    await Promise.resolve(
+      app.loginPromise || (typeof app.ensureLoggedIn === 'function' ? app.ensureLoggedIn() : null)
+    ).catch((error) => {
+      console.warn('Index page login bootstrap failed:', error);
+    });
     if (options && options.inviter_id) {
       this.handleInvite(options.inviter_id);
     }
-    this.initDateRange();
-    this.updateDate(new Date());
     this.fetchDailyAnchor();
   },
 

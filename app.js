@@ -7,7 +7,7 @@ App({
     this.globalData.baseUrl = this.resolveBaseUrl();
     this.globalData.userId = Number(wx.getStorageSync('user_id')) || null;
     this.globalData.authToken = wx.getStorageSync('auth_token') || '';
-    this.loginPromise = this.ensureLoggedIn().catch((error) => {
+    this.loginPromise = this.ensureLoggedIn(true).catch((error) => {
       console.error('Mini program login failed:', error);
       if (!this.isLocalDevtools()) {
         this.clearAuthState();
@@ -58,11 +58,45 @@ App({
     wx.removeStorageSync('auth_token');
   },
 
+  clearUserLocalCaches() {
+    const fixedKeys = [
+      'history_records',
+      'user_basic_info',
+      'user_birth_info'
+    ];
+
+    fixedKeys.forEach((key) => wx.removeStorageSync(key));
+
+    try {
+      const storageInfo = wx.getStorageInfoSync();
+      (storageInfo.keys || [])
+        .filter((key) => String(key).startsWith('daily_anchor_'))
+        .forEach((key) => wx.removeStorageSync(key));
+    } catch (error) {
+      console.warn('getStorageInfoSync failed while clearing user caches:', error);
+    }
+  },
+
+  syncLocalCacheOwner(userId) {
+    const normalizedUserId = Number(userId) || 0;
+    if (normalizedUserId <= 0) {
+      return;
+    }
+
+    const previousOwnerId = Number(wx.getStorageSync('local_cache_user_id')) || 0;
+    if (previousOwnerId > 0 && previousOwnerId !== normalizedUserId) {
+      this.clearUserLocalCaches();
+    }
+
+    wx.setStorageSync('local_cache_user_id', normalizedUserId);
+  },
+
   ensureLocalUserId() {
     const cachedUserId = Number(wx.getStorageSync('user_id')) || 0;
     if (cachedUserId > 0) {
       wx.setStorageSync('user_id', cachedUserId);
       this.globalData.userId = cachedUserId;
+      this.syncLocalCacheOwner(cachedUserId);
       return cachedUserId;
     }
 
@@ -73,6 +107,7 @@ App({
     const generatedUserId = Date.now();
     wx.setStorageSync('user_id', generatedUserId);
     this.globalData.userId = generatedUserId;
+    this.syncLocalCacheOwner(generatedUserId);
     return generatedUserId;
   },
 
@@ -141,6 +176,7 @@ App({
 
               this.globalData.userId = Number(result.user_id);
               this.globalData.authToken = result.token || '';
+              this.syncLocalCacheOwner(this.globalData.userId);
               wx.setStorageSync('user_id', this.globalData.userId);
               wx.setStorageSync('auth_token', this.globalData.authToken);
 

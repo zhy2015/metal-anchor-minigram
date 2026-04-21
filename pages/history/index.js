@@ -2,7 +2,7 @@ import { getHistory } from '../../utils/history';
 
 const DELETE_ACTION_WIDTH_RPX = 164;
 const SWIPE_OPEN_THRESHOLD_RPX = 82;
-const DELETE_TRIGGER_THRESHOLD_RPX = 128;
+const app = getApp();
 
 Page({
   data: {
@@ -12,8 +12,13 @@ Page({
     deleteActionWidth: 132
   },
 
-  onShow() {
+  async onShow() {
     this.ensureSwipeMetrics();
+    await Promise.resolve(
+      app.loginPromise || (typeof app.ensureLoggedIn === 'function' ? app.ensureLoggedIn() : null)
+    ).catch((error) => {
+      console.warn('History page login bootstrap failed:', error);
+    });
     this.loadHistory();
   },
 
@@ -25,7 +30,6 @@ Page({
 
     this.deleteActionWidthPx = toPx(DELETE_ACTION_WIDTH_RPX);
     this.swipeOpenThresholdPx = toPx(SWIPE_OPEN_THRESHOLD_RPX);
-    this.deleteTriggerThresholdPx = toPx(DELETE_TRIGGER_THRESHOLD_RPX);
 
     this.setData({
       deleteActionWidth: this.deleteActionWidthPx
@@ -153,12 +157,6 @@ Page({
     const currentItem = this.data.historyData.find((item) => String(item.id) === id);
     if (!currentItem) return;
 
-    if (currentItem.swipeX <= -this.deleteTriggerThresholdPx) {
-      this.updateHistorySwipes(id, 0);
-      this.requestDeleteHistory(id);
-      return;
-    }
-
     const shouldOpen = currentItem.swipeX <= -this.swipeOpenThresholdPx;
     this.updateHistorySwipes(id, shouldOpen ? -this.deleteActionWidthPx : 0);
   },
@@ -213,16 +211,46 @@ Page({
   },
 
   requestDeleteHistory(id) {
+    const normalizedId = String(id);
+    const record = this.data.historyData.find((item) => String(item.id) === normalizedId);
+
     wx.showModal({
       title: '确认删除',
       content: '确定要删除这条测算历史吗？',
       success: (res) => {
         if (res.confirm) {
           wx.showLoading({ title: '删除中...' });
-          this.removeHistoryFromList(id);
+          if (record && record.source === 'cloud') {
+            wx.request({
+              url: `${app.globalData.baseUrl}/api/history/${encodeURIComponent(normalizedId)}`,
+              method: 'DELETE',
+              header: app.buildHeaders(),
+              success: (apiRes) => {
+                if (apiRes.statusCode === 200 && apiRes.data && apiRes.data.success) {
+                  this.removeHistoryFromList(normalizedId);
+                  return;
+                }
+                if (apiRes.statusCode === 404) {
+                  this.removeHistoryFromList(normalizedId);
+                  return;
+                }
+                wx.showToast({ title: '鍒犻櫎澶辫触锛岃绋嶅悗閲嶈瘯', icon: 'none' });
+              },
+              fail: () => {
+                wx.showToast({ title: '鍒犻櫎澶辫触锛岃绋嶅悗閲嶈瘯', icon: 'none' });
+              },
+              complete: () => {
+                wx.hideLoading();
+                this.updateHistorySwipes(normalizedId, 0);
+              }
+            });
+            return;
+          }
+
+          this.removeHistoryFromList(normalizedId);
           wx.hideLoading();
         } else {
-          this.updateHistorySwipes(id, 0);
+          this.updateHistorySwipes(normalizedId, 0);
         }
       }
     });

@@ -49,8 +49,13 @@ async function ensureLoggedIn() {
     return app.ensureLoggedIn();
   }
 
+  const resolvedUserId = app.getUserId ? app.getUserId() : Number(wx.getStorageSync('user_id')) || 0;
+  if (!resolvedUserId) {
+    throw new Error('用户未登录，请重新进入小程序后重试');
+  }
+
   return {
-    user_id: app.getUserId ? app.getUserId() : Number(wx.getStorageSync('user_id')) || 1
+    user_id: resolvedUserId
   };
 }
 
