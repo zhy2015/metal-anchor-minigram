@@ -1,6 +1,6 @@
 // pages/hand/index.js
 const app = getApp();
-import { addHistory, getHistoryRecord } from '../../utils/history';
+import { addHistory, getHistoryRecord, recoverHistoryRecord } from '../../utils/history';
 const { handleRechargeReturn, navigateToRecharge } = require('../../utils/pay');
 
 Page({
@@ -55,7 +55,7 @@ Page({
         });
 
         this.startLoadingAnimation();
-        this.uploadAndAnalyze(tempFilePath);
+        this.uploadAndAnalyze(tempFilePath, Date.now());
       }
     });
   },
@@ -74,7 +74,24 @@ Page({
     }
   },
 
-  uploadAndAnalyze(filePath) {
+  async tryRecoverHandResult(requestStartedAt, filePath) {
+    const record = await recoverHistoryRecord({
+      moduleNames: ['灵觉手相'],
+      since: requestStartedAt
+    });
+
+    if (!record) {
+      return false;
+    }
+
+    this.setData({
+      result: record.result,
+      handImage: filePath || this.data.handImage || null
+    });
+    return true;
+  },
+
+  uploadAndAnalyze(filePath, requestStartedAt = Date.now()) {
     wx.uploadFile({
       url: `${app.globalData.baseUrl}/api/analyze-hand`,
       filePath,
@@ -122,9 +139,16 @@ Page({
         }
         this.setData({ loading: false });
       },
-      fail: (err) => {
+      fail: async (err) => {
         console.error(err);
-        wx.showToast({ title: '网络请求失败', icon: 'none' });
+        const recovered = await this.tryRecoverHandResult(requestStartedAt, filePath);
+        if (!recovered) {
+          wx.showModal({
+            title: '网络波动',
+            content: '这次手相分析可能已经提交成功，但返回链路超时了。可稍后在测算历史中查看。',
+            showCancel: false
+          });
+        }
         this.setData({ loading: false });
       },
       complete: () => {

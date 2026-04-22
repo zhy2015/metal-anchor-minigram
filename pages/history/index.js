@@ -1,9 +1,12 @@
 import {
+  fetchCloudHistory,
   formatHistoryDate,
   getHistory,
+  mergeLocalAndCloudHistory,
   removeHistoryRecord,
   resolveHistoryTimestamp,
-  setCurrentHistoryRecord
+  setCurrentHistoryRecord,
+  setHistory
 } from '../../utils/history';
 
 const DELETE_ACTION_WIDTH_RPX = 164;
@@ -25,7 +28,7 @@ Page({
     ).catch((error) => {
       console.warn('History page login bootstrap failed:', error);
     });
-    this.loadHistory();
+    await this.loadHistory();
   },
 
   ensureSwipeMetrics() {
@@ -58,12 +61,26 @@ Page({
     }));
   },
 
-  loadHistory() {
-    const records = this.decorateHistoryRecords(getHistory());
+  async loadHistory() {
+    const localHistory = this.decorateHistoryRecords(getHistory());
+    const records = [...localHistory];
     records.sort((left, right) => (resolveHistoryTimestamp(right) || 0) - (resolveHistoryTimestamp(left) || 0));
     this.setData({
       historyData: this.normalizeHistory(records)
     });
+
+    try {
+      const cloudHistory = this.decorateHistoryRecords(await fetchCloudHistory({ limit: 100 }));
+      const mergedHistory = this.decorateHistoryRecords(
+        mergeLocalAndCloudHistory(localHistory, cloudHistory)
+      );
+      this.setData({
+        historyData: this.normalizeHistory(mergedHistory)
+      });
+      setHistory(mergedHistory.map(({ swipeX, swipeOpen, swipeTransition, ...item }) => item));
+    } catch (error) {
+      console.warn('Failed to fetch cloud history on history page:', error);
+    }
   },
 
   updateHistorySwipes(targetId, nextX) {

@@ -11,7 +11,7 @@
     <view class="price-tag">流日深解</view>
   </view>
 
-  <view class="card input-card zen-card">
+  <view class="card input-card zen-card" wx:if="{{!resultOnlyMode}}">
     <view class="card-title title-song">命盘起点</view>
     <view class="form-group">
       <picker mode="multiSelector" range="{{dateTimeArray}}" value="{{dateTime}}" bindchange="changeDateTime" bindcolumnchange="changeDateTimeColumn">

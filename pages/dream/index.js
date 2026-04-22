@@ -1,5 +1,5 @@
 // pages/dream/index.js
-import { addHistory, getHistoryRecord } from '../../utils/history';
+import { addHistory, getHistoryRecord, recoverHistoryRecord } from '../../utils/history';
 const { handleRechargeReturn, navigateToRecharge } = require('../../utils/pay');
 
 Page({
@@ -15,7 +15,7 @@ Page({
       const record = getHistoryRecord(options.historyId);
       if (record) {
         this.setData({
-          dreamDesc: record.input.dream || '',
+          dreamDesc: record.input.dream || record.input.dream_desc || '',
           showResult: true,
           result: record.result
         });
@@ -27,14 +27,14 @@ Page({
     handleRechargeReturn();
   },
 
-  // 开始解析
   analyzeDream() {
     const desc = this.data.dreamDesc.trim();
     if (desc.length < 10) {
-      return wx.showToast({ title: '请至少输入10个字', icon: 'none' });
+      return wx.showToast({ title: '请输入至少10个字', icon: 'none' });
     }
 
     this.setData({ loading: true, showResult: false });
+    const requestStartedAt = Date.now();
 
     const app = getApp();
     wx.request({
@@ -51,44 +51,77 @@ Page({
             showResult: true,
             result: res.data.result || res.data.analysis
           });
-          
+
           addHistory('梦境解码器', { dream: desc }, res.data.result || res.data.analysis);
 
           if (wx.pageScrollTo) {
             wx.pageScrollTo({ selector: '.result-card', duration: 300 });
           }
-        } else {
-          if (res.statusCode === 402) {
-             wx.showModal({
-                title: '灵石不足',
-                content: res.data.detail || '灵石余额不足，请先充值。',
-                confirmText: '去充值',
-                cancelText: '再看看',
-                success: (modalRes) => {
-                  if (modalRes.confirm) {
-                    navigateToRecharge({
-                      entry: 'dream_insufficient',
-                      moduleId: 'dream',
-                      moduleName: '梦境解码器'
-                    }).catch((error) => {
-                      console.error('Failed to navigate to recharge page:', error);
-                      wx.showToast({ title: '打开聚灵阵失败', icon: 'none' });
-                    });
-                  }
-                }
-             });
-          } else {
-             wx.showToast({ title: res.data.message || res.data.detail || '解析失败，请重试', icon: 'none' });
-          }
-          this.setData({ loading: false });
+          return;
         }
+
+        if (res.statusCode === 402) {
+          wx.showModal({
+            title: '灵石不足',
+            content: res.data.detail || '灵石余额不足，请先充值。',
+            confirmText: '去充值',
+            cancelText: '再看看',
+            success: (modalRes) => {
+              if (modalRes.confirm) {
+                navigateToRecharge({
+                  entry: 'dream_insufficient',
+                  moduleId: 'dream',
+                  moduleName: '梦境解码器'
+                }).catch((error) => {
+                  console.error('Failed to navigate to recharge page:', error);
+                  wx.showToast({ title: '打开聚灵阵失败', icon: 'none' });
+                });
+              }
+            }
+          });
+        } else {
+          wx.showToast({ title: res.data.message || res.data.detail || '解析失败，请重试', icon: 'none' });
+        }
+        this.setData({ loading: false });
       },
-      fail: (err) => {
+      fail: async (err) => {
         console.error(err);
-        wx.showToast({ title: '网络请求失败', icon: 'none' });
+        const recovered = await this.tryRecoverDreamResult(desc, requestStartedAt);
+        if (!recovered) {
+          wx.showModal({
+            title: '网络波动',
+            content: '这次解梦可能已经提交成功，但返回链路超时了。可稍后在测算历史中查看。',
+            showCancel: false
+          });
+        }
         this.setData({ loading: false });
       }
     });
+  },
+
+  async tryRecoverDreamResult(desc, requestStartedAt) {
+    const record = await recoverHistoryRecord({
+      moduleNames: ['梦境解码器'],
+      since: requestStartedAt,
+      predicate: (item) => {
+        const dreamText = item?.input?.dream_desc || item?.input?.dream || '';
+        return dreamText === desc;
+      }
+    });
+
+    if (!record) {
+      return false;
+    }
+
+    this.setData({
+      showResult: true,
+      result: record.result
+    });
+
+    if (wx.pageScrollTo) {
+      wx.pageScrollTo({ selector: '.result-card', duration: 300 });
+    }
+    return true;
   },
 
   reset() {

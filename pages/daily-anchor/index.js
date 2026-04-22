@@ -1,4 +1,11 @@
-import { addHistory, getHistory, getHistoryRecord } from '../../utils/history';
+import {
+  addHistory,
+  fetchCloudHistory,
+  getHistory,
+  getHistoryRecord,
+  mergeLocalAndCloudHistory,
+  setHistory
+} from '../../utils/history';
 const { handleRechargeReturn, navigateToRecharge } = require('../../utils/pay');
 
 const app = getApp();
@@ -33,6 +40,7 @@ Page({
     birthImprintPattern: '',
     birthImprintTag: '气机待启',
     loading: false,
+    resultOnlyMode: false,
     showResult: false,
     fortuneClass: 'fortune-neutral',
     result: {
@@ -57,21 +65,30 @@ Page({
     this.initDateTimePicker();
     this.restoreBirthInfo();
     this.refreshBirthImprint();
+    this.historyRecordId = options && options.historyId ? String(options.historyId) : '';
 
-    if (options && options.historyId) {
-      const record = getHistoryRecord(options.historyId);
+    if (this.historyRecordId) {
+      const record = getHistoryRecord(this.historyRecordId);
       if (record) {
-        this.setData({
-          result: this.normalizeResult(record.result),
-          fortuneClass: this.getFortuneClass(record.result && record.result.fortune_level),
-          showResult: true
-        });
+        this.applyDailyHistoryRecord(record, { resultOnlyMode: true });
       }
     }
   },
 
-  onShow() {
+  async onShow() {
     handleRechargeReturn();
+    if (this.historyRecordId) return;
+
+    this.restoreBirthInfo();
+    this.refreshBirthImprint();
+
+    const restored = await this.restoreTodayUnlockedResult();
+    if (!restored) {
+      this.setData({
+        showResult: false,
+        resultOnlyMode: false
+      });
+    }
   },
 
   initDateTimePicker() {
@@ -327,6 +344,66 @@ Page({
     };
   },
 
+  getTodayClientDate() {
+    const now = new Date();
+    return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+  },
+
+  findDailyRecord(records = [], birthInfo = '', clientDate = '') {
+    return (records || []).find((item) => {
+      const moduleName = String(item?.module || '');
+      const recordBirthInfo = item?.input?.birthInfo || item?.input?.birth_info || '';
+      const recordClientDate = item?.input?.clientDate || item?.input?.client_date || '';
+
+      return moduleName.includes('每日')
+        && recordBirthInfo === birthInfo
+        && recordClientDate === clientDate
+        && !!item?.result;
+    }) || null;
+  },
+
+  applyDailyHistoryRecord(record, { resultOnlyMode = false } = {}) {
+    const result = this.normalizeResult(record?.result);
+    this.setData({
+      result,
+      fortuneClass: this.getFortuneClass(result.fortune_level),
+      showResult: true,
+      resultOnlyMode
+    });
+  },
+
+  async restoreTodayUnlockedResult() {
+    const birthInfo = this.buildBirthInfo();
+    if (!birthInfo) {
+      return false;
+    }
+
+    const clientDate = this.getTodayClientDate();
+    const localHistory = getHistory();
+    const localRecord = this.findDailyRecord(localHistory, birthInfo, clientDate);
+
+    if (localRecord) {
+      this.applyDailyHistoryRecord(localRecord, { resultOnlyMode: true });
+      return true;
+    }
+
+    try {
+      const cloudHistory = await fetchCloudHistory({ limit: 50 });
+      const mergedHistory = mergeLocalAndCloudHistory(localHistory, cloudHistory);
+      setHistory(mergedHistory);
+
+      const mergedRecord = this.findDailyRecord(mergedHistory, birthInfo, clientDate);
+      if (mergedRecord) {
+        this.applyDailyHistoryRecord(mergedRecord, { resultOnlyMode: true });
+        return true;
+      }
+    } catch (error) {
+      console.warn('Failed to restore daily result from cloud history:', error);
+    }
+
+    return false;
+  },
+
   getFortuneClass(level = '') {
     if (level.includes('大吉') || level.includes('吉')) return 'fortune-good';
     if (level.includes('凶') || level.includes('忌')) return 'fortune-risk';
@@ -340,10 +417,14 @@ Page({
       return;
     }
 
-    const now = new Date();
-    const clientDate = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+    const clientDate = this.getTodayClientDate();
+    const existingRecord = this.findDailyRecord(getHistory(), birthInfo, clientDate);
+    if (existingRecord) {
+      this.applyDailyHistoryRecord(existingRecord, { resultOnlyMode: true });
+      return;
+    }
 
-    this.setData({ loading: true, showResult: false });
+    this.setData({ loading: true, showResult: false, resultOnlyMode: false });
 
     try {
       const res = await new Promise((resolve, reject) => {

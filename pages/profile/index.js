@@ -1,8 +1,10 @@
 const app = getApp();
 const { handleRechargeReturn, navigateToRecharge } = require('../../utils/pay');
 import {
+  fetchCloudHistory,
   formatHistoryDate,
   getHistory,
+  mergeLocalAndCloudHistory,
   removeHistoryRecord,
   resolveHistoryTimestamp,
   setCurrentHistoryRecord,
@@ -229,42 +231,25 @@ Page({
     }));
   },
 
-  loadHistoryRecords() {
+  async loadHistoryRecords() {
     const localHistory = this.decorateHistoryRecords(getHistory(), 'local');
     this.setData({
       historyData: this.normalizeHistory(localHistory)
     });
 
-    wx.request({
-      url: `${app.globalData.baseUrl}/api/history`,
-      method: 'GET',
-      header: app.buildHeaders(),
-      success: (res) => {
-        if (!res.data || !res.data.success || !Array.isArray(res.data.data)) {
-          return;
-        }
+    try {
+      const cloudHistory = this.decorateHistoryRecords(await fetchCloudHistory({ limit: 100 }), 'cloud');
+      const mergedHistory = this.decorateHistoryRecords(
+        mergeLocalAndCloudHistory(localHistory, cloudHistory)
+      );
 
-        const cloudHistory = this.decorateHistoryRecords(res.data.data, 'cloud');
-        const cloudIds = new Set(cloudHistory.map((item) => String(item.id)));
-        const localOnlyHistory = localHistory
-          .filter((item) => !cloudIds.has(String(item.id)))
-          .map((item) => ({
-            ...item,
-            source: 'local'
-          }));
-        const mergedHistory = [...cloudHistory, ...localOnlyHistory].sort(
-          (left, right) => (resolveHistoryTimestamp(right) || 0) - (resolveHistoryTimestamp(left) || 0)
-        );
-
-        this.setData({
-          historyData: this.normalizeHistory(mergedHistory)
-        });
-        setHistory(mergedHistory.map(({ swipeX, swipeOpen, swipeTransition, ...item }) => item));
-      },
-      fail: (err) => {
-        console.warn('Failed to fetch cloud history:', err);
-      }
-    });
+      this.setData({
+        historyData: this.normalizeHistory(mergedHistory)
+      });
+      setHistory(mergedHistory.map(({ swipeX, swipeOpen, swipeTransition, ...item }) => item));
+    } catch (err) {
+      console.warn('Failed to fetch cloud history:', err);
+    }
   },
 
   loadData() {
