@@ -1,4 +1,4 @@
-import { addHistory } from '../../utils/history';
+import { addHistory, getHistory, getHistoryRecord } from '../../utils/history';
 const { handleRechargeReturn, navigateToRecharge } = require('../../utils/pay');
 
 const app = getApp();
@@ -59,8 +59,7 @@ Page({
     this.refreshBirthImprint();
 
     if (options && options.historyId) {
-      const history = wx.getStorageSync('history_records') || [];
-      const record = history.find(item => item.id === options.historyId);
+      const record = getHistoryRecord(options.historyId);
       if (record) {
         this.setData({
           result: this.normalizeResult(record.result),
@@ -228,7 +227,7 @@ Page({
     const targetKey = this.normalizeBirthKey(birthInfo);
     if (!targetKey) return null;
 
-    const history = wx.getStorageSync('history_records') || [];
+    const history = getHistory();
     const record = history.find((item) => (
       item.module === '八字命理' &&
       this.normalizeBirthKey(item?.input?.birthDate) === targetKey &&

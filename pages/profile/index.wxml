@@ -123,6 +123,11 @@ module.exports = {
     </view>
   </view>
 
+  <view wx:if="{{hasProfile && userProfile.auth && !userProfile.auth.can_wechat_pay}}" class="wallet-auth-notice glass-effect zen-card">
+    <text class="wallet-auth-notice__title">当前是本地调试账号</text>
+    <text class="wallet-auth-notice__desc">这个账号没有绑定微信 openid，显示的是本地测试余额，不代表真实微信登录账号的灵石余额，也不能直接发起微信充值。</text>
+  </view>
+
   <view class="history-section">
     <view class="history-head">
       <view>

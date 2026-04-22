@@ -1,5 +1,6 @@
 const app = getApp();
 const { handleRechargeReturn, navigateToRecharge } = require('../../utils/pay');
+import { getHistory, removeHistoryRecord, setHistory } from '../../utils/history';
 
 const DELETE_ACTION_WIDTH_RPX = 164;
 const SWIPE_OPEN_THRESHOLD_RPX = 82;
@@ -79,7 +80,7 @@ function resolveProfilePhraseFromHistory(birthInfo = '') {
   const targetKey = normalizeBirthKey(birthInfo);
   if (!targetKey) return '';
 
-  const history = wx.getStorageSync('history_records') || [];
+  const history = getHistory();
   const record = history.find((item) => (
     item.module === '八字命理' &&
     normalizeBirthKey(item?.input?.birthDate) === targetKey &&
@@ -161,6 +162,7 @@ Page({
         cash_balance_yuan: '0.00',
         frozen_cash_yuan: '0.00'
       },
+      auth: null,
       promoter: { is_promoter: false, level: 0 }
     },
     historyData: [],
@@ -229,7 +231,7 @@ Page({
   },
 
   loadHistoryRecords() {
-    const localHistory = this.decorateHistoryRecords(wx.getStorageSync('history_records') || [], 'local');
+    const localHistory = this.decorateHistoryRecords(getHistory(), 'local');
     this.setData({
       historyData: this.normalizeHistory(localHistory)
     });
@@ -260,7 +262,7 @@ Page({
         this.setData({
           historyData: this.normalizeHistory(mergedHistory)
         });
-        wx.setStorageSync('history_records', mergedHistory.map(({ swipeX, swipeOpen, swipeTransition, ...item }) => item));
+        setHistory(mergedHistory.map(({ swipeX, swipeOpen, swipeTransition, ...item }) => item));
       },
       fail: (err) => {
         console.warn('Failed to fetch cloud history:', err);
@@ -285,6 +287,7 @@ Page({
           cash_balance_yuan: '0.00',
           frozen_cash_yuan: '0.00'
         },
+        auth: null,
         promoter: { is_promoter: false, level: 0, total_invited: 0 }
       },
       ...birthMeta
@@ -343,6 +346,15 @@ Page({
   },
 
   goToRecharge() {
+    if (this.data.userProfile?.auth?.can_wechat_pay === false) {
+      wx.showModal({
+        title: '当前账号不可充值',
+        content: '当前账号缺少微信 openid，开发者工具里的本地调试账号会显示自己的测试余额，但不能发起真实微信支付。请切回真机微信登录后的账号再充值。',
+        showCancel: false
+      });
+      return;
+    }
+
     navigateToRecharge({
       entry: 'profile_wallet'
     }).catch((error) => {
@@ -580,9 +592,7 @@ Page({
     const newData = this.data.historyData.filter((item) => String(item.id) !== normalizedId);
     this.setData({ historyData: newData });
 
-    const localHistory = wx.getStorageSync('history_records') || [];
-    const newLocalHistory = localHistory.filter((item) => String(item.id) !== normalizedId);
-    wx.setStorageSync('history_records', newLocalHistory);
+    removeHistoryRecord(normalizedId);
 
     wx.showToast({ title: '已删除', icon: 'success' });
   },

@@ -89,13 +89,14 @@ async function fetchUserProfile() {
   return payload.data || {};
 }
 
-async function createRechargeOrder(productId) {
+async function createRechargeOrder(productId, couponId = '') {
   await ensureLoggedIn();
   const payload = await request({
     url: '/api/pay/recharge/create',
     method: 'POST',
     data: {
-      product_id: productId
+      product_id: productId,
+      coupon_id: couponId || undefined
     }
   });
   return payload.data || {};

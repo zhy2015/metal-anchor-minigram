@@ -1,5 +1,5 @@
 const LOCAL_DEVTOOLS_BASE_URL = 'http://127.0.0.1:30001';
-const TUNNEL_BASE_URL = 'https://levy-mpegs-bones-immunology.trycloudflare.com';
+const TUNNEL_BASE_URL = 'https://momentum-games-adware-also.trycloudflare.com';
 const PROD_BASE_URL = 'https://metal-anchor.site';
 
 App({

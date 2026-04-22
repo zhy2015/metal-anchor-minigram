@@ -1,6 +1,6 @@
 // pages/bazi/index.js
 const app = getApp();
-import { addHistory } from '../../utils/history';
+import { addHistory, getHistoryRecord } from '../../utils/history';
 const { handleRechargeReturn, navigateToRecharge } = require('../../utils/pay');
 
 Page({
@@ -31,8 +31,7 @@ Page({
     this.initDateRange();
     
     if (options && options.historyId) {
-      const history = wx.getStorageSync('history_records') || [];
-      const record = history.find(r => r.id === options.historyId);
+      const record = getHistoryRecord(options.historyId);
       if (record) {
         this.setData({
           name: record.input.name || '',

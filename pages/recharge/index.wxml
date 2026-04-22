@@ -26,6 +26,11 @@
       <text class="balance-value">{{displayBalance}}</text>
     </view>
 
+    <view wx:if="{{!canWechatPay && payUnavailableReason}}" class="auth-alert">
+      <text class="auth-alert__title">当前是不可支付账号</text>
+      <text class="auth-alert__desc">{{payUnavailableReason}}</text>
+    </view>
+
     <view wx:if="{{selectedProduct}}" class="selected-panel">
       <view class="selected-head">
         <text class="selected-label">本次结缘</text>
@@ -48,6 +53,21 @@
           <text class="metric-value">{{selectedProduct.total_coins}}</text>
         </view>
       </view>
+
+      <view class="price-panel">
+        <view class="price-row">
+          <text class="price-row__label">原价</text>
+          <text class="price-row__value">¥{{paymentPreview.displayOriginalPrice}}</text>
+        </view>
+        <view wx:if="{{paymentPreview.hasCoupon}}" class="price-row price-row--discount">
+          <text class="price-row__label">测试券抵扣</text>
+          <text class="price-row__value">-¥{{paymentPreview.displayDiscountPrice}}</text>
+        </view>
+        <view class="price-row price-row--highlight">
+          <text class="price-row__label">{{paymentPreview.hasCoupon ? '本次真实支付' : '本次支付'}}</text>
+          <text class="price-row__value">¥{{paymentPreview.displayActualPrice}}</text>
+        </view>
+      </view>
     </view>
   </view>
 
@@ -62,6 +82,30 @@
   </block>
 
   <block wx:else>
+    <view wx:if="{{availableCoupons.length}}" class="coupon-card">
+      <view class="coupon-head">
+        <view>
+          <text class="coupon-kicker">Exclusive Coupon</text>
+          <text class="coupon-title">{{selectedCoupon.title}}</text>
+        </view>
+        <text class="coupon-badge">{{selectedCoupon.badge}}</text>
+      </view>
+      <text class="coupon-desc">{{selectedCoupon.description}}</text>
+
+      <view class="coupon-meta-row">
+        <view class="coupon-meta">
+          <text class="coupon-meta__label">支付金额</text>
+          <text class="coupon-meta__value">¥{{selectedCoupon.display_fixed_pay_price}}</text>
+        </view>
+        <view class="coupon-meta">
+          <text class="coupon-meta__label">适用范围</text>
+          <text class="coupon-meta__value">白名单测试用户</text>
+        </view>
+      </view>
+
+      <text class="coupon-note">已自动为你启用专属测试券。普通用户不会看到，也无法通过抓包调用。</text>
+    </view>
+
     <view class="product-list">
       <view
         wx:for="{{products}}"
@@ -114,15 +158,16 @@
       <text class="tips-item">2. 支付密码输完后，页面会先稳住你，再继续确认灵石到账结果。</text>
       <text class="tips-item">3. 若微信回调略有延迟，可稍后在“我的档案”中查看灵石余额。</text>
       <text wx:if="{{showDebugProducts}}" class="tips-item">4. 开发环境会额外展示 0.01 元试缘档，仅用于联调支付链路。</text>
+      <text wx:if="{{testerMode}}" class="tips-item">5. 当前账号属于测试白名单，已自动启用专属测试券，真实支付金额固定为 0.01 元。</text>
     </view>
 
     <button
       class="pay-button"
       loading="{{paying}}"
-      disabled="{{paying || !selectedProductId}}"
+      disabled="{{paying || !selectedProductId || !canWechatPay}}"
       bindtap="handleRecharge"
     >
-      {{paying ? '灵力回路中...' : '开启纳福仪式'}}
+      {{paying ? '灵力回路中...' : (canWechatPay ? paymentPreview.buttonText : '请先切回真实微信账号')}}
     </button>
   </block>
 
@@ -133,6 +178,7 @@
       <text class="ritual-kicker">{{ritualKicker}}</text>
       <text class="ritual-title">{{ritualTitle}}</text>
       <text class="ritual-subtitle">{{ritualSubtitle}}</text>
+      <text wx:if="{{ritualPayNote}}" class="ritual-pay-note">{{ritualPayNote}}</text>
 
       <view wx:if="{{ritualPhase === 'confirming'}}" class="ritual-loader">
         <view class="ritual-loader__core"></view>

@@ -51,6 +51,49 @@ function getMiniProgramEnv() {
   return 'release';
 }
 
+function normalizeCoupon(coupon = {}) {
+  const fixedPayAmountFen = Number(coupon.fixed_pay_amount_fen || 0);
+  return {
+    ...coupon,
+    fixed_pay_amount_fen: fixedPayAmountFen,
+    display_fixed_pay_price: formatPrice(fixedPayAmountFen),
+    auto_apply: !!coupon.auto_apply,
+    tester_only: !!coupon.tester_only
+  };
+}
+
+function buildPaymentPreview(selectedProduct, selectedCoupon) {
+  const originalPayAmountFen = Number(selectedProduct?.price_fen || 0);
+  const actualPayAmountFen = selectedCoupon
+    ? Number(selectedCoupon.fixed_pay_amount_fen || originalPayAmountFen)
+    : originalPayAmountFen;
+  const couponDiscountAmountFen = Math.max(originalPayAmountFen - actualPayAmountFen, 0);
+
+  return {
+    originalPayAmountFen,
+    actualPayAmountFen,
+    couponDiscountAmountFen,
+    displayOriginalPrice: formatPrice(originalPayAmountFen),
+    displayActualPrice: formatPrice(actualPayAmountFen),
+    displayDiscountPrice: formatPrice(couponDiscountAmountFen),
+    hasCoupon: !!selectedCoupon,
+    buttonText: selectedCoupon
+      ? `使用${selectedCoupon.title}支付 ¥${formatPrice(actualPayAmountFen)}`
+      : '开启纳福仪式'
+  };
+}
+
+function resolvePayAbility(profile = {}) {
+  const auth = profile?.auth || {};
+  const canWechatPay = auth.can_wechat_pay !== false;
+  return {
+    canWechatPay,
+    payUnavailableReason: canWechatPay
+      ? ''
+      : '当前账号缺少微信 openid。开发者工具里的本地调试账号会显示自己的测试余额，但不能发起真实微信支付，请切回真机微信登录后的账号再充值。'
+  };
+}
+
 Page({
   data: {
     loading: true,
@@ -58,6 +101,13 @@ Page({
     products: [],
     selectedProductId: '',
     selectedProduct: null,
+    availableCoupons: [],
+    selectedCouponId: '',
+    selectedCoupon: null,
+    paymentPreview: buildPaymentPreview(null, null),
+    testerMode: false,
+    canWechatPay: true,
+    payUnavailableReason: '',
     showDebugProducts: false,
     userProfile: {
       wallet: {
@@ -72,6 +122,7 @@ Page({
     ritualSubtitle: '',
     ritualPrimaryCoins: 0,
     ritualBonusCoins: 0,
+    ritualPayNote: '',
     autoReturnText: ''
   },
 
@@ -124,6 +175,41 @@ Page({
       }));
   },
 
+  buildTesterState(profile = {}) {
+    const tester = profile?.tester || {};
+    const availableCoupons = (tester.available_recharge_coupons || []).map(normalizeCoupon);
+    const selectedCoupon = availableCoupons.find((item) => item.auto_apply) || availableCoupons[0] || null;
+
+    return {
+      availableCoupons,
+      selectedCouponId: selectedCoupon ? selectedCoupon.coupon_id : '',
+      selectedCoupon,
+      testerMode: !!tester.is_tester
+    };
+  },
+
+  applySelections(nextSelectedProductId, nextSelectedCouponId) {
+    const selectedProduct = this.data.products.find(
+      (item) => item.product_id === nextSelectedProductId
+    ) || null;
+    const selectedCoupon = this.data.availableCoupons.find(
+      (item) => item.coupon_id === nextSelectedCouponId
+    ) || null;
+
+    this.setData({
+      selectedProductId: nextSelectedProductId,
+      selectedProduct,
+      selectedCouponId: nextSelectedCouponId,
+      selectedCoupon,
+      paymentPreview: buildPaymentPreview(selectedProduct, selectedCoupon)
+    });
+
+    return {
+      selectedProduct,
+      selectedCoupon
+    };
+  },
+
   async loadPageData() {
     this.setData({ loading: true });
 
@@ -137,16 +223,25 @@ Page({
       const normalizedProducts = this.normalizeProducts(products);
       const selectedProduct = normalizedProducts.find((item) => item.featured) || normalizedProducts[0] || null;
       const balance = Number(profile?.wallet?.coin_balance || 0);
+      const testerState = this.buildTesterState(profile);
+      const payAbility = resolvePayAbility(profile);
 
       this.setData({
         loading: false,
         products: normalizedProducts,
-        selectedProductId: selectedProduct ? selectedProduct.product_id : '',
-        selectedProduct,
         showDebugProducts: this.shouldShowDebugProducts(),
         userProfile: buildProfileWithBalance(profile, balance),
-        displayBalance: balance
+        displayBalance: balance,
+        availableCoupons: testerState.availableCoupons,
+        testerMode: testerState.testerMode,
+        canWechatPay: payAbility.canWechatPay,
+        payUnavailableReason: payAbility.payUnavailableReason
       });
+
+      this.applySelections(
+        selectedProduct ? selectedProduct.product_id : '',
+        testerState.selectedCouponId
+      );
     } catch (error) {
       console.error('Failed to load recharge page:', error);
       this.setData({ loading: false });
@@ -161,26 +256,23 @@ Page({
     try {
       const profile = await fetchUserProfile();
       const balance = Number(profile?.wallet?.coin_balance || 0);
+      const testerState = this.buildTesterState(profile);
+      const nextCouponId = testerState.selectedCouponId || this.data.selectedCouponId;
+      const payAbility = resolvePayAbility(profile);
+
       this.setData({
         userProfile: buildProfileWithBalance(profile, balance),
-        displayBalance: balance
+        displayBalance: balance,
+        availableCoupons: testerState.availableCoupons,
+        testerMode: testerState.testerMode,
+        canWechatPay: payAbility.canWechatPay,
+        payUnavailableReason: payAbility.payUnavailableReason
       });
+
+      this.applySelections(this.data.selectedProductId, nextCouponId);
     } catch (error) {
       console.error('Failed to refresh user profile:', error);
     }
-  },
-
-  syncSelectedProduct(selectedProductId) {
-    const selectedProduct = this.data.products.find(
-      (item) => item.product_id === selectedProductId
-    ) || null;
-
-    this.setData({
-      selectedProductId,
-      selectedProduct
-    });
-
-    return selectedProduct;
   },
 
   selectProduct(e) {
@@ -189,7 +281,7 @@ Page({
       return;
     }
 
-    this.syncSelectedProduct(productId);
+    this.applySelections(productId, this.data.selectedCouponId);
   },
 
   getSelectedProduct() {
@@ -198,31 +290,45 @@ Page({
     );
   },
 
-  showConfirmingRitual(product) {
+  getSelectedCoupon() {
+    return this.data.selectedCoupon || this.data.availableCoupons.find(
+      (item) => item.coupon_id === this.data.selectedCouponId
+    ) || null;
+  },
+
+  showConfirmingRitual(product, coupon) {
     this.setData({
       ritualVisible: true,
       ritualPhase: 'confirming',
-      ritualKicker: product.badge || '结缘确认中',
+      ritualKicker: coupon ? '专属测试券已生效' : (product.badge || '结缘确认中'),
       ritualTitle: product.ritual_title || '灵力回阵中',
-      ritualSubtitle: product.ritual_subtitle || '星盘正在为你校准这份福缘。',
+      ritualSubtitle: coupon
+        ? `本次真实支付金额固定为 ¥${coupon.display_fixed_pay_price}，普通用户不会看到这个入口。`
+        : (product.ritual_subtitle || '星盘正在为你校准这份福缘。'),
       ritualPrimaryCoins: Number(product.base_coins || product.total_coins || 0),
       ritualBonusCoins: Number(product.bonus_coins || 0),
+      ritualPayNote: coupon ? `测试支付金额 ¥${coupon.display_fixed_pay_price}` : '',
       autoReturnText: ''
     });
   },
 
-  showSuccessRitual(product) {
+  showSuccessRitual(product, coupon) {
     const context = getRechargeReturnContext() || {};
     this.setData({
       ritualVisible: true,
       ritualPhase: 'success',
-      ritualKicker: product.badge || '纳福已成',
+      ritualKicker: coupon ? '专属测试券已完成验证' : (product.badge || '纳福已成'),
       ritualTitle: product.ritual_title || '纳福已成',
-      ritualSubtitle: product.bonus_coins > 0
-        ? '主缘已入阵，福缘也已随之显现。'
-        : '灵力已经稳稳归于当前账号。',
+      ritualSubtitle: coupon
+        ? '这次是真实支付链路，到账灵石仍按正式档位计算。'
+        : (
+          product.bonus_coins > 0
+            ? '主缘已入阵，福缘也已随之显现。'
+            : '灵力已经稳稳归于当前账号。'
+        ),
       ritualPrimaryCoins: Number(product.base_coins || product.total_coins || 0),
       ritualBonusCoins: Number(product.bonus_coins || 0),
+      ritualPayNote: coupon ? `本次实付 ¥${coupon.display_fixed_pay_price}` : '',
       autoReturnText: context.returnRoute ? '即将回到刚才的推演页面' : '即将回到我的档案'
     });
   },
@@ -236,6 +342,7 @@ Page({
       ritualSubtitle: '',
       ritualPrimaryCoins: 0,
       ritualBonusCoins: 0,
+      ritualPayNote: '',
       autoReturnText: ''
     });
   },
@@ -271,7 +378,7 @@ Page({
     });
   },
 
-  async finishRechargeAndReturn(product, orderNo, status, finalBalance) {
+  async finishRechargeAndReturn(product, coupon, orderNo, status, finalBalance) {
     const context = getRechargeReturnContext() || {};
     setRechargeSuccessPayload({
       returnRoute: context.returnRoute || '',
@@ -281,6 +388,7 @@ Page({
       reopenPayModal: !!context.reopenPayModal,
       orderNo,
       productId: product.product_id,
+      couponId: coupon ? coupon.coupon_id : '',
       coinBalance: Number(finalBalance || 0),
       totalCoins: Number(product.total_coins || status?.total_coins || status?.get_coins || 0),
       baseCoins: Number(product.base_coins || status?.base_coins || 0),
@@ -311,6 +419,17 @@ Page({
     if (this.data.paying) return;
 
     const selectedProduct = this.getSelectedProduct();
+    const selectedCoupon = this.getSelectedCoupon();
+
+    if (!this.data.canWechatPay) {
+      wx.showModal({
+        title: '当前账号不可充值',
+        content: this.data.payUnavailableReason || '当前账号缺少微信 openid，暂时无法发起真实微信支付。',
+        showCancel: false
+      });
+      return;
+    }
+
     if (!selectedProduct) {
       wx.showToast({
         title: '请选择结缘档位',
@@ -323,15 +442,21 @@ Page({
 
     try {
       await ensureLoggedIn(true);
-      wx.showLoading({ title: '正在唤起纳福仪式...' });
+      wx.showLoading({
+        title: selectedCoupon ? '正在唤起测试支付...' : '正在唤起纳福仪式...'
+      });
 
-      const order = await createRechargeOrder(selectedProduct.product_id);
+      const order = await createRechargeOrder(
+        selectedProduct.product_id,
+        selectedCoupon ? selectedCoupon.coupon_id : ''
+      );
+      const appliedCoupon = order.coupon ? normalizeCoupon(order.coupon) : selectedCoupon;
       const payParams = await unifiedOrder(order.order_no);
       wx.hideLoading();
 
       await requestWechatPayment(payParams);
 
-      this.showConfirmingRitual(selectedProduct);
+      this.showConfirmingRitual(selectedProduct, appliedCoupon);
       const status = await confirmRechargeResult(order.order_no);
 
       if (!status || !status.paid) {
@@ -350,13 +475,19 @@ Page({
         status.coin_balance || (currentBalance + Number(selectedProduct.total_coins || 0))
       );
 
-      this.showSuccessRitual(selectedProduct);
+      this.showSuccessRitual(selectedProduct, appliedCoupon);
       await this.animateBalance(currentBalance, finalBalance);
       this.setData({
         userProfile: buildProfileWithBalance(this.data.userProfile, finalBalance)
       });
 
-      await this.finishRechargeAndReturn(selectedProduct, order.order_no, status, finalBalance);
+      await this.finishRechargeAndReturn(
+        selectedProduct,
+        appliedCoupon,
+        order.order_no,
+        status,
+        finalBalance
+      );
     } catch (error) {
       console.error('Recharge flow failed:', error);
       this.hideRitual();

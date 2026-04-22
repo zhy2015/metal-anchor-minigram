@@ -12,7 +12,7 @@ const tarotData = [
   // ... 可以继续补充小阿尔卡纳
 ];
 
-import { addHistory } from '../../utils/history';
+import { addHistory, getHistoryRecord } from '../../utils/history';
 const { handleRechargeReturn, navigateToRecharge } = require('../../utils/pay');
 
 Page({
@@ -28,8 +28,7 @@ Page({
   onLoad(options) {
     this.resetCards();
     if (options && options.historyId) {
-      const history = wx.getStorageSync('history_records') || [];
-      const record = history.find(r => r.id === options.historyId);
+      const record = getHistoryRecord(options.historyId);
       if (record) {
         // mock drawn cards from record.input.cards (string like "愚者正位, 魔术师逆位")
         const cardsArr = (record.input.cards || "").split(",").map(c => c.trim());

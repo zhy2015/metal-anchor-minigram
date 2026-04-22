@@ -1,4 +1,4 @@
-import { getHistory } from '../../utils/history';
+import { getHistory, removeHistoryRecord } from '../../utils/history';
 
 const DELETE_ACTION_WIDTH_RPX = 164;
 const SWIPE_OPEN_THRESHOLD_RPX = 82;
@@ -261,9 +261,7 @@ Page({
     const newData = this.data.historyData.filter((item) => String(item.id) !== normalizedId);
     this.setData({ historyData: newData });
 
-    const localHistory = wx.getStorageSync('history_records') || [];
-    const newLocalHistory = localHistory.filter((item) => String(item.id) !== normalizedId);
-    wx.setStorageSync('history_records', newLocalHistory);
+    removeHistoryRecord(normalizedId);
 
     wx.showToast({ title: '已删除', icon: 'success' });
   }

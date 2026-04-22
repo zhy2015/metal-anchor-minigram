@@ -460,6 +460,28 @@
   border: 1rpx solid rgba(185, 150, 103, 0.18);
 }
 
+.wallet-auth-notice {
+  position: relative;
+  z-index: 1;
+  margin: -10rpx 0 34rpx;
+  padding: 24rpx 28rpx;
+  border: 1rpx solid rgba(185, 150, 103, 0.18);
+}
+
+.wallet-auth-notice__title {
+  display: block;
+  font-size: 24rpx;
+  color: var(--color-soft-gold);
+}
+
+.wallet-auth-notice__desc {
+  display: block;
+  margin-top: 10rpx;
+  font-size: 22rpx;
+  line-height: 1.8;
+  color: rgba(242, 234, 219, 0.66);
+}
+
 .history-section {
   position: relative;
   z-index: 1;
