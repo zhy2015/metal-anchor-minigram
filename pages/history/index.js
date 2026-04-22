@@ -1,4 +1,10 @@
-import { getHistory, removeHistoryRecord } from '../../utils/history';
+import {
+  formatHistoryDate,
+  getHistory,
+  removeHistoryRecord,
+  resolveHistoryTimestamp,
+  setCurrentHistoryRecord
+} from '../../utils/history';
 
 const DELETE_ACTION_WIDTH_RPX = 164;
 const SWIPE_OPEN_THRESHOLD_RPX = 82;
@@ -45,9 +51,16 @@ Page({
     }));
   },
 
+  decorateHistoryRecords(records = []) {
+    return (records || []).map((item) => ({
+      ...item,
+      dateStr: formatHistoryDate(item)
+    }));
+  },
+
   loadHistory() {
-    const records = getHistory();
-    records.sort((a, b) => new Date(b.created_at || b.id) - new Date(a.created_at || a.id));
+    const records = this.decorateHistoryRecords(getHistory());
+    records.sort((left, right) => (resolveHistoryTimestamp(right) || 0) - (resolveHistoryTimestamp(left) || 0));
     this.setData({
       historyData: this.normalizeHistory(records)
     });
@@ -184,6 +197,7 @@ Page({
 
     const path = moduleMap[record.module];
     if (path) {
+      setCurrentHistoryRecord(record);
       wx.navigateTo({
         url: `${path}?historyId=${id}`
       });

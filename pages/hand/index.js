@@ -10,11 +10,11 @@ Page({
     handImage: null,
     loadingTextIndex: 0,
     loadingTexts: [
-      "正在观察掌丘起伏与气色...",
-      "正在分析天纹、人纹、地纹...",
-      "正在结合《麻衣相法》推演...",
-      "正在洞察掌中乾坤与流年...",
-      "宗师正在斟酌断语..."
+      '正在观察掌丘起伏与气色...',
+      '正在分析天纹、人纹、地纹...',
+      '正在结合《麻衣相法》推演...',
+      '正在洞察掌中丘坛与流年...',
+      '宗师正在凝神断语...'
     ]
   },
 
@@ -24,7 +24,7 @@ Page({
       if (record) {
         this.setData({
           result: record.result,
-          handImage: record.input.image || null
+          handImage: record?.input?.image || record?.input?.image_preview || null
         });
       }
     }
@@ -43,12 +43,12 @@ Page({
       success: (res) => {
         const tempFilePath = res.tempFiles[0].tempFilePath;
         const size = res.tempFiles[0].size;
-        
+
         if (size > 10 * 1024 * 1024) {
           return wx.showToast({ title: '图片大小不能超过 10MB', icon: 'none' });
         }
 
-        this.setData({ 
+        this.setData({
           handImage: tempFilePath,
           loading: true,
           result: null
@@ -77,46 +77,48 @@ Page({
   uploadAndAnalyze(filePath) {
     wx.uploadFile({
       url: `${app.globalData.baseUrl}/api/analyze-hand`,
-      filePath: filePath,
+      filePath,
       name: 'image',
       header: app.buildHeaders(),
       success: (res) => {
         if (res.statusCode === 200) {
           let data = res.data;
           if (typeof data === 'string') {
-            try { data = JSON.parse(data); } catch(e) {}
+            try {
+              data = JSON.parse(data);
+            } catch (e) {}
           }
           if (data.success) {
             this.setData({
               loading: false,
               result: data.analysis
             });
-            addHistory('灵觉手相', { image: '已上传手相照片' }, data.analysis);
+            addHistory('灵觉手相', { image: filePath }, data.analysis);
             return;
           }
         }
-        
+
         if (res.statusCode === 402) {
-           wx.showModal({
-              title: '灵石不足',
-              content: res.data.detail || '灵石余额不足，请先充值。',
-              confirmText: '去充值',
-              cancelText: '再看看',
-              success: (modalRes) => {
-                if (modalRes.confirm) {
-                  navigateToRecharge({
-                    entry: 'hand_insufficient',
-                    moduleId: 'hand',
-                    moduleName: '灵觉手相'
-                  }).catch((error) => {
-                    console.error('Failed to navigate to recharge page:', error);
-                    wx.showToast({ title: '打开聚灵阵失败', icon: 'none' });
-                  });
-                }
+          wx.showModal({
+            title: '灵石不足',
+            content: res.data.detail || '灵石余额不足，请先充值。',
+            confirmText: '去充值',
+            cancelText: '再看看',
+            success: (modalRes) => {
+              if (modalRes.confirm) {
+                navigateToRecharge({
+                  entry: 'hand_insufficient',
+                  moduleId: 'hand',
+                  moduleName: '灵觉手相'
+                }).catch((error) => {
+                  console.error('Failed to navigate to recharge page:', error);
+                  wx.showToast({ title: '打开聚灵阵失败', icon: 'none' });
+                });
               }
-           });
+            }
+          });
         } else {
-           wx.showToast({ title: res.data.message || res.data.detail || '分析失败', icon: 'none' });
+          wx.showToast({ title: res.data.message || res.data.detail || '分析失败', icon: 'none' });
         }
         this.setData({ loading: false });
       },

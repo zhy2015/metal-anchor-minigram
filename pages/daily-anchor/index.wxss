@@ -352,6 +352,11 @@ page {
   overflow: visible;
 }
 
+.token-btn[disabled] {
+  background: transparent !important;
+  opacity: 1;
+}
+
 .token-btn.loading {
   height: 262rpx;
 }

@@ -1,6 +1,13 @@
 const app = getApp();
 const { handleRechargeReturn, navigateToRecharge } = require('../../utils/pay');
-import { getHistory, removeHistoryRecord, setHistory } from '../../utils/history';
+import {
+  formatHistoryDate,
+  getHistory,
+  removeHistoryRecord,
+  resolveHistoryTimestamp,
+  setCurrentHistoryRecord,
+  setHistory
+} from '../../utils/history';
 
 const DELETE_ACTION_WIDTH_RPX = 164;
 const SWIPE_OPEN_THRESHOLD_RPX = 82;
@@ -214,19 +221,11 @@ Page({
     }));
   },
 
-  buildHistoryDateStr(value) {
-    const date = new Date(value || '');
-    if (Number.isNaN(date.getTime())) {
-      return '';
-    }
-    return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
-  },
-
   decorateHistoryRecords(records = [], source = 'local') {
     return (records || []).map((item) => ({
       ...item,
       source: item.source || source,
-      dateStr: item.dateStr || this.buildHistoryDateStr(item.created_at || item.create_time || item.id)
+      dateStr: formatHistoryDate(item)
     }));
   },
 
@@ -253,11 +252,9 @@ Page({
             ...item,
             source: 'local'
           }));
-        const mergedHistory = [...cloudHistory, ...localOnlyHistory].sort((left, right) => {
-          const leftTime = new Date(left.created_at || left.dateStr || left.id).getTime();
-          const rightTime = new Date(right.created_at || right.dateStr || right.id).getTime();
-          return (Number.isNaN(rightTime) ? 0 : rightTime) - (Number.isNaN(leftTime) ? 0 : leftTime);
-        });
+        const mergedHistory = [...cloudHistory, ...localOnlyHistory].sort(
+          (left, right) => (resolveHistoryTimestamp(right) || 0) - (resolveHistoryTimestamp(left) || 0)
+        );
 
         this.setData({
           historyData: this.normalizeHistory(mergedHistory)
@@ -513,6 +510,7 @@ Page({
 
     const path = moduleMap[record.module];
     if (path) {
+      setCurrentHistoryRecord(record);
       wx.navigateTo({
         url: `${path}?historyId=${id}`
       });
