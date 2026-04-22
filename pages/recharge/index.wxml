@@ -154,11 +154,11 @@
 
     <view class="tips-card">
       <text class="tips-title">结缘说明</text>
-      <text class="tips-item">1. 档位金额以后端配置为准，前端不会直接传金额。</text>
-      <text class="tips-item">2. 支付密码输完后，页面会先稳住你，再继续确认灵石到账结果。</text>
-      <text class="tips-item">3. 若微信回调略有延迟，可稍后在“我的档案”中查看灵石余额。</text>
-      <text wx:if="{{showDebugProducts}}" class="tips-item">4. 开发环境会额外展示 0.01 元试缘档，仅用于联调支付链路。</text>
-      <text wx:if="{{testerMode}}" class="tips-item">5. 当前账号属于测试白名单，已自动启用专属测试券，真实支付金额固定为 0.01 元。</text>
+      <text class="tips-item">诚心所得：所有灵石档位均由系统自动核算，确保灵力注入稳定。</text>
+      <text class="tips-item">静心等候：支付完成后，请稍候片刻，系统正在为您链接灵力波动，请勿关闭页面。</text>
+      <text class="tips-item">灵力加持：若遇网络波动导致到账延迟，请前往“我的档案”手动刷新，或联系知心助理。</text>
+      <text class="tips-item">特别赠礼：特定机缘下可触发“试缘”资格，仅限首次体验或特定邀请。</text>
+      <text class="tips-item">随缘自得：结缘过程受网络环境影响，建议在信号稳定的环境下进行。</text>
     </view>
 
     <button

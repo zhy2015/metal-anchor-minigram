@@ -159,6 +159,7 @@ Page({
 
     return (products || [])
       .filter((item) => showDebugProducts || !item.dev_only)
+      .filter((item) => item.product_id !== 'recharge_test')
       .sort((left, right) => {
         const leftOrder = Number(left.sort_order || 0);
         const rightOrder = Number(right.sort_order || 0);
