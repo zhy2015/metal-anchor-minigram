@@ -23,7 +23,12 @@
         <text class="balance-label">当前灵力</text>
         <text class="balance-caption">支付成功后，灵石会自动回到当前账号。</text>
       </view>
-      <text class="balance-value">{{displayBalance}}</text>
+      <text class="balance-value">{{remoteUnavailable ? '--' : displayBalance}}</text>
+    </view>
+
+    <view wx:if="{{remoteUnavailable && loadErrorMessage}}" class="auth-alert auth-alert--remote">
+      <text class="auth-alert__title">真机后端连接异常</text>
+      <text class="auth-alert__desc">{{loadErrorMessage}}</text>
     </view>
 
     <view wx:if="{{!canWechatPay && payUnavailableReason}}" class="auth-alert">
@@ -73,6 +78,11 @@
 
   <view wx:if="{{loading}}" class="state-card">
     <text class="state-text">正在为你铺开今日可选的结缘档位...</text>
+  </view>
+
+  <view wx:elif="{{remoteUnavailable}}" class="state-card">
+    <text class="state-text">{{loadErrorMessage || '当前无法连接后端，请稍后重试。'}}</text>
+    <button class="state-retry-button" bindtap="retryLoadPageData">重新连接</button>
   </view>
 
   <block wx:elif="{{!products.length}}">
@@ -164,7 +174,7 @@
     <button
       class="pay-button"
       loading="{{paying}}"
-      disabled="{{paying || !selectedProductId || !canWechatPay}}"
+      disabled="{{paying || !selectedProductId || !canWechatPay || remoteUnavailable}}"
       bindtap="handleRecharge"
     >
       {{paying ? '灵力回路中...' : (canWechatPay ? paymentPreview.buttonText : '请先切回真实微信账号')}}

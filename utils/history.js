@@ -270,6 +270,43 @@ export const addHistory = (moduleName, inputData, resultData) => {
   return record;
 };
 
+export const upsertHistoryRecord = (record = {}) => {
+  const normalizedId = String(record?.id || '');
+  if (!normalizedId) {
+    return null;
+  }
+
+  const history = getHistory();
+  const existingIndex = history.findIndex((item) => String(item.id) === normalizedId);
+  const normalizedRecord = {
+    ...record,
+    dateStr: formatHistoryDate(record) || record?.dateStr || ''
+  };
+
+  let nextHistory = [...history];
+  if (existingIndex >= 0) {
+    const existingRecord = history[existingIndex] || {};
+    nextHistory[existingIndex] = {
+      ...existingRecord,
+      ...normalizedRecord,
+      input: {
+        ...(existingRecord.input || {}),
+        ...(normalizedRecord.input || {})
+      },
+      result: normalizedRecord.result || existingRecord.result,
+      owner_user_id: normalizedRecord.owner_user_id || existingRecord.owner_user_id || null
+    };
+  } else {
+    nextHistory.unshift(normalizedRecord);
+  }
+
+  nextHistory = nextHistory.sort(
+    (left, right) => (resolveHistoryTimestamp(right) || 0) - (resolveHistoryTimestamp(left) || 0)
+  );
+  const savedHistory = setHistory(nextHistory);
+  return savedHistory.find((item) => String(item.id) === normalizedId) || normalizedRecord;
+};
+
 export const setCurrentHistoryRecord = (record = null) => {
   if (!record) {
     wx.removeStorageSync(CURRENT_HISTORY_RECORD_KEY);
@@ -379,9 +416,9 @@ export const recoverHistoryRecord = async ({
   moduleNames = [],
   predicate,
   since = 0,
-  retries = 4,
-  interval = 3000,
-  limit = 20
+  retries = 8,
+  interval = 2500,
+  limit = 50
 } = {}) => {
   const safePredicate = typeof predicate === 'function' ? predicate : () => true;
   const minTimestamp = Math.max(0, Number(since) - HISTORY_RECOVERY_SKEW_MS);
@@ -397,8 +434,9 @@ export const recoverHistoryRecord = async ({
       });
 
       if (matchedRecord) {
-        setCurrentHistoryRecord(matchedRecord);
-        return matchedRecord;
+        const cachedRecord = upsertHistoryRecord(matchedRecord) || matchedRecord;
+        setCurrentHistoryRecord(cachedRecord);
+        return cachedRecord;
       }
     } catch (error) {
       lastError = error;

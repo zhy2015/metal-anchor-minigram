@@ -223,11 +223,7 @@ Page({
         console.error(err);
         const recovered = await this.tryRecoverBaziResult(requestStartedAt);
         if (!recovered) {
-          wx.showModal({
-            title: err.errMsg && err.errMsg.includes('timeout') ? '推演超时' : '网络波动',
-            content: '这次八字测算可能已经提交成功，但返回链路超时了。可稍后在测算历史中查看。',
-            showCancel: false
-          });
+          wx.showToast({ title: '网络稍慢，结果稍后可在历史查看', icon: 'none' });
         }
         this.setData({ loading: false });
       }

@@ -159,6 +159,24 @@ function extractBirthMeta(value = '') {
   };
 }
 
+function buildDailyDrawState(draw = {}) {
+  return {
+    hasDrawn: !!draw.has_drawn,
+    reward: Number(draw.reward || 0),
+    quote: draw.quote || '',
+    drawDate: draw.draw_date || '',
+    totalBalance: Number(draw.total_balance || 0),
+  };
+}
+
+function buildTunnelUnavailableMessage() {
+  const baseUrl = app?.globalData?.baseUrl || '';
+  if (baseUrl && baseUrl.includes('trycloudflare.com')) {
+    return '真机当前依赖本地临时隧道访问后端，现有隧道域名已失效。请重新开启隧道并把新的 request 合法域名加入微信后台后再重试。';
+  }
+  return '当前与后端的连接暂时不可用，请检查本地后端和真机调试域名配置后再重试。';
+}
+
 Page({
   data: {
     userInfo: null,
@@ -184,6 +202,11 @@ Page({
     profileBirthDate: '',
     profileBirthTime: '',
     profileDestinyPhrase: '',
+    profileRemoteUnavailable: false,
+    profileRemoteMessage: '',
+    dailyDraw: buildDailyDrawState(),
+    dailyDrawLoading: false,
+    dailyDrawAnimating: false,
     dateRange: [[], [], [], []],
     dateIndex: [0, 0, 0, 0],
     deleteActionWidth: 132
@@ -198,6 +221,10 @@ Page({
     handleRechargeReturn({ successText: '灵石已到账' });
     this.loadData();
     this.initDateRange();
+  },
+
+  onUnload() {
+    this.clearDailyDrawTimer();
   },
 
   ensureSwipeMetrics() {
@@ -275,11 +302,6 @@ Page({
       ...birthMeta
     });
     this.refreshProfileImpression(userInfo);
-    this.loadHistoryRecords();
-
-    if (!hasProfile) {
-      return;
-    }
 
     wx.request({
       url: `${app.globalData.baseUrl}/api/user/profile`,
@@ -293,12 +315,25 @@ Page({
             profile.wallet.frozen_cash_yuan = ((profile.wallet.frozen_cash || 0) / 100).toFixed(2);
           }
           this.setData({
-            userProfile: profile
+            userProfile: profile,
+            dailyDraw: buildDailyDrawState(profile.daily_draw || {}),
+            profileRemoteUnavailable: false,
+            profileRemoteMessage: ''
           });
+          return;
         }
+
+        this.setData({
+          profileRemoteUnavailable: true,
+          profileRemoteMessage: res?.data?.detail || res?.data?.message || buildTunnelUnavailableMessage()
+        });
       },
       fail: (err) => {
         console.error('Failed to fetch user profile:', err);
+        this.setData({
+          profileRemoteUnavailable: true,
+          profileRemoteMessage: buildTunnelUnavailableMessage()
+        });
       }
     });
   },
@@ -343,6 +378,104 @@ Page({
       console.error('Failed to navigate to recharge page:', error);
       wx.showToast({ title: '打开聚灵阵失败', icon: 'none' });
     });
+  },
+
+  clearDailyDrawTimer() {
+    if (this.dailyDrawTimer) {
+      clearTimeout(this.dailyDrawTimer);
+      this.dailyDrawTimer = null;
+    }
+  },
+
+  waitDailyDrawAnimation(delay = 1100) {
+    this.clearDailyDrawTimer();
+    return new Promise((resolve) => {
+      this.dailyDrawTimer = setTimeout(() => {
+        this.dailyDrawTimer = null;
+        resolve();
+      }, delay);
+    });
+  },
+
+  applyDailyDrawResult(drawPayload = {}) {
+    const nextDailyDraw = buildDailyDrawState(drawPayload);
+    const currentProfile = this.data.userProfile || {};
+    const currentWallet = currentProfile.wallet || {};
+    const nextBalance = Number(drawPayload.total_balance);
+
+    this.setData({
+      dailyDraw: nextDailyDraw,
+      userProfile: {
+        ...currentProfile,
+        wallet: Number.isFinite(nextBalance)
+          ? {
+            ...currentWallet,
+            coin_balance: nextBalance
+          }
+          : currentWallet
+      }
+    });
+  },
+
+  async onDraw() {
+    if (this.data.dailyDrawLoading || this.data.dailyDrawAnimating) {
+      return;
+    }
+
+    if (this.data.profileRemoteUnavailable) {
+      wx.showToast({
+        title: '后端连接不可用，请先恢复真机调试域名',
+        icon: 'none'
+      });
+      return;
+    }
+
+    this.setData({
+      dailyDrawLoading: true,
+      dailyDrawAnimating: true
+    });
+
+    try {
+      const res = await new Promise((resolve, reject) => {
+        wx.request({
+          url: `${app.globalData.baseUrl}/api/user/daily-draw`,
+          method: 'POST',
+          header: app.buildHeaders(),
+          success: resolve,
+          fail: reject
+        });
+      });
+
+      if (res.statusCode === 200 && res.data?.success) {
+        const drawPayload = res.data.data || {};
+        await this.waitDailyDrawAnimation(drawPayload.already_drawn ? 240 : 1200);
+        this.applyDailyDrawResult(drawPayload);
+        wx.showToast({
+          title: drawPayload.already_drawn
+            ? '今日已领取'
+            : `今日获赠 ${Number(drawPayload.reward || 0)} 灵石`,
+          icon: 'none'
+        });
+        return;
+      }
+
+      wx.showToast({
+        title: res.data?.detail || res.data?.message || '灵启失败，请稍后再试',
+        icon: 'none'
+      });
+    } catch (error) {
+      console.error('Daily draw failed:', error);
+      wx.showToast({
+        title: '网络稍慢，请稍后再试',
+        icon: 'none'
+      });
+    } finally {
+      this.clearDailyDrawTimer();
+      this.setData({
+        dailyDrawLoading: false,
+        dailyDrawAnimating: false
+      });
+    }
   },
 
   goToPromoterCenter() {

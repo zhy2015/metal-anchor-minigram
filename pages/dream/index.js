@@ -88,11 +88,7 @@ Page({
         console.error(err);
         const recovered = await this.tryRecoverDreamResult(desc, requestStartedAt);
         if (!recovered) {
-          wx.showModal({
-            title: '网络波动',
-            content: '这次解梦可能已经提交成功，但返回链路超时了。可稍后在测算历史中查看。',
-            showCancel: false
-          });
+          wx.showToast({ title: '网络稍慢，结果稍后可在历史查看', icon: 'none' });
         }
         this.setData({ loading: false });
       }

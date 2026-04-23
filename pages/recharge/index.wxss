@@ -205,6 +205,12 @@
   box-shadow: inset 0 0 0 1rpx rgba(255, 227, 182, 0.04);
 }
 
+.auth-alert--remote {
+  margin-bottom: 22rpx;
+  border-color: rgba(255, 199, 129, 0.18);
+  background: linear-gradient(135deg, rgba(81, 43, 22, 0.34), rgba(255, 243, 218, 0.05));
+}
+
 .auth-alert__title {
   display: block;
   font-size: 24rpx;
@@ -354,6 +360,23 @@
 .state-text {
   font-size: 28rpx;
   color: var(--ink-soft);
+}
+
+.state-retry-button {
+  margin-top: 24rpx;
+  height: 84rpx;
+  line-height: 84rpx;
+  border: none;
+  border-radius: 999rpx;
+  background: linear-gradient(135deg, rgba(241, 207, 135, 0.92), rgba(187, 122, 47, 0.94));
+  color: #1a130d;
+  font-size: 26rpx;
+  font-weight: 600;
+  box-shadow: 0 16rpx 32rpx rgba(187, 122, 47, 0.2);
+}
+
+.state-retry-button::after {
+  border: none;
 }
 
 .product-list {

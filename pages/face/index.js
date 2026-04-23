@@ -1,6 +1,6 @@
 // pages/face/index.js
 const app = getApp();
-import { addHistory, getHistoryRecord, recoverHistoryRecord } from '../../utils/history';
+import { addHistory, getHistoryRecord, recoverHistoryRecord, upsertHistoryRecord } from '../../utils/history';
 const { handleRechargeReturn, navigateToRecharge } = require('../../utils/pay');
 
 Page({
@@ -26,7 +26,7 @@ Page({
       if (record) {
         this.setData({
           result: record.result,
-          faceImage: record?.input?.image || record?.input?.image_preview || null,
+          faceImage: record?.input?.image_preview || record?.input?.image || null,
           activeTab: 'five_elements'
         });
       }
@@ -37,13 +37,32 @@ Page({
     handleRechargeReturn();
   },
 
+  onUnload() {
+    this.stopLoadingAnimation();
+  },
+
+  persistImage(filePath) {
+    return new Promise((resolve) => {
+      wx.saveFile({
+        tempFilePath: filePath,
+        success: (res) => {
+          resolve(res.savedFilePath || filePath);
+        },
+        fail: (error) => {
+          console.warn('Failed to persist face image:', error);
+          resolve(filePath);
+        }
+      });
+    });
+  },
+
   chooseImage() {
     wx.chooseMedia({
       count: 1,
       mediaType: ['image'],
       sourceType: ['album', 'camera'],
       sizeType: ['compressed'],
-      success: (res) => {
+      success: async (res) => {
         const tempFilePath = res.tempFiles[0].tempFilePath;
         const size = res.tempFiles[0].size;
 
@@ -51,8 +70,10 @@ Page({
           return wx.showToast({ title: '图片大小不能超过 10MB', icon: 'none' });
         }
 
+        const savedFilePath = await this.persistImage(tempFilePath);
+
         this.setData({
-          faceImage: tempFilePath,
+          faceImage: savedFilePath,
           loading: true,
           result: null,
           completedAction: false,
@@ -60,7 +81,7 @@ Page({
         });
 
         this.startLoadingAnimation();
-        this.uploadAndAnalyze(tempFilePath, Date.now());
+        this.uploadAndAnalyze(savedFilePath, Date.now());
       }
     });
   },
@@ -76,6 +97,7 @@ Page({
   stopLoadingAnimation() {
     if (this.loadingTimer) {
       clearInterval(this.loadingTimer);
+      this.loadingTimer = null;
     }
   },
 
@@ -89,9 +111,19 @@ Page({
       return false;
     }
 
+    const imagePath = filePath || this.data.faceImage || null;
+    const cachedRecord = upsertHistoryRecord({
+      ...record,
+      input: {
+        ...(record.input || {}),
+        image: imagePath,
+        image_preview: imagePath
+      }
+    }) || record;
+
     this.setData({
-      result: record.result,
-      faceImage: filePath || this.data.faceImage || null
+      result: cachedRecord.result,
+      faceImage: imagePath
     });
     return true;
   },
@@ -111,15 +143,20 @@ Page({
             } catch (e) {}
           }
           if (data.success) {
+            this.stopLoadingAnimation();
             this.setData({
               loading: false,
               result: data.analysis
             });
-            addHistory('玄机面相', { image: filePath }, data.analysis);
+            addHistory('玄机面相', {
+              image: filePath,
+              image_preview: filePath
+            }, data.analysis);
             return;
           }
         }
 
+        this.stopLoadingAnimation();
         if (res.statusCode === 402) {
           wx.showModal({
             title: '灵石不足',
@@ -147,17 +184,11 @@ Page({
       fail: async (err) => {
         console.error(err);
         const recovered = await this.tryRecoverFaceResult(requestStartedAt, filePath);
+        this.stopLoadingAnimation();
         if (!recovered) {
-          wx.showModal({
-            title: '网络波动',
-            content: '这次面相分析可能已经提交成功，但返回链路超时了。可稍后在测算历史中查看。',
-            showCancel: false
-          });
+          wx.showToast({ title: '网络稍慢，结果稍后可在历史查看', icon: 'none' });
         }
         this.setData({ loading: false });
-      },
-      complete: () => {
-        this.stopLoadingAnimation();
       }
     });
   },

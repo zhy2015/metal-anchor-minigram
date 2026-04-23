@@ -100,7 +100,7 @@ module.exports = {
         <text class="wallet-crest-text">灵</text>
       </view>
       <text class="wallet-label">灵石余额</text>
-      <text class="wallet-value">{{userProfile.wallet.coin_balance || 0}}</text>
+      <text class="wallet-value">{{profileRemoteUnavailable ? '--' : (userProfile.wallet.coin_balance || 0)}}</text>
       <text class="wallet-action ghost-btn">获取灵力</text>
     </view>
     <view class="wallet-divider"></view>
@@ -128,66 +128,61 @@ module.exports = {
     <text class="wallet-auth-notice__desc">这个账号没有绑定微信 openid，显示的是本地测试余额，不代表真实微信登录账号的灵石余额，也不能直接发起微信充值。</text>
   </view>
 
-  <view class="history-section">
-    <view class="history-head">
-      <view>
-        <text class="section-kicker">档案回响</text>
-        <text class="section-title">测算历史</text>
-      </view>
-      <text class="history-hint">{{historyData.length > 0 ? '左滑可删除' : '暂无记录'}}</text>
-    </view>
-
-    <scroll-view scroll-y class="history-list" wx:if="{{historyData.length > 0}}">
-      <block wx:for="{{historyData}}" wx:key="id">
-        <view class="record-swipe-shell">
-          <view class="swipe-action" catchtap="deleteHistory" data-id="{{item.id}}">
-            <text class="swipe-action-label">删除</text>
-          </view>
-          <view
-            class="record-swipe-track {{item.swipeTransition ? 'with-transition' : ''}}"
-            style="transform: translateX({{item.swipeX || 0}}px);"
-            data-id="{{item.id}}"
-            bindtouchstart="onRecordTouchStart"
-            bindtouchmove="onRecordTouchMove"
-            bindtouchend="onRecordTouchEnd"
-            bindtap="viewDetail"
-          >
-            <view class="record-card glass-effect zen-card">
-              <view class="card-header">
-                <view class="module-info">
-                  <text class="module-name">{{item.module}}</text>
-                  <text class="record-date">{{item.dateStr}}</text>
-                </view>
-                <view class="card-marker"></view>
-              </view>
-              <view class="card-summary">
-                <text class="summary-text">{{fmt.getSummaryText(item.result)}}</text>
-              </view>
-            </view>
-          </view>
-        </view>
-      </block>
-    </scroll-view>
-
-    <view class="empty-state" wx:else>
-      <view class="empty-icon">档</view>
-      <text class="empty-text">暂无可查看的测算档案</text>
-    </view>
+  <view wx:if="{{profileRemoteUnavailable}}" class="remote-error-notice glass-effect zen-card">
+    <text class="remote-error-notice__title">真机后端连接异常</text>
+    <text class="remote-error-notice__desc">{{profileRemoteMessage}}</text>
   </view>
 
-  <view class="modal-container {{showDetailModal ? 'show' : ''}}">
-    <view class="modal-mask" bindtap="closeDetailModal"></view>
-    <view class="modal-content glass-effect detail-modal zen-card">
-      <view class="modal-header">
-        <text class="modal-title title-song">{{currentDetail.module}}</text>
-        <text class="modal-subtitle">{{currentDetail.dateStr}}</text>
+  <view class="draw-section glass-effect zen-card {{dailyDrawAnimating ? 'draw-section--animating' : ''}}">
+    <view class="draw-glow"></view>
+    <view class="history-head draw-head">
+      <view>
+        <text class="section-kicker">灵力馈赠</text>
+        <text class="section-title">每日灵启</text>
       </view>
-      <scroll-view scroll-y class="modal-body detail-body">
-        <text class="detail-text" user-select>{{fmt.getDetailText(currentDetail.result)}}</text>
-      </scroll-view>
-      <view class="modal-footer">
-        <button class="modal-btn confirm-btn ghost-btn" hover-class="ghost-btn-hover" bindtap="closeDetailModal">关闭</button>
+      <text class="draw-status {{dailyDraw.hasDrawn ? 'draw-status--done' : ''}}">
+        {{dailyDraw.hasDrawn ? '今日已领' : '待启签筒'}}
+      </text>
+    </view>
+
+    <view class="draw-ritual">
+      <view class="draw-sigil {{dailyDrawAnimating ? 'draw-sigil--animating' : ''}} {{dailyDraw.hasDrawn ? 'draw-sigil--done' : ''}}">
+        <view class="draw-sigil-ring draw-sigil-ring--outer"></view>
+        <view class="draw-sigil-ring draw-sigil-ring--inner"></view>
+        <view class="draw-sigil-core">
+          <text class="draw-sigil-mark">{{dailyDraw.hasDrawn ? dailyDraw.reward : '签'}}</text>
+        </view>
       </view>
+
+      <view class="draw-copy">
+        <text class="draw-title">
+          {{dailyDraw.hasDrawn ? ('今日已获 ' + dailyDraw.reward + ' 灵石') : (dailyDrawAnimating ? '灵签摇曳中...' : '摇取今日灵石')}}
+        </text>
+        <text class="draw-desc" wx:if="{{dailyDraw.hasDrawn}}">
+          {{dailyDraw.quote || '今日机缘已入阵，记得把好运用在真正想做的事上。'}}
+        </text>
+        <text class="draw-desc" wx:else>
+          每日仅可领取一次灵石馈赠，轻触签筒，让今日的机缘落入掌心。
+        </text>
+        <text class="draw-balance">当前灵石 {{profileRemoteUnavailable ? '--' : (userProfile.wallet.coin_balance || 0)}}</text>
+      </view>
+    </view>
+
+    <button
+      wx:if="{{!dailyDraw.hasDrawn}}"
+      class="draw-button"
+      hover-class="draw-button--hover"
+      bindtap="onDraw"
+      loading="{{dailyDrawLoading}}"
+      disabled="{{dailyDrawLoading || dailyDrawAnimating}}"
+    >
+      {{dailyDrawAnimating ? '灵力汇聚中...' : '摇取今日灵石'}}
+    </button>
+
+    <view wx:else class="draw-result-card">
+      <text class="draw-result-label">今日签文</text>
+      <text class="draw-result-quote">{{dailyDraw.quote}}</text>
+      <text class="draw-result-date">{{dailyDraw.drawDate}}</text>
     </view>
   </view>
 

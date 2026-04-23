@@ -11,6 +11,15 @@ const {
   unifiedOrder
 } = require('../../utils/pay');
 
+function buildRemoteUnavailableMessage() {
+  const app = getApp();
+  const baseUrl = app?.globalData?.baseUrl || '';
+  if (baseUrl && baseUrl.includes('trycloudflare.com')) {
+    return '真机当前依赖本地临时隧道访问后端，但现有隧道域名已失效。请重新开启隧道，并把新的 request 合法域名加入微信后台后再试。';
+  }
+  return '当前与后端的连接暂时不可用，请检查本地后端和真机调试域名配置。';
+}
+
 function buildProfileWithBalance(profile = {}, balance = 0) {
   return {
     ...profile,
@@ -108,6 +117,8 @@ Page({
     testerMode: false,
     canWechatPay: true,
     payUnavailableReason: '',
+    remoteUnavailable: false,
+    loadErrorMessage: '',
     showDebugProducts: false,
     userProfile: {
       wallet: {
@@ -233,6 +244,8 @@ Page({
         showDebugProducts: this.shouldShowDebugProducts(),
         userProfile: buildProfileWithBalance(profile, balance),
         displayBalance: balance,
+        remoteUnavailable: false,
+        loadErrorMessage: '',
         availableCoupons: testerState.availableCoupons,
         testerMode: testerState.testerMode,
         canWechatPay: payAbility.canWechatPay,
@@ -245,7 +258,11 @@ Page({
       );
     } catch (error) {
       console.error('Failed to load recharge page:', error);
-      this.setData({ loading: false });
+      this.setData({
+        loading: false,
+        remoteUnavailable: true,
+        loadErrorMessage: buildRemoteUnavailableMessage()
+      });
       wx.showToast({
         title: error.message || '聚灵阵加载失败',
         icon: 'none'
@@ -264,6 +281,8 @@ Page({
       this.setData({
         userProfile: buildProfileWithBalance(profile, balance),
         displayBalance: balance,
+        remoteUnavailable: false,
+        loadErrorMessage: '',
         availableCoupons: testerState.availableCoupons,
         testerMode: testerState.testerMode,
         canWechatPay: payAbility.canWechatPay,
@@ -273,7 +292,15 @@ Page({
       this.applySelections(this.data.selectedProductId, nextCouponId);
     } catch (error) {
       console.error('Failed to refresh user profile:', error);
+      this.setData({
+        remoteUnavailable: true,
+        loadErrorMessage: buildRemoteUnavailableMessage()
+      });
     }
+  },
+
+  retryLoadPageData() {
+    this.loadPageData();
   },
 
   selectProduct(e) {
@@ -418,6 +445,14 @@ Page({
 
   async handleRecharge() {
     if (this.data.paying) return;
+
+    if (this.data.remoteUnavailable) {
+      wx.showToast({
+        title: '后端连接不可用，请先恢复真机调试域名',
+        icon: 'none'
+      });
+      return;
+    }
 
     const selectedProduct = this.getSelectedProduct();
     const selectedCoupon = this.getSelectedCoupon();
