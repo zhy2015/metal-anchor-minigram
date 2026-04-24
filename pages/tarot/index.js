@@ -1,6 +1,7 @@
 // pages/tarot/index.js
 import { addHistory, getHistoryRecord, recoverHistoryRecord } from '../../utils/history';
 const { handleRechargeReturn, navigateToRecharge } = require('../../utils/pay');
+const swipeBackBehavior = require('../../behaviors/swipe-back');
 
 const tarotData = [
   { name: '愚者', icon: '🃏' }, { name: '魔术师', icon: '🎭' }, { name: '女祭司', icon: '🔮' },
@@ -14,6 +15,7 @@ const tarotData = [
 ];
 
 Page({
+  behaviors: [swipeBackBehavior],
   data: {
     question: '',
     drawnCards: [],

@@ -7,6 +7,7 @@ import {
   setHistory
 } from '../../utils/history';
 const { handleRechargeReturn, navigateToRecharge } = require('../../utils/pay');
+const swipeBackBehavior = require('../../behaviors/swipe-back');
 
 const app = getApp();
 const ELEMENT_SEQUENCE = ['water', 'wood', 'fire', 'earth', 'metal'];
@@ -31,6 +32,7 @@ const ELEMENT_PAIR_IMPRESSIONS = {
 };
 
 Page({
+  behaviors: [swipeBackBehavior],
   data: {
     dateTimeArray: [],
     dateTime: [],

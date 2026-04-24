@@ -1,6 +1,7 @@
 // pages/decision/index.js
 import { addHistory, getHistoryRecord, recoverHistoryRecord } from '../../utils/history';
 const { handleRechargeReturn, navigateToRecharge } = require('../../utils/pay');
+const swipeBackBehavior = require('../../behaviors/swipe-back');
 
 const BAGUA = {
   1: { name: '乾', element: '金' },
@@ -25,6 +26,7 @@ const HEXAGRAMS = {
 };
 
 Page({
+  behaviors: [swipeBackBehavior],
   data: {
     question: '',
     method: 'time',
