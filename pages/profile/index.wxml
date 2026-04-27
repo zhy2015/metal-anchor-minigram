@@ -171,10 +171,7 @@ module.exports = {
         <text class="draw-title {{dailyDraw.hasDrawn ? 'draw-title--done' : ''}}">
           {{dailyDraw.hasDrawn ? ('今日已获 ' + dailyDraw.reward + ' 灵石') : (dailyDrawAnimating ? '灵签摇曳中...' : '摇取今日灵石')}}
         </text>
-        <text class="draw-desc {{dailyDraw.hasDrawn ? 'draw-desc--done' : ''}}" wx:if="{{dailyDraw.hasDrawn}}">
-          {{dailyDraw.quote || '今日机缘已入阵，记得把好运用在真正想做的事上。'}}
-        </text>
-        <text class="draw-desc" wx:else>
+        <text class="draw-desc" wx:if="{{!dailyDraw.hasDrawn}}">
           每日仅可领取一次灵石馈赠，轻触签筒，让今日的机缘落入掌心。
         </text>
         <text class="draw-balance {{dailyDraw.hasDrawn ? 'draw-balance--done' : ''}}">当前灵石 {{profileRemoteUnavailable ? '--' : (userProfile.wallet.coin_balance || 0)}}</text>
