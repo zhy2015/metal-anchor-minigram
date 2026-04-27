@@ -11,6 +11,7 @@ Page({
     birthDate: '',
     birthTime: '',
     loading: false,
+    isStreaming: false,
     dateRange: [[], [], [], []],
     dateIndex: [0, 0, 0, 0],
     birthDateStr: '',
@@ -110,12 +111,6 @@ Page({
       showResult: true,
       analysisResult: record.result
     });
-
-    if (record?.result?.energy_radar) {
-      setTimeout(() => {
-        this.drawRadarChart(record.result.energy_radar);
-      }, 200);
-    }
   },
 
   async tryRecoverBaziResult(requestStartedAt) {
@@ -145,15 +140,16 @@ Page({
       return wx.showToast({ title: '请选择出生时间', icon: 'none' });
     }
 
-    this.setData({ loading: true });
+    this.setData({ loading: true, isStreaming: true, showResult: false, analysisResult: {} });
     const [y, m, d, h] = this.data.dateIndex;
     const requestStartedAt = Date.now();
 
-    wx.request({
-      url: `${app.globalData.baseUrl}/api/bazi`,
+    const requestTask = wx.request({
+      url: `${app.globalData.baseUrl}/api/bazi/stream`,
       method: 'POST',
       header: app.buildHeaders(),
       timeout: 180000,
+      enableChunked: true,
       data: {
         birth_year: parseInt(this.data.dateRange[0][y], 10),
         birth_month: parseInt(this.data.dateRange[1][m], 10),
@@ -165,39 +161,6 @@ Page({
         life_story: this.data.lifeStory || ''
       },
       success: (res) => {
-        if (res.statusCode === 200) {
-          let data = res.data;
-          if (typeof data === 'string') {
-            try {
-              data = JSON.parse(data);
-            } catch (e) {}
-          }
-
-          if (data.success) {
-            const result = data.result || data.analysis;
-            this.setData({
-              loading: false,
-              showResult: true,
-              analysisResult: result
-            });
-
-            addHistory('八字命理', {
-              name: this.data.name,
-              gender: this.data.gender,
-              birthDate: this.data.birthDateStr
-            }, result);
-
-            if (result.energy_radar) {
-              setTimeout(() => {
-                this.drawRadarChart(result.energy_radar);
-              }, 200);
-            }
-
-            wx.pageScrollTo({ selector: '.result-container', duration: 300 });
-            return;
-          }
-        }
-
         if (res.statusCode === 402) {
           wx.showModal({
             title: '灵石不足',
@@ -217,10 +180,25 @@ Page({
               }
             }
           });
-        } else {
-          wx.showToast({ title: res.data.message || res.data.detail || '分析失败，请重试', icon: 'none' });
+          this.setData({ loading: false, isStreaming: false });
+          return;
         }
-        this.setData({ loading: false });
+        
+        if (res.statusCode !== 200) {
+          wx.showToast({ title: '分析失败，请重试', icon: 'none' });
+          this.setData({ loading: false, isStreaming: false });
+          return;
+        }
+
+        // Stream completed successfully
+        this.setData({ loading: false, isStreaming: false });
+        
+        const result = this.data.analysisResult;
+        addHistory('八字命理', {
+          name: this.data.name,
+          gender: this.data.gender,
+          birthDate: this.data.birthDateStr
+        }, result);
       },
       fail: async (err) => {
         console.error(err);
@@ -228,114 +206,70 @@ Page({
         if (!recovered) {
           wx.showToast({ title: '已等待5分钟，结果稍后可在历史查看', icon: 'none' });
         }
-        this.setData({ loading: false });
+        this.setData({ loading: false, isStreaming: false });
+      }
+    });
+
+    // Handle streamed chunks
+    let buffer = '';
+    let decoder = null;
+    if (typeof TextDecoder !== 'undefined') {
+      decoder = new TextDecoder('utf-8');
+    }
+
+    requestTask.onChunkReceived((res) => {
+      const arrayBuffer = res.data;
+      let text = '';
+      if (decoder) {
+        text = decoder.decode(arrayBuffer, { stream: true });
+      } else {
+        // Fallback for older miniprogram versions
+        const uint8Array = new Uint8Array(arrayBuffer);
+        for (let i = 0; i < uint8Array.length; i++) {
+          text += String.fromCharCode(uint8Array[i]);
+        }
+        try {
+          text = decodeURIComponent(escape(text));
+        } catch (e) {
+          // Ignore URIError if chunk splits a multibyte character
+        }
+      }
+      
+      buffer += text;
+      const lines = buffer.split('\n');
+      buffer = lines.pop() || ''; // Keep the incomplete line in buffer
+
+      for (const line of lines) {
+        if (!line.trim()) continue;
+        try {
+          const chunk = JSON.parse(line);
+          this.handleStreamChunk(chunk);
+        } catch (e) {
+          console.error('Error parsing chunk:', e, line);
+        }
       }
     });
   },
 
-  drawRadarChart(data) {
-    const query = wx.createSelectorQuery();
-    query.select('#radarCanvas')
-      .fields({ node: true, size: true })
-      .exec((res) => {
-        if (!res[0]) return;
-        const canvas = res[0].node;
-        const ctx = canvas.getContext('2d');
-        const dpr = wx.getSystemInfoSync().pixelRatio;
+  handleStreamChunk(chunk) {
+    const { type, data } = chunk;
+    let currentResult = this.data.analysisResult || {};
 
-        canvas.width = res[0].width * dpr;
-        canvas.height = res[0].height * dpr;
-        ctx.scale(dpr, dpr);
-
-        const width = res[0].width;
-        const height = res[0].height;
-        const center = { x: width / 2, y: height / 2 };
-        const radius = Math.min(width, height) / 2 * 0.8;
-
-        this.drawRadarGrid(ctx, center, radius);
-        this.drawRadarData(ctx, center, radius, data);
+    if (type === 'chart_info') {
+      currentResult.chart_info = data;
+      // Show result container immediately when chart info is ready
+      this.setData({ 
+        analysisResult: currentResult,
+        showResult: true,
+        loading: false // Hide full screen loading
       });
-  },
-
-  drawRadarGrid(ctx, center, radius) {
-    const levels = 4;
-    const sides = 5;
-
-    ctx.strokeStyle = 'rgba(255, 255, 255, 0.2)';
-    ctx.lineWidth = 1;
-
-    for (let i = 1; i <= levels; i += 1) {
-      const currentRadius = radius * (i / levels);
-      ctx.beginPath();
-      for (let j = 0; j < sides; j += 1) {
-        const angle = (Math.PI * 2 / sides) * j - Math.PI / 2;
-        const x = center.x + Math.cos(angle) * currentRadius;
-        const y = center.y + Math.sin(angle) * currentRadius;
-        if (j === 0) ctx.moveTo(x, y);
-        else ctx.lineTo(x, y);
-      }
-      ctx.closePath();
-      ctx.stroke();
-    }
-
-    ctx.beginPath();
-    for (let j = 0; j < sides; j += 1) {
-      const angle = (Math.PI * 2 / sides) * j - Math.PI / 2;
-      ctx.moveTo(center.x, center.y);
-      ctx.lineTo(center.x + Math.cos(angle) * radius, center.y + Math.sin(angle) * radius);
-    }
-    ctx.stroke();
-
-    const labels = ['逻辑', '执行', '共情', '抗压', '创造'];
-    ctx.fillStyle = 'rgba(255, 255, 255, 0.6)';
-    ctx.font = '10px sans-serif';
-    ctx.textAlign = 'center';
-    ctx.textBaseline = 'middle';
-
-    for (let j = 0; j < sides; j += 1) {
-      const angle = (Math.PI * 2 / sides) * j - Math.PI / 2;
-      const x = center.x + Math.cos(angle) * (radius + 15);
-      const y = center.y + Math.sin(angle) * (radius + 15);
-      ctx.fillText(labels[j], x, y);
-    }
-  },
-
-  drawRadarData(ctx, center, radius, data) {
-    const values = [
-      data.logic || 0,
-      data.execution || 0,
-      data.empathy || 0,
-      data.resilience || 0,
-      data.creativity || 0
-    ];
-
-    const sides = 5;
-    ctx.beginPath();
-    for (let j = 0; j < sides; j += 1) {
-      const angle = (Math.PI * 2 / sides) * j - Math.PI / 2;
-      const value = values[j] / 100;
-      const x = center.x + Math.cos(angle) * radius * value;
-      const y = center.y + Math.sin(angle) * radius * value;
-      if (j === 0) ctx.moveTo(x, y);
-      else ctx.lineTo(x, y);
-    }
-    ctx.closePath();
-
-    ctx.fillStyle = 'rgba(6, 182, 212, 0.4)';
-    ctx.fill();
-    ctx.strokeStyle = '#06b6d4';
-    ctx.lineWidth = 2;
-    ctx.stroke();
-
-    ctx.fillStyle = '#fff';
-    for (let j = 0; j < sides; j += 1) {
-      const angle = (Math.PI * 2 / sides) * j - Math.PI / 2;
-      const value = values[j] / 100;
-      const x = center.x + Math.cos(angle) * radius * value;
-      const y = center.y + Math.sin(angle) * radius * value;
-      ctx.beginPath();
-      ctx.arc(x, y, 3, 0, Math.PI * 2);
-      ctx.fill();
+      wx.pageScrollTo({ selector: '.result-container', duration: 300 });
+    } else if (type === 'task_a') {
+      currentResult = { ...currentResult, ...data };
+      this.setData({ analysisResult: currentResult });
+    } else if (type === 'task_b') {
+      currentResult = { ...currentResult, ...data };
+      this.setData({ analysisResult: currentResult });
     }
   },
 

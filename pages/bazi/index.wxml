@@ -17,95 +17,192 @@
 
   <!-- Tab 1: 出生信息 -->
   <view class="tab-content">
-    <view class="card zen-card">
-      <view class="card-title title-song">出生时间</view>
-      <picker mode="multiSelector" range="{{dateRange}}" bindchange="onDateChange" bindcolumnchange="onDateColumnChange" value="{{dateIndex}}">
-        <view class="picker-display">
-          <text>{{birthDateStr || '请选择出生年/月/日/时'}}</text>
+    <block wx:if="{{!showResult && !loading}}">
+      <view class="card zen-card">
+        <view class="card-title title-song">出生时间</view>
+        <picker mode="multiSelector" range="{{dateRange}}" bindchange="onDateChange" bindcolumnchange="onDateColumnChange" value="{{dateIndex}}">
+          <view class="picker-display">
+            <text>{{birthDateStr || '请选择出生年/月/日/时'}}</text>
+          </view>
+        </picker>
+        
+        <view class="gender-selector">
+           <radio-group bindchange="onGenderChange">
+             <label class="radio-label">
+               <radio value="female" checked="{{gender === 'female'}}" color="#6495ed"/> 女
+             </label>
+             <label class="radio-label">
+               <radio value="male" checked="{{gender === 'male'}}" color="#6495ed"/> 男
+             </label>
+           </radio-group>
         </view>
-      </picker>
-      
-      <view class="gender-selector">
-         <radio-group bindchange="onGenderChange">
-           <label class="radio-label">
-             <radio value="female" checked="{{gender === 'female'}}" color="#6495ed"/> 女
-           </label>
-           <label class="radio-label">
-             <radio value="male" checked="{{gender === 'male'}}" color="#6495ed"/> 男
-           </label>
-         </radio-group>
+        
+        <view class="card-title title-song" style="margin-top: 30rpx;">出生地</view>
+        <picker mode="region" bindchange="onRegionChange" value="{{region}}">
+          <view class="picker-display">
+            <text>{{birthPlace || '请选择出生省/市/区'}}</text>
+          </view>
+        </picker>
       </view>
-      
-      <view class="card-title title-song" style="margin-top: 30rpx;">出生地</view>
-      <picker mode="region" bindchange="onRegionChange" value="{{region}}">
-        <view class="picker-display">
-          <text>{{birthPlace || '请选择出生省/市/区'}}</text>
-        </view>
-      </picker>
-    </view>
 
-    <view class="card zen-card">
-      <view class="card-title title-song">补充信息（选填）</view>
-      <textarea class="textarea-field" maxlength="1000" placeholder="描述你的人生经历、当前困惑、想了解的方向..." model:value="{{lifeStory}}" />
-      <view class="char-count">{{lifeStory.length || 0}}/1000</view>
-    </view>
+      <view class="card zen-card">
+        <view class="card-title title-song">补充信息（选填）</view>
+        <textarea class="textarea-field" maxlength="1000" placeholder="描述你的人生经历、当前困惑、想了解的方向..." model:value="{{lifeStory}}" />
+        <view class="char-count">{{lifeStory.length || 0}}/1000</view>
+      </view>
 
-    <button class="submit-btn ghost-btn {{loading ? 'is-loading' : ''}}" hover-class="ghost-btn-hover" bindtap="analyzeBirthInfo">
-        <block wx:if="{{loading}}">
-            <view class="spinner"></view>
-            <view class="btn-text-group">
-                <text class="btn-main-text">深度解码中</text>
-                <text class="btn-sub-text">(约2分钟)</text>
-            </view>
-        </block>
-        <block wx:else>
-            <text class="btn-main-text">解码</text>
-        </block>
-    </button>
+      <button class="submit-btn ghost-btn" hover-class="ghost-btn-hover" bindtap="analyzeBirthInfo">
+          <text class="btn-main-text">解码</text>
+      </button>
+    </block>
     
-    <view class="loading-tip" wx:if="{{loading}}">
-       <text>🌊 正在潜入潜意识深海，构建您的生命蓝图，请静候...</text>
+    <view class="loading-overlay fade-in" wx:if="{{loading}}">
+      <view class="spinner"></view>
+      <view class="btn-text-group" style="justify-content: center; margin-top: 40rpx;">
+          <text class="btn-main-text">深度解码中</text>
+          <text class="btn-sub-text">(约2分钟)</text>
+      </view>
+      <view class="loading-subtext" style="margin-top: 20rpx;">🌊 正在潜入潜意识深海，构建您的生命蓝图，请静候...</view>
     </view>
 
     <!-- 结果展示区域 (Cyber Style) -->
-    <view class="result-container {{showResult ? 'show' : ''}}" wx:if="{{showResult}}">
+    <view class="result-container show fade-in-up" wx:if="{{showResult && !loading}}">
       
       <!-- 1. Hero Header -->
       <view class="hero-header">
         <view class="hero-title-wrapper">
           <text class="hero-title title-song">{{analysisResult.title}}</text>
         </view>
-        <view class="tags-group">
-          <view class="tag-pill" wx:for="{{analysisResult.core_tags}}" wx:key="index">{{item}}</view>
+        <view class="tags-group" wx:if="{{analysisResult.system_version}}">
+          <view class="tag-pill">{{analysisResult.system_version}}</view>
         </view>
       </view>
 
-      <!-- 2. Energy Radar -->
-      <view class="chart-section">
-        <canvas type="2d" id="radarCanvas" class="radar-canvas" style="width: 300px; height: 250px;"></canvas>
+      <!-- 2. 八字排盘 (Bazi Chart) -->
+      <view class="bazi-chart-section" wx:if="{{analysisResult.chart_info}}">
+        <view class="bazi-table">
+          <!-- Header Row -->
+          <view class="bazi-row header-row">
+            <view class="bazi-cell row-label"></view>
+            <view class="bazi-cell col-label">年柱</view>
+            <view class="bazi-cell col-label">月柱</view>
+            <view class="bazi-cell col-label day-highlight">日柱</view>
+            <view class="bazi-cell col-label">时柱</view>
+          </view>
+
+          <!-- 主星 Row -->
+          <view class="bazi-row">
+            <view class="bazi-cell row-label">主星</view>
+            <view class="bazi-cell shishen-text">{{analysisResult.chart_info.shishen_gan.year}}</view>
+            <view class="bazi-cell shishen-text">{{analysisResult.chart_info.shishen_gan.month}}</view>
+            <view class="bazi-cell shishen-text highlight">{{analysisResult.chart_info.shishen_gan.day}}</view>
+            <view class="bazi-cell shishen-text">{{analysisResult.chart_info.shishen_gan.hour}}</view>
+          </view>
+
+          <!-- 天干 Row -->
+          <view class="bazi-row gan-row">
+            <view class="bazi-cell row-label">天干</view>
+            <view class="bazi-cell gan-text year-color">{{analysisResult.chart_info.year_gan || analysisResult.chart_info.year_pillar[0]}}</view>
+            <view class="bazi-cell gan-text month-color">{{analysisResult.chart_info.month_gan || analysisResult.chart_info.month_pillar[0]}}</view>
+            <view class="bazi-cell gan-text day-color">{{analysisResult.chart_info.day_gan || analysisResult.chart_info.day_pillar[0]}}</view>
+            <view class="bazi-cell gan-text hour-color">{{analysisResult.chart_info.hour_gan || analysisResult.chart_info.hour_pillar[0]}}</view>
+          </view>
+
+          <!-- 地支 Row -->
+          <view class="bazi-row zhi-row">
+            <view class="bazi-cell row-label">地支</view>
+            <view class="bazi-cell zhi-text year-color">{{analysisResult.chart_info.year_zhi || analysisResult.chart_info.year_pillar[1]}}</view>
+            <view class="bazi-cell zhi-text month-color">{{analysisResult.chart_info.month_zhi || analysisResult.chart_info.month_pillar[1]}}</view>
+            <view class="bazi-cell zhi-text day-color">{{analysisResult.chart_info.day_zhi || analysisResult.chart_info.day_pillar[1]}}</view>
+            <view class="bazi-cell zhi-text hour-color">{{analysisResult.chart_info.hour_zhi || analysisResult.chart_info.hour_pillar[1]}}</view>
+          </view>
+
+          <!-- 藏干 Row -->
+          <view class="bazi-row hide-gan-row">
+            <view class="bazi-cell row-label">藏干</view>
+            <view class="bazi-cell hide-gan-cell">
+              <text wx:for="{{analysisResult.chart_info.hide_gan.year}}" wx:key="*this">{{item}}</text>
+            </view>
+            <view class="bazi-cell hide-gan-cell">
+              <text wx:for="{{analysisResult.chart_info.hide_gan.month}}" wx:key="*this">{{item}}</text>
+            </view>
+            <view class="bazi-cell hide-gan-cell">
+              <text wx:for="{{analysisResult.chart_info.hide_gan.day}}" wx:key="*this">{{item}}</text>
+            </view>
+            <view class="bazi-cell hide-gan-cell">
+              <text wx:for="{{analysisResult.chart_info.hide_gan.hour}}" wx:key="*this">{{item}}</text>
+            </view>
+          </view>
+
+          <!-- 副星 Row -->
+          <view class="bazi-row shishen-zhi-row">
+            <view class="bazi-cell row-label">副星</view>
+            <view class="bazi-cell shishen-zhi-cell">
+              <text wx:for="{{analysisResult.chart_info.shishen_zhi.year}}" wx:key="*this">{{item}}</text>
+            </view>
+            <view class="bazi-cell shishen-zhi-cell">
+              <text wx:for="{{analysisResult.chart_info.shishen_zhi.month}}" wx:key="*this">{{item}}</text>
+            </view>
+            <view class="bazi-cell shishen-zhi-cell">
+              <text wx:for="{{analysisResult.chart_info.shishen_zhi.day}}" wx:key="*this">{{item}}</text>
+            </view>
+            <view class="bazi-cell shishen-zhi-cell">
+              <text wx:for="{{analysisResult.chart_info.shishen_zhi.hour}}" wx:key="*this">{{item}}</text>
+            </view>
+          </view>
+
+          <!-- 地势 Row -->
+          <view class="bazi-row">
+            <view class="bazi-cell row-label">地势</view>
+            <view class="bazi-cell dishi-text">{{analysisResult.chart_info.dishi.year}}</view>
+            <view class="bazi-cell dishi-text">{{analysisResult.chart_info.dishi.month}}</view>
+            <view class="bazi-cell dishi-text">{{analysisResult.chart_info.dishi.day}}</view>
+            <view class="bazi-cell dishi-text">{{analysisResult.chart_info.dishi.hour}}</view>
+          </view>
+
+          <!-- 纳音 Row -->
+          <view class="bazi-row" wx:if="{{analysisResult.chart_info.nayin}}">
+            <view class="bazi-cell row-label">纳音</view>
+            <view class="bazi-cell text-sm">{{analysisResult.chart_info.nayin.year}}</view>
+            <view class="bazi-cell text-sm">{{analysisResult.chart_info.nayin.month}}</view>
+            <view class="bazi-cell text-sm">{{analysisResult.chart_info.nayin.day}}</view>
+            <view class="bazi-cell text-sm">{{analysisResult.chart_info.nayin.hour}}</view>
+          </view>
+          
+          <!-- 神煞 Row -->
+          <view class="bazi-row shensha-row" wx:if="{{analysisResult.chart_info.shensha}}">
+            <view class="bazi-cell row-label">神煞</view>
+            <view class="bazi-cell shensha-cell">
+              <text wx:for="{{analysisResult.chart_info.shensha.year}}" wx:key="*this">{{item}}</text>
+            </view>
+            <view class="bazi-cell shensha-cell">
+              <text wx:for="{{analysisResult.chart_info.shensha.month}}" wx:key="*this">{{item}}</text>
+            </view>
+            <view class="bazi-cell shensha-cell">
+              <text wx:for="{{analysisResult.chart_info.shensha.day}}" wx:key="*this">{{item}}</text>
+            </view>
+            <view class="bazi-cell shensha-cell">
+              <text wx:for="{{analysisResult.chart_info.shensha.hour}}" wx:key="*this">{{item}}</text>
+            </view>
+          </view>
+          
+          <!-- 空亡 Row -->
+          <view class="bazi-row" wx:if="{{analysisResult.chart_info.xunkong}}">
+            <view class="bazi-cell row-label">空亡</view>
+            <view class="bazi-cell text-sm">{{analysisResult.chart_info.xunkong.year}}</view>
+            <view class="bazi-cell text-sm">{{analysisResult.chart_info.xunkong.month}}</view>
+            <view class="bazi-cell text-sm">{{analysisResult.chart_info.xunkong.day}}</view>
+            <view class="bazi-cell text-sm">{{analysisResult.chart_info.xunkong.hour}}</view>
+          </view>
+          
+        </view>
       </view>
 
       <!-- 3. Insight Cards -->
       <view class="cards-group">
-        
-        <!-- New: Destiny Narrative -->
-        <view class="narrative-section" wx:if="{{analysisResult.destiny_narrative}}">
-           <view class="narrative-box special">
-             <text class="narrative-label">📜 命运侧写</text>
-             <text class="narrative-text italic">{{analysisResult.destiny_narrative.life_snapshot}}</text>
-           </view>
-           <view class="narrative-box dark">
-             <text class="narrative-label">🎭 灵魂自白</text>
-             <text class="narrative-text">{{analysisResult.destiny_narrative.soul_monologue}}</text>
-           </view>
-           <view class="narrative-box highlight">
-             <text class="narrative-label">🔮 未竟之章</text>
-             <text class="narrative-text cyan">{{analysisResult.destiny_narrative.unwritten_chapter}}</text>
-           </view>
-        </view>
 
         <!-- Card 1: 出厂设置 -->
-          <view class="glass-card zen-card" wx:if="{{analysisResult.core_architecture}}">
+          <view class="glass-card zen-card fade-in-up" wx:if="{{analysisResult.core_architecture}}">
           <view class="card-header">
             <text class="card-icon">🧬</text>
             <text class="card-label">核心架构</text>
@@ -125,7 +222,7 @@
         </view>
 
         <!-- Crossroads Decision -->
-          <view class="glass-card zen-card" wx:if="{{analysisResult.crossroads_decision}}">
+          <view class="glass-card zen-card fade-in-up" style="animation-delay: 0.1s" wx:if="{{analysisResult.crossroads_decision}}">
           <view class="card-header">
             <text class="card-icon">🧭</text>
             <text class="card-label">命运分叉口推演</text>
@@ -136,27 +233,27 @@
         </view>
 
         <!-- Runtime Insight -->
-          <view class="glass-card zen-card" wx:if="{{analysisResult.runtime_insight}}">
+          <view class="glass-card zen-card fade-in-up" style="animation-delay: 0.2s" wx:if="{{analysisResult.runtime_insight}}">
           <view class="card-header">
             <text class="card-icon">⚡</text>
             <text class="card-label">2026 流年运行时</text>
           </view>
           <view class="card-content-block">
-             <text class="sub-label">流年影响</text>
-             <text class="card-content">{{analysisResult.runtime_insight.current_year_impact}}</text>
+             <text class="sub-label">当前状态</text>
+             <text class="card-content">{{analysisResult.runtime_insight.current_status}}</text>
           </view>
           <view class="card-content-block">
-             <text class="sub-label">❤️ 情感线程</text>
-             <text class="card-content">{{analysisResult.runtime_insight.relationship_thread}}</text>
+             <text class="sub-label">能量趋势</text>
+             <text class="card-content">{{analysisResult.runtime_insight.energy_trend}}</text>
           </view>
           <view class="card-content-block">
-             <text class="sub-label">💰 财富调用</text>
-             <text class="card-content">{{analysisResult.runtime_insight.wealth_and_career}}</text>
+             <text class="sub-label">核心事件</text>
+             <text class="card-content">{{analysisResult.runtime_insight.key_event}}</text>
           </view>
         </view>
         
         <!-- Action Resonance -->
-          <view class="glass-card zen-card" wx:if="{{analysisResult.action_resonance}}">
+          <view class="glass-card zen-card fade-in-up" style="animation-delay: 0.3s" wx:if="{{analysisResult.action_resonance}}">
           <view class="card-header">
             <text class="card-icon">⚓</text>
             <text class="card-label">行动共振</text>
@@ -176,44 +273,22 @@
         </view>
 
         <!-- Soul Monologue -->
-        <view class="soul-monologue" wx:if="{{analysisResult.soul_monologue}}">
+        <view class="soul-monologue fade-in-up" style="animation-delay: 0.4s" wx:if="{{analysisResult.soul_monologue}}">
            <text class="quote-mark">❝</text>
            <text class="quote-text">{{analysisResult.soul_monologue}}</text>
            <text class="quote-mark">❞</text>
         </view>
       </view>
 
-      <!-- 4. Actionable Advice -->
-      <view class="advice-section" wx:if="{{analysisResult.action_plan}}">
-        <view class="section-title">
-          <text class="title-icon">⚡</text>
-          <text>知行合一 · 30天行动</text>
-        </view>
-        
-        <view class="advice-group">
-           <text class="advice-header">立即执行</text>
-           <view class="advice-list">
-             <view class="advice-item" wx:for="{{analysisResult.action_plan.immediate}}" wx:key="index">
-               <view class="check-icon">✓</view>
-               <text class="advice-text">{{item}}</text>
-             </view>
-           </view>
-        </view>
-
-        <view class="advice-group" style="margin-top: 20rpx;">
-           <text class="advice-header">30天目标</text>
-           <view class="advice-list">
-             <view class="advice-item" wx:for="{{analysisResult.action_plan.short_term}}" wx:key="index">
-               <view class="check-icon">📅</view>
-               <text class="advice-text">{{item}}</text>
-             </view>
-           </view>
-        </view>
+      <!-- 5. Footer CTA -->
+      <view class="footer-cta" wx:if="{{!isStreaming}}">
+        <button class="primary-btn ghost-btn" hover-class="ghost-btn-hover" bindtap="saveResult">保存生命蓝图</button>
       </view>
 
-      <!-- 5. Footer CTA -->
-      <view class="footer-cta">
-        <button class="primary-btn ghost-btn" hover-class="ghost-btn-hover" bindtap="saveResult">保存生命蓝图</button>
+      <!-- Streaming Indicator -->
+      <view class="streaming-indicator" wx:if="{{isStreaming}}">
+        <view class="dot-typing"></view>
+        <text class="streaming-text">命运解析中...</text>
       </view>
 
     </view>

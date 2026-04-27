@@ -27,7 +27,15 @@
 
       <!-- Image Preview -->
       <view class="image-preview">
-        <image src="{{faceImage}}" mode="aspectFill" class="preview-img"></image>
+        <view class="mystic-frame">
+          <view class="frame-corner top-left"></view>
+          <view class="frame-corner top-right"></view>
+          <view class="frame-corner bottom-left"></view>
+          <view class="frame-corner bottom-right"></view>
+          <image src="{{faceImage}}" mode="aspectFill" class="preview-img"></image>
+          <view class="scan-line"></view>
+          <view class="mystic-overlay"></view>
+        </view>
       </view>
 
       <!-- Core Contradiction -->

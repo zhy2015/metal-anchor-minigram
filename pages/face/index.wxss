@@ -165,14 +165,99 @@ page {
 .image-preview {
   display: flex;
   justify-content: center;
-  margin-bottom: 40rpx;
+  margin-bottom: 50rpx;
+  perspective: 1000px;
+}
+
+.mystic-frame {
+  position: relative;
+  width: 480rpx;
+  height: 600rpx;
+  padding: 12rpx;
+  border-radius: 20rpx;
+  background: rgba(212, 175, 55, 0.05);
+  box-shadow: 0 0 40rpx rgba(212, 175, 55, 0.08), inset 0 0 20rpx rgba(0, 0, 0, 0.5);
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.mystic-frame::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0; right: 0; bottom: 0;
+  border: 1rpx solid rgba(212, 175, 55, 0.3);
+  border-radius: 18rpx;
+  pointer-events: none;
+  z-index: 1;
+}
+
+.frame-corner {
+  position: absolute;
+  width: 30rpx;
+  height: 30rpx;
+  border: 4rpx solid var(--color-primary);
+  z-index: 4;
+  opacity: 0.8;
+}
+
+.frame-corner.top-left {
+  top: 0; left: 0;
+  border-right: none; border-bottom: none;
+  border-top-left-radius: 16rpx;
+}
+.frame-corner.top-right {
+  top: 0; right: 0;
+  border-left: none; border-bottom: none;
+  border-top-right-radius: 16rpx;
+}
+.frame-corner.bottom-left {
+  bottom: 0; left: 0;
+  border-right: none; border-top: none;
+  border-bottom-left-radius: 16rpx;
+}
+.frame-corner.bottom-right {
+  bottom: 0; right: 0;
+  border-left: none; border-top: none;
+  border-bottom-right-radius: 16rpx;
 }
 
 .preview-img {
-  width: 200rpx;
-  height: 200rpx;
-  border-radius: 50%;
-  border: 1rpx solid var(--line-soft);
+  width: 100%;
+  height: 100%;
+  border-radius: 12rpx;
+  object-fit: cover;
+  filter: contrast(1.1) brightness(0.9) saturate(0.9);
+  z-index: 0;
+}
+
+.mystic-overlay {
+  position: absolute;
+  top: 12rpx; left: 12rpx; right: 12rpx; bottom: 12rpx;
+  border-radius: 12rpx;
+  background: radial-gradient(circle at center, transparent 40%, rgba(15, 18, 20, 0.8) 100%);
+  pointer-events: none;
+  z-index: 2;
+  mix-blend-mode: multiply;
+}
+
+.scan-line {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 4rpx;
+  background: linear-gradient(to right, transparent, var(--color-primary), transparent);
+  opacity: 0.5;
+  z-index: 3;
+  animation: scan 3s linear infinite;
+  box-shadow: 0 0 10rpx var(--color-primary);
+}
+
+@keyframes scan {
+  0% { transform: translateY(0); }
+  100% { transform: translateY(600rpx); }
 }
 
 .core-conflict,
