@@ -1,20 +1,25 @@
 const LOCAL_DEVTOOLS_BASE_URL = 'http://127.0.0.1:30001';
 const TUNNEL_BASE_URL = 'https://reg-speeches-hunter-entry.trycloudflare.com';
 const PROD_BASE_URL = 'https://metal-anchor.site';
+const DEVTOOLS_LOCAL_USER_KEY = 'devtools_local_user_id';
 
 App({
   onLaunch() {
     this.globalData.baseUrl = this.resolveBaseUrl();
-    this.globalData.userId = Number(wx.getStorageSync('user_id')) || null;
-    this.globalData.authToken = wx.getStorageSync('auth_token') || '';
+    const localDevtools = this.isLocalDevtools();
+    this.globalData.userId = localDevtools ? null : (Number(wx.getStorageSync('user_id')) || null);
+    this.globalData.authToken = localDevtools ? '' : (wx.getStorageSync('auth_token') || '');
     this.loginPromise = this.ensureLoggedIn(true).catch((error) => {
       console.error('Mini program login failed:', error);
       if (!this.isLocalDevtools()) {
         this.clearAuthState();
+      } else {
+        this.globalData.authToken = '';
+        wx.removeStorageSync('auth_token');
       }
       return {
         user_id: this.getUserId(),
-        token: this.globalData.authToken || ''
+        token: ''
       };
     });
   },
@@ -92,6 +97,21 @@ App({
   },
 
   ensureLocalUserId() {
+    if (this.isLocalDevtools()) {
+      const cachedDevtoolsUserId = Number(wx.getStorageSync(DEVTOOLS_LOCAL_USER_KEY)) || 0;
+      if (cachedDevtoolsUserId > 0) {
+        this.globalData.userId = cachedDevtoolsUserId;
+        this.syncLocalCacheOwner(cachedDevtoolsUserId);
+        return cachedDevtoolsUserId;
+      }
+
+      const generatedDevtoolsUserId = Date.now();
+      wx.setStorageSync(DEVTOOLS_LOCAL_USER_KEY, generatedDevtoolsUserId);
+      this.globalData.userId = generatedDevtoolsUserId;
+      this.syncLocalCacheOwner(generatedDevtoolsUserId);
+      return generatedDevtoolsUserId;
+    }
+
     const cachedUserId = Number(wx.getStorageSync('user_id')) || 0;
     if (cachedUserId > 0) {
       wx.setStorageSync('user_id', cachedUserId);
@@ -100,15 +120,7 @@ App({
       return cachedUserId;
     }
 
-    if (!this.isLocalDevtools()) {
-      return null;
-    }
-
-    const generatedUserId = Date.now();
-    wx.setStorageSync('user_id', generatedUserId);
-    this.globalData.userId = generatedUserId;
-    this.syncLocalCacheOwner(generatedUserId);
-    return generatedUserId;
+    return null;
   },
 
   getUserId() {
