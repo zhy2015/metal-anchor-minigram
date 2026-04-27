@@ -1,4 +1,4 @@
-<view class="page-shell">
+<view class="page-shell" bindtouchstart="handleSwipeBackTouchStart" bindtouchmove="handleSwipeBackTouchMove" bindtouchend="handleSwipeBackTouchEnd" bindtouchcancel="handleSwipeBackTouchCancel">
   <view class="ambient-layer">
     <view class="ambient-glow ambient-glow--left"></view>
     <view class="ambient-glow ambient-glow--right"></view>

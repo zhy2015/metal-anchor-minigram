@@ -109,6 +109,12 @@
   color: var(--ink-faint);
 }
 
+.nav-back {
+  visibility: hidden;
+  opacity: 0;
+  pointer-events: none;
+}
+
 .nav-title {
   font-size: 34rpx;
   font-weight: 600;

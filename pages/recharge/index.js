@@ -10,6 +10,7 @@ const {
   setRechargeSuccessPayload,
   unifiedOrder
 } = require('../../utils/pay');
+const swipeBackBehavior = require('../../behaviors/swipe-back');
 
 function buildRemoteUnavailableMessage() {
   const app = getApp();
@@ -104,6 +105,7 @@ function resolvePayAbility(profile = {}) {
 }
 
 Page({
+  behaviors: [swipeBackBehavior],
   data: {
     loading: true,
     paying: false,

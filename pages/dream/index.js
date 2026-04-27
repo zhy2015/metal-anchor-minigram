@@ -1,8 +1,10 @@
 // pages/dream/index.js
 import { addHistory, getHistoryRecord, recoverHistoryRecord } from '../../utils/history';
 const { handleRechargeReturn, navigateToRecharge } = require('../../utils/pay');
+const swipeBackBehavior = require('../../behaviors/swipe-back');
 
 Page({
+  behaviors: [swipeBackBehavior],
   data: {
     dreamDesc: '',
     loading: false,

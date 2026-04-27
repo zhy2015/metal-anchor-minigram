@@ -1,6 +1,6 @@
-<view class="container page-shell">
+<view class="container page-shell" bindtouchstart="handleSwipeBackTouchStart" bindtouchmove="handleSwipeBackTouchMove" bindtouchend="handleSwipeBackTouchEnd" bindtouchcancel="handleSwipeBackTouchCancel">
   <view class="nav-bar">
-    <view class="back-btn" bindtap="goBack">
+    <view class="back-btn" hidden>
       <text class="back-icon">←</text>
       <text>返回</text>
     </view>

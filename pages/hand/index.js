@@ -2,8 +2,10 @@
 const app = getApp();
 import { addHistory, getHistoryRecord, recoverHistoryRecord, upsertHistoryRecord } from '../../utils/history';
 const { handleRechargeReturn, navigateToRecharge } = require('../../utils/pay');
+const swipeBackBehavior = require('../../behaviors/swipe-back');
 
 Page({
+  behaviors: [swipeBackBehavior],
   data: {
     loading: false,
     result: null,
