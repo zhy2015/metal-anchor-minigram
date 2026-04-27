@@ -140,12 +140,15 @@ module.exports = {
         <text class="section-kicker">灵力馈赠</text>
         <text class="section-title">每日灵启</text>
       </view>
-      <text class="draw-status {{dailyDraw.hasDrawn ? 'draw-status--done' : ''}}">
-        {{dailyDraw.hasDrawn ? '今日已领' : '待启签筒'}}
-      </text>
+      <view class="draw-status {{dailyDraw.hasDrawn ? 'draw-status--done' : ''}}">
+        <view class="draw-status-core">
+          <view wx:if="{{dailyDraw.hasDrawn}}" class="draw-status-dot"></view>
+          <text class="draw-status-label">{{dailyDraw.hasDrawn ? '今日已领' : '待启签筒'}}</text>
+        </view>
+      </view>
     </view>
 
-    <view class="draw-ritual">
+    <view class="draw-ritual {{dailyDraw.hasDrawn ? 'draw-ritual--done' : ''}}">
       <view class="draw-sigil {{dailyDrawAnimating ? 'draw-sigil--animating' : ''}} {{dailyDraw.hasDrawn ? 'draw-sigil--done' : ''}}">
         <view class="draw-sigil-ring draw-sigil-ring--outer"></view>
         <view class="draw-sigil-ring draw-sigil-ring--inner"></view>
@@ -154,17 +157,17 @@ module.exports = {
         </view>
       </view>
 
-      <view class="draw-copy">
-        <text class="draw-title">
+      <view class="draw-copy {{dailyDraw.hasDrawn ? 'draw-copy--done' : ''}}">
+        <text class="draw-title {{dailyDraw.hasDrawn ? 'draw-title--done' : ''}}">
           {{dailyDraw.hasDrawn ? ('今日已获 ' + dailyDraw.reward + ' 灵石') : (dailyDrawAnimating ? '灵签摇曳中...' : '摇取今日灵石')}}
         </text>
-        <text class="draw-desc" wx:if="{{dailyDraw.hasDrawn}}">
+        <text class="draw-desc {{dailyDraw.hasDrawn ? 'draw-desc--done' : ''}}" wx:if="{{dailyDraw.hasDrawn}}">
           {{dailyDraw.quote || '今日机缘已入阵，记得把好运用在真正想做的事上。'}}
         </text>
         <text class="draw-desc" wx:else>
           每日仅可领取一次灵石馈赠，轻触签筒，让今日的机缘落入掌心。
         </text>
-        <text class="draw-balance">当前灵石 {{profileRemoteUnavailable ? '--' : (userProfile.wallet.coin_balance || 0)}}</text>
+        <text class="draw-balance {{dailyDraw.hasDrawn ? 'draw-balance--done' : ''}}">当前灵石 {{profileRemoteUnavailable ? '--' : (userProfile.wallet.coin_balance || 0)}}</text>
       </view>
     </view>
 
@@ -179,7 +182,7 @@ module.exports = {
       {{dailyDrawAnimating ? '灵力汇聚中...' : '摇取今日灵石'}}
     </button>
 
-    <view wx:else class="draw-result-card">
+    <view wx:else class="draw-result-card draw-result-card--done">
       <text class="draw-result-label">今日签文</text>
       <text class="draw-result-quote">{{dailyDraw.quote}}</text>
       <text class="draw-result-date">{{dailyDraw.drawDate}}</text>
