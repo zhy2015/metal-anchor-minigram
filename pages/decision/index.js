@@ -132,6 +132,7 @@ Page({
     const record = await recoverHistoryRecord({
       moduleNames: ['决策推演'],
       since: requestStartedAt,
+      startedAt: requestStartedAt,
       predicate: (item) => item?.input?.question === question
     });
 
@@ -215,7 +216,7 @@ Page({
         console.error(err);
         const recovered = await this.tryRecoverDecisionResult(question, requestStartedAt);
         if (!recovered) {
-          wx.showToast({ title: '网络稍慢，结果稍后可在历史查看', icon: 'none' });
+          wx.showToast({ title: '已等待5分钟，结果稍后可在历史查看', icon: 'none' });
         }
         this.setData({ loading: false });
       }

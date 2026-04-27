@@ -7,6 +7,16 @@ var getSummaryText = function(result) {
   return result.title || result.relationType || result.benGua || '查看详细推演结果';
 }
 
+var getSummaryText = function(result) {
+  if (!result) return '鏌ョ湅璇︾粏鎺ㄦ紨缁撴灉';
+  if (typeof result === 'string') return result;
+  if (typeof result === 'object' && result.length !== undefined && result[0]) {
+    return result[0].content || result[0].title || '鏌ョ湅璇︾粏鎺ㄦ紨缁撴灉';
+  }
+  if (result.core_architecture && result.core_architecture.blueprint_summary) return result.core_architecture.blueprint_summary;
+  return result.title || result.summary || result.core_theme || result.relationType || result.benGua || result.overall_assessment || result.core_contradiction || result.narrative || result.advice || result.dynamics || (result.analysis && result.analysis.content) || result.content || '鏌ョ湅璇︾粏鎺ㄦ紨缁撴灉';
+}
+
 var getDetailText = function(result) {
   if (!result) return '获取失败';
   if (typeof result === 'string') return result;

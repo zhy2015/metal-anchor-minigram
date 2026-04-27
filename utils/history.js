@@ -4,6 +4,9 @@ const GUEST_HISTORY_KEY = `${HISTORY_KEY_PREFIX}guest`;
 const CURRENT_HISTORY_RECORD_KEY = 'current_history_record';
 const HISTORY_RECOVERY_SKEW_MS = 5000;
 const HISTORY_MERGE_WINDOW_MS = 2 * 60 * 1000;
+const HISTORY_RECOVERY_INTERVAL_MS = 2500;
+const HISTORY_RECOVERY_MAX_WAIT_MS = 5 * 60 * 1000;
+const HISTORY_RECOVERY_RETRIES = Math.ceil(HISTORY_RECOVERY_MAX_WAIT_MS / HISTORY_RECOVERY_INTERVAL_MS);
 
 function pad2(value) {
   return String(value).padStart(2, '0');
@@ -416,15 +419,29 @@ export const recoverHistoryRecord = async ({
   moduleNames = [],
   predicate,
   since = 0,
-  retries = 8,
-  interval = 2500,
-  limit = 50
+  startedAt = 0,
+  maxWaitMs = HISTORY_RECOVERY_MAX_WAIT_MS,
+  retries = HISTORY_RECOVERY_RETRIES,
+  interval = HISTORY_RECOVERY_INTERVAL_MS,
+  limit = 100
 } = {}) => {
   const safePredicate = typeof predicate === 'function' ? predicate : () => true;
   const minTimestamp = Math.max(0, Number(since) - HISTORY_RECOVERY_SKEW_MS);
+  const normalizedStartedAt = Math.max(0, Number(startedAt) || 0);
+  const normalizedInterval = Math.max(1, Number(interval) || HISTORY_RECOVERY_INTERVAL_MS);
+  const normalizedMaxWaitMs = Math.max(0, Number(maxWaitMs) || 0);
+  let effectiveRetries = Math.max(1, Number(retries) || HISTORY_RECOVERY_RETRIES);
   let lastError = null;
 
-  for (let attempt = 0; attempt < retries; attempt += 1) {
+  if (normalizedStartedAt && normalizedMaxWaitMs) {
+    const elapsedMs = Math.max(0, Date.now() - normalizedStartedAt);
+    const remainingMs = normalizedMaxWaitMs - elapsedMs;
+    effectiveRetries = remainingMs > 0
+      ? Math.max(1, Math.ceil(remainingMs / normalizedInterval))
+      : 1;
+  }
+
+  for (let attempt = 0; attempt < effectiveRetries; attempt += 1) {
     try {
       const records = await fetchCloudHistory({ limit });
       const matchedRecord = records.find((item) => {
@@ -442,8 +459,8 @@ export const recoverHistoryRecord = async ({
       lastError = error;
     }
 
-    if (attempt < retries - 1) {
-      await wait(interval);
+    if (attempt < effectiveRetries - 1) {
+      await wait(normalizedInterval);
     }
   }
 

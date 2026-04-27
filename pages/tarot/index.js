@@ -28,7 +28,10 @@ Page({
     if (options && options.historyId) {
       const record = getHistoryRecord(options.historyId);
       if (record) {
-        const cardsArr = (record.input.cards || '').split(',').map((card) => card.trim()).filter(Boolean);
+        const rawCards = record?.input?.cards;
+        const cardsArr = (Array.isArray(rawCards) ? rawCards : String(rawCards || '').split(','))
+          .map((card) => String(card || '').trim())
+          .filter(Boolean);
         const mockDrawn = cardsArr.map((card, index) => ({
           name: card.replace(/(正位|逆位)/, ''),
           position: card.includes('逆位') ? '逆位' : '正位',
@@ -40,7 +43,7 @@ Page({
           drawnCards: mockDrawn.length ? mockDrawn : this.data.drawnCards,
           allRevealed: mockDrawn.length > 0,
           showResult: true,
-          analysisResult: Array.isArray(record.result) ? record.result : this.formatTarotResult(record.result)
+          analysisResult: this.formatTarotResult(record.result)
         });
       }
     }
@@ -99,6 +102,17 @@ Page({
   },
 
   formatTarotResult(resultData = {}) {
+    if (Array.isArray(resultData)) {
+      return resultData;
+    }
+
+    if (typeof resultData === 'string') {
+      return [{
+        title: '🔭 潜意识投射',
+        content: resultData
+      }];
+    }
+
     const formattedResult = [
       {
         title: `🔭 ${resultData.title || '潜意识投射'}`,
@@ -141,6 +155,7 @@ Page({
     const record = await recoverHistoryRecord({
       moduleNames: ['潜意识投射'],
       since: requestStartedAt,
+      startedAt: requestStartedAt,
       predicate: (item) => {
         const historyCards = Array.isArray(item?.input?.cards) ? item.input.cards.join(', ') : item?.input?.cards || '';
         return (item?.input?.question || '') === question && historyCards === cards.join(', ');
@@ -221,7 +236,7 @@ Page({
         console.error(err);
         const recovered = await this.tryRecoverTarotResult(question, cards, requestStartedAt);
         if (!recovered) {
-          wx.showToast({ title: '网络稍慢，结果稍后可在历史查看', icon: 'none' });
+          wx.showToast({ title: '已等待5分钟，结果稍后可在历史查看', icon: 'none' });
         }
         this.setData({ loading: false });
       }

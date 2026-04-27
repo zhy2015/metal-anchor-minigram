@@ -66,6 +66,7 @@ Page({
     const record = await recoverHistoryRecord({
       moduleNames: ['亲密关系'],
       since: requestStartedAt,
+      startedAt: requestStartedAt,
       predicate: (item) => {
         const personA = item?.input?.person_a_info?.name || '';
         const personB = item?.input?.person_b_info?.name || '';
@@ -156,7 +157,7 @@ Page({
         console.error(err);
         const recovered = await this.tryRecoverRelationshipResult(requestStartedAt);
         if (!recovered) {
-          wx.showToast({ title: '网络稍慢，结果稍后可在历史查看', icon: 'none' });
+          wx.showToast({ title: '已等待5分钟，结果稍后可在历史查看', icon: 'none' });
         }
         this.setData({ loading: false });
       }

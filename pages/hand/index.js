@@ -99,7 +99,8 @@ Page({
   async tryRecoverHandResult(requestStartedAt, filePath) {
     const record = await recoverHistoryRecord({
       moduleNames: ['灵觉手相'],
-      since: requestStartedAt
+      since: requestStartedAt,
+      startedAt: requestStartedAt
     });
 
     if (!record) {
@@ -181,7 +182,7 @@ Page({
         const recovered = await this.tryRecoverHandResult(requestStartedAt, filePath);
         this.stopLoadingAnimation();
         if (!recovered) {
-          wx.showToast({ title: '网络稍慢，结果稍后可在历史查看', icon: 'none' });
+          wx.showToast({ title: '已等待5分钟，结果稍后可在历史查看', icon: 'none' });
         }
         this.setData({ loading: false });
       }

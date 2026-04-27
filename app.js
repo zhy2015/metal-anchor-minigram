@@ -1,5 +1,5 @@
 const LOCAL_DEVTOOLS_BASE_URL = 'http://127.0.0.1:30001';
-const TUNNEL_BASE_URL = 'https://guaranteed-tracy-preparation-toolkit.trycloudflare.com';
+const TUNNEL_BASE_URL = 'https://reg-speeches-hunter-entry.trycloudflare.com';
 const PROD_BASE_URL = 'https://metal-anchor.site';
 
 App({

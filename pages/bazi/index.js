@@ -120,6 +120,7 @@ Page({
     const record = await recoverHistoryRecord({
       moduleNames: ['八字命理', '生命说明书'],
       since: requestStartedAt,
+      startedAt: requestStartedAt,
       predicate: (item) => {
         const birthDate = this.buildBirthDateFromInput(item?.input || {});
         const gender = item?.input?.gender || '';
@@ -223,7 +224,7 @@ Page({
         console.error(err);
         const recovered = await this.tryRecoverBaziResult(requestStartedAt);
         if (!recovered) {
-          wx.showToast({ title: '网络稍慢，结果稍后可在历史查看', icon: 'none' });
+          wx.showToast({ title: '已等待5分钟，结果稍后可在历史查看', icon: 'none' });
         }
         this.setData({ loading: false });
       }

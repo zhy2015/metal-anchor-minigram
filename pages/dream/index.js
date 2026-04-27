@@ -88,7 +88,7 @@ Page({
         console.error(err);
         const recovered = await this.tryRecoverDreamResult(desc, requestStartedAt);
         if (!recovered) {
-          wx.showToast({ title: '网络稍慢，结果稍后可在历史查看', icon: 'none' });
+          wx.showToast({ title: '已等待5分钟，结果稍后可在历史查看', icon: 'none' });
         }
         this.setData({ loading: false });
       }
@@ -99,6 +99,7 @@ Page({
     const record = await recoverHistoryRecord({
       moduleNames: ['梦境解码器'],
       since: requestStartedAt,
+      startedAt: requestStartedAt,
       predicate: (item) => {
         const dreamText = item?.input?.dream_desc || item?.input?.dream || '';
         return dreamText === desc;

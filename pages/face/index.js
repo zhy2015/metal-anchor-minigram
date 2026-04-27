@@ -104,7 +104,8 @@ Page({
   async tryRecoverFaceResult(requestStartedAt, filePath) {
     const record = await recoverHistoryRecord({
       moduleNames: ['玄机面相'],
-      since: requestStartedAt
+      since: requestStartedAt,
+      startedAt: requestStartedAt
     });
 
     if (!record) {
@@ -186,7 +187,7 @@ Page({
         const recovered = await this.tryRecoverFaceResult(requestStartedAt, filePath);
         this.stopLoadingAnimation();
         if (!recovered) {
-          wx.showToast({ title: '网络稍慢，结果稍后可在历史查看', icon: 'none' });
+          wx.showToast({ title: '已等待5分钟，结果稍后可在历史查看', icon: 'none' });
         }
         this.setData({ loading: false });
       }
