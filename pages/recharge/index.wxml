@@ -116,13 +116,81 @@
       <text class="coupon-note">已自动为你启用专属测试券。普通用户不会看到，也无法通过抓包调用。</text>
     </view>
 
-    <view class="product-list">
+    <view wx:if="{{starterProducts.length}}" class="section-card section-card--starter">
+      <view class="section-head">
+        <view>
+          <text class="section-kicker">First Blessing</text>
+          <text class="section-title">初次结缘礼</text>
+        </view>
+        <text class="section-badge">每档限一次</text>
+      </view>
+      <text class="section-desc">第一次入阵，先收一份来自今日福缘的见面礼。</text>
+      <text class="section-rule">首充专享，每位用户每档仅可结缘一次，结缘完成后该档位将自动关闭。</text>
+
+      <view class="product-list product-list--starter">
+        <view
+          wx:for="{{starterProducts}}"
+          wx:key="product_id"
+          class="product-card product-card--starter {{selectedProductId === item.product_id ? 'product-card--active' : ''}} {{item.featured ? 'product-card--featured' : ''}} {{item.dev_only ? 'product-card--debug' : ''}} {{!item.available ? 'product-card--locked' : ''}}"
+          bindtap="selectProduct"
+          data-product-id="{{item.product_id}}"
+          data-available="{{item.available ? 1 : 0}}"
+          data-sold-out-text="{{item.sold_out_text}}"
+        >
+          <view class="product-head">
+            <view class="product-copy">
+              <view class="product-badges">
+                <text class="product-badge">{{item.badge}}</text>
+                <text wx:if="{{item.featured}}" class="product-featured">主推</text>
+                <text wx:if="{{!item.available}}" class="product-featured product-featured--locked">已领取</text>
+              </view>
+              <text class="product-name">{{item.name}}</text>
+              <text class="product-desc">{{item.description}}</text>
+              <text class="product-limit">{{item.purchase_limit_text}}</text>
+            </view>
+
+            <view class="product-price-wrap">
+              <text class="product-price">¥{{item.display_price}}</text>
+              <text class="product-price-hint">{{item.available ? '首缘专享' : '机缘已结'}}</text>
+            </view>
+          </view>
+
+          <view class="product-energy-row">
+            <view class="energy-pill">
+              <text class="energy-pill__label">基础</text>
+              <text class="energy-pill__value">{{item.base_coins}}</text>
+            </view>
+            <view class="energy-pill energy-pill--bonus">
+              <text class="energy-pill__label">赠送</text>
+              <text class="energy-pill__value">+{{item.bonus_coins}}</text>
+            </view>
+            <view class="energy-pill energy-pill--total">
+              <text class="energy-pill__label">到账</text>
+              <text class="energy-pill__value">{{item.total_coins}}</text>
+            </view>
+          </view>
+
+          <text class="product-hint">
+            {{!item.available ? item.sold_out_text : (selectedProductId === item.product_id ? '已选中此份首缘礼，轻触下方即可完成结缘。' : '轻触选中这一礼，让第一缕灵力先与你相认。')}}
+          </text>
+        </view>
+      </view>
+    </view>
+
+    <view wx:if="{{regularProducts.length}}" class="section-label-wrap">
+      <text class="section-label">常设结缘档位</text>
+      <text class="section-label-desc">当下心念各有轻重，顺着自己的节奏挑选一份合适的灵力补给。</text>
+    </view>
+
+    <view wx:if="{{regularProducts.length}}" class="product-list">
       <view
-        wx:for="{{products}}"
+        wx:for="{{regularProducts}}"
         wx:key="product_id"
         class="product-card {{selectedProductId === item.product_id ? 'product-card--active' : ''}} {{item.featured ? 'product-card--featured' : ''}} {{item.dev_only ? 'product-card--debug' : ''}}"
         bindtap="selectProduct"
         data-product-id="{{item.product_id}}"
+        data-available="{{item.available ? 1 : 0}}"
+        data-sold-out-text="{{item.sold_out_text}}"
       >
         <view class="product-head">
           <view class="product-copy">
@@ -174,10 +242,10 @@
     <button
       class="pay-button"
       loading="{{paying}}"
-      disabled="{{paying || !selectedProductId || !canWechatPay || remoteUnavailable}}"
+      disabled="{{paying || !selectedProductId || !selectedProduct || !selectedProduct.available || !canWechatPay || remoteUnavailable}}"
       bindtap="handleRecharge"
     >
-      {{paying ? '灵力回路中...' : (canWechatPay ? paymentPreview.buttonText : '请先切回真实微信账号')}}
+      {{paying ? '灵力回路中...' : (!canWechatPay ? '请先切回真实微信账号' : (selectedProduct && !selectedProduct.available ? (selectedProduct.sold_out_text || '此份首缘礼已领取') : paymentPreview.buttonText))}}
     </button>
   </block>
 

@@ -78,6 +78,7 @@ function buildPaymentPreview(selectedProduct, selectedCoupon) {
     ? Number(selectedCoupon.fixed_pay_amount_fen || originalPayAmountFen)
     : originalPayAmountFen;
   const couponDiscountAmountFen = Math.max(originalPayAmountFen - actualPayAmountFen, 0);
+  const defaultButtonText = selectedProduct?.button_text || '开启纳福仪式';
 
   return {
     originalPayAmountFen,
@@ -89,8 +90,38 @@ function buildPaymentPreview(selectedProduct, selectedCoupon) {
     hasCoupon: !!selectedCoupon,
     buttonText: selectedCoupon
       ? `使用${selectedCoupon.title}支付 ¥${formatPrice(actualPayAmountFen)}`
-      : '开启纳福仪式'
+      : defaultButtonText
   };
+}
+
+function splitProducts(products = []) {
+  return (products || []).reduce((result, item) => {
+    if (item.group === 'starter') {
+      result.starterProducts.push(item);
+    } else {
+      result.regularProducts.push(item);
+    }
+    return result;
+  }, {
+    starterProducts: [],
+    regularProducts: []
+  });
+}
+
+function pickDefaultProduct(products = [], preferredProductId = '') {
+  const availableProducts = (products || []).filter((item) => item && item.available !== false);
+  if (preferredProductId) {
+    const preferredProduct = availableProducts.find((item) => item.product_id === preferredProductId);
+    if (preferredProduct) {
+      return preferredProduct;
+    }
+  }
+
+  return availableProducts.find((item) => item.group === 'starter')
+    || availableProducts.find((item) => item.featured)
+    || availableProducts[0]
+    || products[0]
+    || null;
 }
 
 function resolvePayAbility(profile = {}) {
@@ -110,6 +141,8 @@ Page({
     loading: true,
     paying: false,
     products: [],
+    starterProducts: [],
+    regularProducts: [],
     selectedProductId: '',
     selectedProduct: null,
     availableCoupons: [],
@@ -185,7 +218,14 @@ Page({
         bonus_coins: Number(item.bonus_coins || 0),
         total_coins: Number(item.total_coins || item.coins || 0),
         featured: !!item.featured,
-        dev_only: !!item.dev_only
+        dev_only: !!item.dev_only,
+        group: item.group || 'regular',
+        one_time_purchase: !!item.one_time_purchase,
+        purchase_limit_text: item.purchase_limit_text || '',
+        sold_out_text: item.sold_out_text || '',
+        button_text: item.button_text || '',
+        consumed: !!item.consumed,
+        available: item.available !== false
       }));
   },
 
@@ -235,7 +275,8 @@ Page({
       ]);
 
       const normalizedProducts = this.normalizeProducts(products);
-      const selectedProduct = normalizedProducts.find((item) => item.featured) || normalizedProducts[0] || null;
+      const sections = splitProducts(normalizedProducts);
+      const selectedProduct = pickDefaultProduct(normalizedProducts);
       const balance = Number(profile?.wallet?.coin_balance || 0);
       const testerState = this.buildTesterState(profile);
       const payAbility = resolvePayAbility(profile);
@@ -243,6 +284,8 @@ Page({
       this.setData({
         loading: false,
         products: normalizedProducts,
+        starterProducts: sections.starterProducts,
+        regularProducts: sections.regularProducts,
         showDebugProducts: this.shouldShowDebugProducts(),
         userProfile: buildProfileWithBalance(profile, balance),
         displayBalance: balance,
@@ -307,6 +350,16 @@ Page({
 
   selectProduct(e) {
     const productId = e.currentTarget.dataset.productId;
+    const available = Number(e.currentTarget.dataset.available || 0) === 1;
+    const soldOutText = e.currentTarget.dataset.soldOutText || '此档位暂不可用';
+    if (!available) {
+      wx.showToast({
+        title: soldOutText,
+        icon: 'none'
+      });
+      return;
+    }
+
     if (!productId || productId === this.data.selectedProductId) {
       return;
     }
@@ -471,6 +524,14 @@ Page({
     if (!selectedProduct) {
       wx.showToast({
         title: '请选择结缘档位',
+        icon: 'none'
+      });
+      return;
+    }
+
+    if (selectedProduct.available === false) {
+      wx.showToast({
+        title: selectedProduct.sold_out_text || '此份首缘礼已领取',
         icon: 'none'
       });
       return;
