@@ -17,7 +17,7 @@
   "window": {
     "backgroundTextStyle": "light",
     "navigationBarBackgroundColor": "#121619",
-    "navigationBarTitleText": "心灵锚点",
+    "navigationBarTitleText": "观云知心",
     "navigationBarTextStyle": "white",
     "navigationStyle": "custom"
   },
@@ -29,7 +29,7 @@
     "list": [
       {
         "pagePath": "pages/index/index",
-        "text": "心灵锚点",
+        "text": "观云知心",
         "iconPath": "assets/tabbar/home.png",
         "selectedIconPath": "assets/tabbar/home-active.png"
       },
