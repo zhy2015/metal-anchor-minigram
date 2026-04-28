@@ -1,6 +1,6 @@
-const LOCAL_DEVTOOLS_BASE_URL = 'http://127.0.0.1:30001';
-const TUNNEL_BASE_URL = 'https://reg-speeches-hunter-entry.trycloudflare.com';
 const PROD_BASE_URL = 'https://metal-anchor.site';
+const LOCAL_DEVTOOLS_BASE_URL = PROD_BASE_URL;
+const TUNNEL_BASE_URL = PROD_BASE_URL;
 const DEVTOOLS_LOCAL_USER_KEY = 'devtools_local_user_id';
 
 App({
